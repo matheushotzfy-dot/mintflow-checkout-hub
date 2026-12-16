@@ -7,10 +7,8 @@ import { useFees } from "@/hooks/useQueryData";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { PixLogoMark } from "@/components/icons/PixLogoMark";
-import { Money } from "@/components/home/Money";
-import { PageHead } from "@/components/seller-ui/PageHead";
+import { FinHead, FinNote, FinPage, FinStatus, Skel } from "@/components/financeiro/vz";
 import { SectionTabs } from "@/components/seller-ui/SectionTabs";
-import { StatusPill } from "@/components/seller-ui/tx";
 
 const fmt = (v: number) => `R$ ${v.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`;
 const pctParts = (v: number) => {
@@ -110,97 +108,106 @@ export default function Taxas() {
 
   const loading = feesLoading || customLoading;
   const personalized = Boolean(custom);
+  const sellColumns = columns.filter((c) => c.percent !== undefined);
+  const payout = columns.find((c) => c.key === "withdraw")!;
+
+  const holdCell = (c: Column) => {
+    if (!c.hold) return null;
+    const h = reserve.data ? sellerHold(reserve.data, c.hold) : null;
+    if (reserve.isLoading) return <Skel w={110} h={20} />;
+    if (!h) return <p className="vzf-rate-sub">Não foi possível carregar a retenção.</p>;
+    if (h.active) {
+      return (
+        <>
+          <p className="vzf-rate-val">{fmtPct(h.pct)} <span style={{ fontWeight: 500, color: "hsl(var(--muted-foreground))" }}>por {fmtDays(h.days)}</span></p>
+          <p className="vzf-rate-sub">Essa parte de cada venda cai no saldo depois do prazo</p>
+        </>
+      );
+    }
+    return (
+      <>
+        <p className="vzf-rate-val">Sem retenção</p>
+        <p className="vzf-rate-sub">Nada fica guardado além do prazo ao lado</p>
+      </>
+    );
+  };
 
   return (
-    <div className="space-y-6 pb-10">
+    <FinPage>
       <SectionTabs section="money" />
-      <PageHead
+      <FinHead
+        crumb="Financeiro / Taxas"
         title="Taxas e prazos"
-        subtitle="O que você paga em cada venda, quando o dinheiro fica disponível, quanto fica retido e quanto custa sacar."
-        actions={!loading && !customError && !feesError && <StatusPill tone={personalized ? "ok" : "idle"} label={personalized ? "Taxas personalizadas" : "Taxas padrão da plataforma"} className="h-9 px-4 text-[13.5px]" />}
+        sub="O que você paga em cada venda, quando o dinheiro fica disponível, quanto fica retido e quanto custa sacar."
+        actions={!loading && !customError && !feesError && <FinStatus tone={personalized ? "brand" : "idle"}>{personalized ? "Taxas personalizadas" : "Taxas padrão da plataforma"}</FinStatus>}
       />
 
       {(customError || feesError) && (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-destructive/10 px-5 py-4 text-[14px] text-destructive">
-          <span>{customError ? "Não conseguimos carregar suas taxas personalizadas. Os valores abaixo podem não ser os seus." : "Não conseguimos carregar as taxas da plataforma. Os valores abaixo podem estar incompletos."}</span>
-          {customError && <button type="button" onClick={() => setReloadKey((k) => k + 1)} className="vp-ghost h-9 text-[13px] text-destructive">Tentar de novo</button>}
-        </div>
+        <FinNote tone="error" title={customError ? "Não conseguimos carregar suas taxas personalizadas." : "Não conseguimos carregar as taxas da plataforma."}
+          action={customError ? <button type="button" onClick={() => setReloadKey((k) => k + 1)} className="vzf-btn" data-size="sm">Tentar de novo</button> : undefined}>
+          {customError ? "Os valores abaixo podem não ser os seus." : "Os valores abaixo podem estar incompletos."}
+        </FinNote>
       )}
 
-      <section className="vp-sheet overflow-hidden" aria-label="Tabela de taxas">
-        <div className="grid grid-cols-1 divide-y divide-border sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x [&>*:nth-child(n+3)]:sm:border-t [&>*:nth-child(n+3)]:sm:border-border lg:[&>*:nth-child(n+3)]:border-t-0 sm:[&>*:nth-child(even)]:border-l sm:[&>*:nth-child(even)]:border-border lg:[&>*:nth-child(even)]:border-l-0">
-          {columns.map((c) => {
-            const p = c.percent !== undefined ? pctParts(c.percent) : null;
-            return (
-              <article key={c.key} className="flex flex-col p-6 sm:p-7">
-                <div className="flex items-center gap-3">
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground"><c.icon className="h-5 w-5" /></span>
-                  <div className="min-w-0">
-                    <h2 className="text-[17px] font-extrabold tracking-[-0.02em] text-foreground">{c.label}</h2>
-                    <p className="text-[13px] text-muted-foreground">{c.sub}</p>
-                  </div>
-                </div>
-
-                {loading ? (
-                  <span className="vp-skel mt-7 block h-[50px] w-36" />
-                ) : p ? (
-                  <p className="vp-num mt-7 text-[48px] font-extrabold leading-none tracking-[-0.05em] text-foreground">
-                    {p.int}<span className="text-[0.55em] font-bold opacity-60">,{p.dec}%</span>
-                  </p>
-                ) : (
-                  <Money value={c.fixed} className="mt-7 block text-[48px] font-extrabold leading-none tracking-[-0.05em] text-foreground" centsClassName="opacity-60" />
-                )}
-                {p && !loading && <p className="mt-2.5 text-[14.5px] tabular-nums text-muted-foreground">+ {fmt(c.fixed)} por venda</p>}
-                {!p && !loading && <p className="mt-2.5 text-[14.5px] text-muted-foreground">fixo por saque</p>}
-
-                {c.release && (
-                  <div className="mt-auto pt-7">
-                    <div className="border-t border-border pt-4">
-                      <p className="text-[13px] text-muted-foreground">Dinheiro disponível</p>
-                      {c.release.value === null && cardDays === undefined ? (
-                        <span className="vp-skel mt-1 block h-6 w-16" />
-                      ) : (
-                        <p className="mt-0.5 text-[19px] font-extrabold tracking-[-0.02em] text-foreground">{c.release.value ?? "—"}</p>
-                      )}
-                      <p className="mt-0.5 text-[13px] text-muted-foreground">{c.release.note}</p>
+      <section className="vzf-panel" aria-label="Tabela de taxas">
+        <div className="vzf-panel-head">
+          <div>
+            <h2 className="vzf-panel-title">Por venda</h2>
+            <p className="vzf-panel-note">Percentual sobre o valor da venda mais a taxa fixa.</p>
+          </div>
+        </div>
+        <table className="vzf-rate-table">
+          <thead>
+            <tr><th>Forma de pagamento</th><th>Taxa por venda</th><th>Dinheiro disponível</th><th>Retenção</th></tr>
+          </thead>
+          <tbody>
+            {sellColumns.map((c) => {
+              const p = pctParts(c.percent ?? 0);
+              return (
+                <tr key={c.key}>
+                  <td data-col="method">
+                    <div className="vzf-method">
+                      <span className="vzf-glyph" data-tone={c.key === "pix" ? "pix" : undefined} aria-hidden><c.icon /></span>
+                      <span><b>{c.label}</b><small>{c.sub}</small></span>
                     </div>
-                    {c.hold && (() => {
-                      const h = reserve.data ? sellerHold(reserve.data, c.hold) : null;
-                      return (
-                        <div className="mt-4 border-t border-border pt-4">
-                          <p className="text-[13px] text-muted-foreground">Retenção</p>
-                          {reserve.isLoading ? (
-                            <span className="vp-skel mt-1 block h-6 w-24" />
-                          ) : !h ? (
-                            <p className="mt-0.5 text-[13px] text-muted-foreground">Não foi possível carregar a retenção.</p>
-                          ) : h.active ? (
-                            <>
-                              <p className="mt-0.5 text-[19px] font-extrabold tracking-[-0.02em] text-foreground">{fmtPct(h.pct)} <span className="text-[14.5px] font-semibold text-muted-foreground">por {fmtDays(h.days)}</span></p>
-                              <p className="mt-0.5 text-[13px] text-muted-foreground">Essa parte de cada venda cai no saldo depois do prazo</p>
-                            </>
-                          ) : (
-                            <>
-                              <p className="mt-0.5 text-[19px] font-extrabold tracking-[-0.02em] text-foreground">Sem retenção</p>
-                              <p className="mt-0.5 text-[13px] text-muted-foreground">Nada fica guardado além do prazo acima</p>
-                            </>
-                          )}
-                        </div>
-                      );
-                    })()}
-                  </div>
-                )}
-              </article>
-            );
-          })}
+                  </td>
+                  <td data-col="fee" data-label="Taxa por venda">
+                    {loading ? <Skel w={130} h={28} /> : (
+                      <>
+                        <p className="vzf-rate">{p.int}<em>,{p.dec}%</em></p>
+                        <p className="vzf-rate-sub">+ {fmt(c.fixed)} por venda</p>
+                      </>
+                    )}
+                  </td>
+                  <td data-col="release" data-label="Disponível">
+                    {c.release && (c.release.value === null && cardDays === undefined ? <Skel w={60} h={20} /> : (
+                      <>
+                        <p className="vzf-rate-val"><span className="vzf-mono">{c.release.value ?? "—"}</span></p>
+                        <p className="vzf-rate-sub">{c.release.note}</p>
+                      </>
+                    ))}
+                  </td>
+                  <td data-col="hold" data-label="Retenção">{holdCell(c)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </section>
+
+      <section className="vzf-panel" aria-label="Saque">
+        <div className="vzf-payout">
+          <div className="vzf-method">
+            <span className="vzf-glyph" data-tone="brand" aria-hidden><payout.icon /></span>
+            <span><b>Saque</b><small>{payout.sub}. Valor fixo, descontado de cada saque.</small></span>
+          </div>
+          {loading ? <Skel w={120} h={28} /> : <p className="vzf-rate" aria-label={`${fmt(payout.fixed)} por saque`}>{fmt(payout.fixed)}<em> por saque</em></p>}
         </div>
       </section>
 
-      <aside className="flex items-start gap-3.5 rounded-2xl bg-muted/60 p-4 sm:p-5">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground"><Info className="h-[18px] w-[18px]" /></span>
-        <p className="text-[14.5px] leading-relaxed text-muted-foreground">
-          <span className="font-semibold text-foreground">Como o custo é calculado:</span> em cada venda você paga o percentual mais a taxa fixa. Vendendo acima de R$ 100.000 por mês, <Link to="/suporte" className="font-semibold text-primary underline-offset-2 hover:underline">fale com o suporte</Link> para pedir uma proposta personalizada.
-        </p>
-      </aside>
-    </div>
+      <FinNote icon={<Info aria-hidden />} title="Como o custo é calculado">
+        Em cada venda você paga o percentual mais a taxa fixa. Vendendo acima de R$ 100.000 por mês, <Link to="/suporte" className="vzf-link">fale com o suporte</Link> para pedir uma proposta personalizada.
+      </FinNote>
+    </FinPage>
   );
 }

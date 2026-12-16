@@ -1,14 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
-import { ImageIcon, Lock, TriangleAlert } from "lucide-react";
+import { ImageIcon, TriangleAlert } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Seo } from "@/components/Seo";
 import type { PixelConfig } from "@/lib/pixelTracking";
 import { AddressSection } from "./components/AddressSection";
 import { BumpsSection } from "./components/BumpsSection";
-import { Banner, CheckoutShell, TimerBar } from "./components/CheckoutShell";
+import { Banner, CheckoutFoot, CheckoutShell, MerchantRow, TimerBar } from "./components/CheckoutShell";
 import { CustomerSection, type FieldApi } from "./components/CustomerSection";
 import { PaymentSection } from "./components/PaymentSection";
-import { Receipt, type CouponApi } from "./components/Receipt";
+import { PayBar, Receipt, type CouponApi } from "./components/Receipt";
 import { ApprovedScreen, CheckoutSkeleton, ClosedScreen, FailedScreen, LoadErrorScreen, PendingScreen } from "./components/Screens";
 import { checkCoupon, cleanCouponCode } from "./coupon";
 import { resolveAffiliateForVisit } from "./affiliate";
@@ -174,6 +174,7 @@ export function CheckoutExperience({ slug, product, bumps, pixels, processor, pr
         {state.phase === "pending" && <PendingScreen product={product} record={state.record} onChangeMethod={flow.reset} />}
         {state.phase === "approved" && <ApprovedScreen product={product} record={state.record} />}
         {(state.phase === "failed" || state.phase === "expired") && <FailedScreen kind={state.phase} onRetry={flow.reset} />}
+        <CheckoutFoot />
       </CheckoutShell>
     );
   }
@@ -184,35 +185,38 @@ export function CheckoutExperience({ slug, product, bumps, pixels, processor, pr
       {head}
       {product.timerEnabled && <TimerBar secondsLeft={timer.secondsLeft} expired={timer.expired} />}
       <Banner desktop={product.bannerDesktopUrl} mobile={product.bannerMobileUrl} />
-      <div className="ck-wrap">
-        <header className="ck-head">
-          <div className="ck-thumb" aria-hidden="true">{product.imageUrl ? <img src={product.imageUrl} alt="" /> : <ImageIcon size={26} />}</div>
-          <div className="ck-head-text">
-            <h1 className="ck-title">{product.name}</h1>
-            {product.sellerName && <p className="ck-seller">Vendido por {product.sellerName}</p>}
+      <div className="ck-split" data-timer={product.timerEnabled || undefined}>
+        <aside className="ck-order" aria-label="Resumo do pedido">
+          <div className="ck-order-in">
+            <MerchantRow name={product.sellerName} />
+            <header className="ck-head">
+              <div className="ck-thumb" data-empty={product.imageUrl ? undefined : "true"} aria-hidden="true">{product.imageUrl ? <img src={product.imageUrl} alt="" /> : <span>{product.name.trim().charAt(0).toUpperCase() || <ImageIcon size={22} />}</span>}</div>
+              <div className="ck-head-text">
+                <h1 className="ck-title">{product.name}</h1>
+                <p className="ck-head-price ck-num">
+                  <strong>{formatBRL(product.price)}</strong>
+                  {teaser && teaser.count > 1 && <span>ou {teaser.count}x de {formatBRL(teaser.perInstallment)}</span>}
+                </p>
+              </div>
+            </header>
+            <Receipt product={product} bumps={chosenBumps} totals={totals} coupon={couponApi} method={method} installment={installment} />
           </div>
-          <div className="ck-head-price ck-num">
-            <strong>{formatBRL(product.price)}</strong>
-            {teaser && teaser.count > 1 && <span>ou {teaser.count}x de {formatBRL(teaser.perInstallment)}</span>}
-          </div>
-          <p className="ck-head-safe"><Lock size={14} aria-hidden="true" /> Compra segura</p>
-        </header>
+        </aside>
 
-        {!processor.available && (
-          <div className="ck-note" data-tone="warn" role="status" style={{ marginBottom: 16 }}>
-            <TriangleAlert className="ck-note-icon" size={20} aria-hidden="true" />
-            <div><strong>Pagamentos indisponíveis agora</strong><p>Você pode ver o pedido, mas este produto ainda não está recebendo pagamentos. Nada será cobrado.</p></div>
-          </div>
-        )}
-        {state.notice && (
-          <div className="ck-note" data-tone="error" role="alert" style={{ marginBottom: 16 }}>
-            <TriangleAlert className="ck-note-icon" size={20} aria-hidden="true" />
-            <div><strong>{state.notice}</strong></div>
-          </div>
-        )}
-
-        <form className="ck-grid" onSubmit={onSubmit} noValidate aria-label="Finalizar compra">
-          <div className="ck-main">
+        <div className="ck-formcol">
+          <form className="ck-form" onSubmit={onSubmit} noValidate aria-label="Finalizar compra">
+            {!processor.available && (
+              <div className="ck-note" data-tone="warn" role="status">
+                <TriangleAlert className="ck-note-icon" size={18} aria-hidden="true" />
+                <div><strong>Pagamentos indisponíveis agora</strong><p>Você pode ver o pedido, mas este produto ainda não está recebendo pagamentos. Nada será cobrado.</p></div>
+              </div>
+            )}
+            {state.notice && (
+              <div className="ck-note" data-tone="error" role="alert">
+                <TriangleAlert className="ck-note-icon" size={18} aria-hidden="true" />
+                <div><strong>{state.notice}</strong></div>
+              </div>
+            )}
             <CustomerSection api={fieldApi} confirmEmail={product.emailConfirm} />
             {product.addressRequired && <AddressSection api={fieldApi} step={2} fillAddress={form.fillAddress} />}
             <PaymentSection
@@ -221,20 +225,11 @@ export function CheckoutExperience({ slug, product, bumps, pixels, processor, pr
               CardFields={CardFields} onCardToken={setCardToken} processorAvailable={processor.available} disabled={flow.submitting}
             />
             <BumpsSection bumps={bumps} selected={selectedBumps} onToggle={toggleBump} />
-          </div>
-          <aside className="ck-aside" aria-label="Resumo do pedido">
-            <Receipt product={product} bumps={chosenBumps} totals={totals} coupon={couponApi} method={method} installment={installment} submitting={flow.submitting} blockedReason={blockedReason} />
-          </aside>
-        </form>
-
-        <div className="ck-sr" role="status" aria-live="polite">{announce}</div>
-        <footer className="ck-foot">
-          <span>Checkout VetzPay</span>
-          <span className="ck-foot-links">
-            <a href="/termos-de-uso" target="_blank" rel="noopener noreferrer">Termos de Uso</a>
-            <a href="/politica-de-privacidade" target="_blank" rel="noopener noreferrer">Política de Privacidade</a>
-          </span>
-        </footer>
+            <PayBar totals={totals} method={method} installment={installment} submitting={flow.submitting} blockedReason={blockedReason} />
+          </form>
+          <div className="ck-sr" role="status" aria-live="polite">{announce}</div>
+        </div>
+        <CheckoutFoot />
       </div>
     </CheckoutShell>
   );

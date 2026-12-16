@@ -2,22 +2,12 @@ import { useState, useMemo, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useExpenses, useMonthRevenue, useInvalidateAll } from "@/hooks/useQueryData";
-import {
-  Plus, Trash2, TrendingDown, TrendingUp, CalendarDays,
-  Target, BarChart3, Activity, Zap, Layers, Filter, Receipt,
-  Wallet, ArrowDownUp, Search,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Plus, Trash2, Target, BarChart3, Activity, Zap, Layers, Filter, Receipt } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { useConfirm } from "@/components/seller-ui/confirm";
-import { PageShell, PageTitle, EmptyState, Panel as SharedPanel } from "@/components/PageShell";
-import { cn, isApprovedTransaction, formatCurrency } from "@/lib/utils";
-import { motion } from "framer-motion";
+import { FinEmpty, FinHead, FinPage, FinSearch, FinSeg } from "@/components/financeiro/vz";
+import { formatCurrency } from "@/lib/utils";
 
 const CATEGORIES = [
   { value: "anuncios", label: "Anúncios", color: "hsl(var(--destructive))", icon: Target },
@@ -143,426 +133,159 @@ export default function ControleGastos() {
     return new Date(Number(y), Number(m) - 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
   })();
 
-  const lucroTone = lucro >= 0 ? "text-success" : "text-destructive";
-  const marginTone = margin >= 30 ? "text-success" : margin >= 0 ? "text-warning" : "text-destructive";
+  const resultTone = lucro >= 0 ? "hsl(var(--success))" : "hsl(var(--destructive))";
+  const day = (iso: string) => new Date(iso + "T12:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit" });
 
   return (
-    <PageShell>
+    <FinPage>
       {confirmDialog}
-      {/* ═══ Header ═══ */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <PageTitle
-          icon={<Wallet className="h-6 w-6" />}
-          title="Controle de Gastos"
-          subtitle="Operação financeira mensal — categorias, lucro e histórico"
-        />
-        <Button
-          onClick={() => setDialogOpen(true)}
-          className="gap-2 rounded-xl text-sm font-bold h-10 px-5 "
-        >
-          <Plus className="h-4 w-4" /> Registrar Gasto
-        </Button>
+      <FinHead
+        crumb="Financeiro / Gastos"
+        title="Controle de gastos"
+        sub="Anote o que você gasta para tocar a operação e veja o resultado do mês contra o faturamento aprovado."
+        actions={<button type="button" className="vzf-btn" data-tone="primary" onClick={() => setDialogOpen(true)}><Plus aria-hidden />Registrar gasto</button>}
+      />
+
+      <div className="vzf-toolbar" style={{ padding: 0 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+          <label className="vzf-field" style={{ width: 170 }}>
+            <span className="vzf-sr">Mês</span>
+            <input type="month" className="vzf-input" value={filterMonth} onChange={(e) => setFilterMonth(e.target.value)} />
+          </label>
+          <label className="vzf-field" style={{ width: 190 }}>
+            <span className="vzf-sr">Categoria</span>
+            <select className="vzf-input" value={filterCat} onChange={(e) => setFilterCat(e.target.value)}>
+              <option value="all">Todas as categorias</option>
+              {CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+            </select>
+          </label>
+        </div>
+        <span className="vzf-label" style={{ textTransform: "none", letterSpacing: 0, fontFamily: "inherit", fontSize: 13 }}>{monthLabel}</span>
       </div>
 
-      {/* ═══ Filter bar ═══ */}
-      <div className="flex items-center gap-2 flex-wrap">
-        <div className="flex items-center gap-2 bg-card/60 border border-border/30 rounded-xl px-3 h-9">
-          <CalendarDays className="h-3.5 w-3.5 text-muted-foreground/50" />
-          <Input
-            type="month"
-            value={filterMonth}
-            onChange={(e) => setFilterMonth(e.target.value)}
-            className="h-7 text-sm w-[140px] border-0 bg-transparent p-0 focus-visible:ring-0 font-medium"
-          />
+      <section className="vzf-panel vzf-band" aria-label="Resumo do mês">
+        <div>
+          <span className="vzf-label">Faturamento</span>
+          <b>{fmt(monthRevenue)}</b>
+          <small>{monthTxCount} {monthTxCount === 1 ? "venda aprovada" : "vendas aprovadas"}</small>
         </div>
-        <Select value={filterCat} onValueChange={setFilterCat}>
-          <SelectTrigger className="h-9 w-[170px] text-sm rounded-xl">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Todas categorias</SelectItem>
-            {CATEGORIES.map((c) => (
-              <SelectItem key={c.value} value={c.value}>
-                <span className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full" style={{ background: c.color }} />
-                  {c.label}
-                </span>
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <span className="text-[11px] text-muted-foreground/40 font-medium capitalize hidden sm:inline ml-1">
-          {monthLabel}
-        </span>
-      </div>
+        <div>
+          <span className="vzf-label">Gastos</span>
+          <b>{fmt(totalExpenses)}</b>
+          <small>{filtered.length} {filtered.length === 1 ? "registro" : "registros"}, média de {fmt(avgDaily)} por dia com gasto</small>
+        </div>
+        <div>
+          <span className="vzf-label">Resultado</span>
+          <b style={{ color: resultTone }}>{fmt(lucro)}</b>
+          <small>{lucro >= 0 ? "Faturamento menos gastos" : "Os gastos passaram do faturamento"}</small>
+        </div>
+        <div>
+          <span className="vzf-label">Margem</span>
+          <b>{monthRevenue > 0 ? `${margin.toFixed(1).replace(".", ",")}%` : "—"}</b>
+          <small>{monthRevenue > 0 ? "Resultado sobre o faturamento" : "Sem faturamento no mês"}</small>
+        </div>
+      </section>
 
-      {/* ═══ TOTALS LEDGER ═══ */}
-      <SharedPanel>
-        <div className="grid grid-cols-2 lg:grid-cols-5 divide-y lg:divide-y-0 lg:divide-x divide-border/30">
-          <div className="p-5">
-            <p className="text-[11px] font-medium text-muted-foreground/60 mb-2">
-              Receita do mês
-            </p>
-            <p className="text-2xl font-display font-black text-foreground font-numbers tracking-tight">
-              {fmt(monthRevenue)}
-            </p>
-            <p className="text-[11px] text-muted-foreground/50 mt-1">
-              {monthTxCount} vendas líquidas
-            </p>
-          </div>
-          <div className="p-5">
-            <p className="text-[11px] font-medium text-muted-foreground/60 mb-2">
-              Total de gastos
-            </p>
-            <p className="text-2xl font-display font-black text-destructive font-numbers tracking-tight">
-              −{fmt(totalExpenses)}
-            </p>
-            <p className="text-[11px] text-muted-foreground/50 mt-1">
-              {filtered.length} lançamentos
-            </p>
-          </div>
-          <div className="p-5">
-            <p className="text-[11px] font-medium text-muted-foreground/60 mb-2">
-              Lucro líquido
-            </p>
-            <p className={cn("text-2xl font-display font-black font-numbers tracking-tight", lucroTone)}>
-              {lucro >= 0 ? "" : "−"}{fmt(Math.abs(lucro))}
-            </p>
-            <p className="text-[11px] text-muted-foreground/50 mt-1 flex items-center gap-1">
-              {lucro >= 0
-                ? <><TrendingUp className="h-3 w-3 text-success" /> Resultado positivo</>
-                : <><TrendingDown className="h-3 w-3 text-destructive" /> Resultado negativo</>}
-            </p>
-          </div>
-          <div className="p-5">
-            <p className="text-[11px] font-medium text-muted-foreground/60 mb-2">
-              Margem
-            </p>
-            <p className={cn("text-2xl font-display font-black font-numbers tracking-tight", marginTone)}>
-              {margin.toFixed(1)}%
-            </p>
-            <p className="text-[11px] text-muted-foreground/50 mt-1">
-              {margin >= 30 ? "Saudável" : margin >= 0 ? "Moderada" : "Crítica"}
-            </p>
-          </div>
-          <div className="p-5 col-span-2 lg:col-span-1">
-            <p className="text-[11px] font-medium text-muted-foreground/60 mb-2">
-              Média por dia
-            </p>
-            <p className="text-2xl font-display font-black text-foreground font-numbers tracking-tight">
-              {fmt(avgDaily)}
-            </p>
-            <p className="text-[11px] text-muted-foreground/50 mt-1">
-              em dias com lançamento
-            </p>
+      <section className="vzf-panel" aria-label="Gastos por categoria">
+        <div className="vzf-panel-head">
+          <div>
+            <h2 className="vzf-panel-title">Por categoria</h2>
+            <p className="vzf-panel-note">Quanto cada tipo de gasto pesa no mês.</p>
           </div>
         </div>
-      </SharedPanel>
-
-      {/* ═══ CATEGORY BREAKDOWN ═══ */}
-      <SharedPanel>
-        <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-border/20">
-          <div className="flex items-center gap-2.5">
-            <BarChart3 className="h-4 w-4 text-muted-foreground/70" />
-            <h3 className="text-sm font-display font-bold text-foreground tracking-[-0.02em]">
-              Gastos por categoria
-            </h3>
-          </div>
-          <span className="text-[11px] text-muted-foreground/50 font-numbers">
-            {byCategory.filter(c => c.total > 0).length} categorias ativas
-          </span>
-        </div>
-
+        <div className="vzf-rule" />
         {totalExpenses === 0 ? (
-          <div className="p-10">
-            <EmptyState
-              icon={<BarChart3 className="h-6 w-6" />}
-              title="Sem gastos no período"
-              subtitle="Os gastos categorizados aparecem aqui"
-            />
-          </div>
+          <FinEmpty icon={<BarChart3 />} title="Nenhum gasto neste mês" text="Registre o primeiro gasto para ver a divisão por categoria." />
         ) : (
-          <div className="divide-y divide-border/20">
-            {byCategory.map((c) => {
-              const Icon = c.icon;
-              const isEmpty = c.total === 0;
-              return (
-                <div
-                  key={c.value}
-                  className={cn(
- "grid grid-cols-12 items-center gap-4 px-5 py-3.5 transition-colors",
-                    isEmpty ? "opacity-40" : "hover:bg-muted/10"
-                  )}
-                >
-                  <div className="col-span-4 flex items-center gap-3">
-                    <div
-                      className="h-9 w-9 rounded-lg flex items-center justify-center shrink-0"
-                      style={{ background: `color-mix(in srgb, ${c.color} 10%, transparent)` }}
-                    >
-                      <Icon className="h-4 w-4" style={{ color: c.color }} />
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold text-foreground">{c.label}</p>
-                      <p className="text-[11px] text-muted-foreground/50">
-                        {c.count} {c.count === 1 ? "lançamento" : "lançamentos"}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="col-span-5">
-                    <div className="h-1.5 rounded-full bg-muted/20 overflow-hidden">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: `${c.pct}%` }}
-                        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                        className="h-full rounded-full"
-                        style={{ background: c.color }}
-                      />
-                    </div>
-                  </div>
-                  <div className="col-span-1 text-right">
-                    <span className="text-[11px] text-muted-foreground/60 font-numbers font-medium">
-                      {c.pct.toFixed(1)}%
-                    </span>
-                  </div>
-                  <div className="col-span-2 text-right">
-                    <span className="text-sm font-display font-bold text-foreground font-numbers tracking-tight">
-                      {fmt(c.total)}
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <ul className="vzf-cats">
+            {byCategory.map((c) => (
+              <li key={c.value} className="vzf-cat">
+                <span className="vzf-cat-name"><i style={{ background: c.color }} aria-hidden /><span>{c.label}</span></span>
+                <span className="vzf-cat-bar" aria-hidden><span style={{ width: `${c.pct}%`, background: c.color }} /></span>
+                <span data-col="pct" className="vzf-num" style={{ textAlign: "right", color: "hsl(var(--muted-foreground))", fontSize: 12.5 }}>{c.pct.toFixed(0)}%</span>
+                <span className="vzf-amt" style={{ textAlign: "right" }}>{fmt(c.total)}</span>
+              </li>
+            ))}
+          </ul>
         )}
-      </SharedPanel>
+      </section>
 
-      {/* ═══ TRANSACTIONS TABLE ═══ */}
-      <SharedPanel>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 pt-5 pb-3 border-b border-border/20">
-          <div className="flex items-center gap-2.5">
-            <Receipt className="h-4 w-4 text-muted-foreground/70" />
-            <h3 className="text-sm font-display font-bold text-foreground tracking-[-0.02em]">
-              Histórico de lançamentos
-            </h3>
-            <span className="text-[11px] text-muted-foreground/50 font-numbers ml-1">
-              · {filtered.length} registros · {fmt(totalExpenses)}
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="relative">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
-              <Input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Buscar descrição..."
-                className="h-8 pl-8 w-[200px] text-xs rounded-lg"
-              />
-            </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setSortKey(sortKey === "date" ? "amount" : "date")}
-              className="h-8 px-2.5 text-xs gap-1.5 rounded-lg"
-            >
-              <ArrowDownUp className="h-3 w-3" />
-              {sortKey === "date" ? "Data" : "Valor"}
-            </Button>
+      <section className="vzf-panel" aria-label="Gastos registrados">
+        <div className="vzf-panel-head">
+          <div>
+            <h2 className="vzf-panel-title">Gastos registrados</h2>
+            <p className="vzf-panel-note">{sortedList.length} no filtro atual.</p>
           </div>
         </div>
-
+        <div className="vzf-toolbar">
+          <FinSeg<SortKey> label="Ordenar" value={sortKey} onChange={setSortKey} options={[{ value: "date", label: "Mais recentes" }, { value: "amount", label: "Maior valor" }]} />
+          <FinSearch label="Buscar gasto" placeholder="Buscar na descrição" value={search} onChange={setSearch} />
+        </div>
         {sortedList.length === 0 ? (
-          <div className="p-10">
-            <EmptyState
-              icon={<Receipt className="h-6 w-6" />}
-              title="Nenhum gasto registrado"
-              subtitle="Clique em 'Registrar Gasto' para começar"
-            />
-          </div>
+          <FinEmpty icon={<Receipt />} title="Nada por aqui" text="Nenhum gasto com esse filtro." action={<button type="button" className="vzf-btn" onClick={() => setDialogOpen(true)}><Plus aria-hidden />Registrar gasto</button>} />
         ) : (
-          <>
-          {/* Mobile cards */}
-          <div className="divide-y divide-border/20 md:hidden">
-            {sortedList.map((exp) => {
-              const cat = getCatInfo(exp.category);
-              const CatIcon = cat.icon || Filter;
-              return (
-                <div key={exp.id} className="flex items-center gap-3 px-4 py-3.5 active:bg-muted/20">
-                  <div
-                    className="h-9 w-9 rounded-lg flex items-center justify-center shrink-0"
-                    style={{ background: `color-mix(in srgb, ${cat.color} 10%, transparent)` }}
-                  >
-                    <CatIcon className="h-4 w-4" style={{ color: cat.color }} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-foreground truncate">
-                      {exp.description || <span className="text-muted-foreground/50 italic">Sem descrição</span>}
-                    </p>
-                    <p className="text-[11px] text-muted-foreground/60 mt-0.5">
-                      {cat.label} · {new Date(exp.expense_date + "T12:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit" })}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-1 shrink-0">
-                    <span className="text-sm font-display font-bold text-destructive font-numbers tracking-tight">
-                      −{fmt(Number(exp.amount))}
-                    </span>
-                    <Button
-                      variant="ghost" size="icon"
-                      className="text-destructive/40 hover:text-destructive hover:bg-destructive/5 h-7 w-7 rounded-md"
-                      onClick={() => handleDelete(exp.id)}
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </Button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Desktop table */}
-          <div className="hidden md:block max-h-[560px] overflow-y-auto scrollbar-thin">
-            <Table>
-              <TableHeader className="sticky top-0 bg-card/95 backdrop-blur z-10">
-                <TableRow className="border-border/20 hover:bg-transparent">
-                  <TableHead className="w-[110px]">Data</TableHead>
-                  <TableHead>Descrição</TableHead>
-                  <TableHead className="w-[160px]">Categoria</TableHead>
-                  <TableHead className="text-right w-[140px]">Valor</TableHead>
-                  <TableHead className="w-[60px]"></TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {sortedList.map((exp) => {
-                  const cat = getCatInfo(exp.category);
-                  const CatIcon = cat.icon || Filter;
-                  return (
-                    <TableRow key={exp.id} className="border-border/15 group">
-                      <TableCell className="font-numbers text-xs text-muted-foreground/80">
-                        {new Date(exp.expense_date + "T12:00:00").toLocaleDateString("pt-BR", {
-                          day: "2-digit", month: "2-digit", year: "2-digit",
-                        })}
-                      </TableCell>
-                      <TableCell>
-                        <p className="text-sm font-semibold text-foreground truncate max-w-[320px]">
-                          {exp.description || <span className="text-muted-foreground/50 italic">Sem descrição</span>}
-                        </p>
-                      </TableCell>
-                      <TableCell>
-                        <span className="inline-flex items-center gap-2 px-2 py-1 rounded-md text-[11px] font-semibold"
-                          style={{
-                            background: `color-mix(in srgb, ${cat.color} 8%, transparent)`,
-                            color: cat.color,
-                          }}
-                        >
-                          <CatIcon className="h-3 w-3" />
-                          {cat.label}
-                        </span>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <span className="text-sm font-display font-bold text-destructive font-numbers tracking-tight">
-                          −{fmt(Number(exp.amount))}
-                        </span>
-                      </TableCell>
-                      <TableCell>
-                        <Button
-                          variant="ghost" size="icon"
-                          className="opacity-0 group-hover:opacity-100 transition-opacity text-destructive/40 hover:text-destructive hover:bg-destructive/5 h-7 w-7 rounded-md"
-                          onClick={() => handleDelete(exp.id)}
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </div>
-          </>
+          <table className="vzf-table">
+            <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th className="vzf-r">Valor</th><th aria-label="Ações" /></tr></thead>
+            <tbody>
+              {sortedList.map((exp) => {
+                const cat = getCatInfo(exp.category);
+                return (
+                  <tr key={exp.id}>
+                    <td data-col="when"><span className="vzf-num" style={{ color: "hsl(var(--muted-foreground))" }}>{day(exp.expense_date)}</span></td>
+                    <td data-col="id"><span style={{ fontWeight: 550 }}>{exp.description || <span style={{ color: "hsl(var(--muted-foreground))", fontWeight: 400 }}>Sem descrição</span>}</span></td>
+                    <td data-col="status"><span className="vzf-cat-name" style={{ justifyContent: "inherit" }}><i style={{ background: cat.color }} aria-hidden /><span>{cat.label}</span></span></td>
+                    <td data-col="amount" className="vzf-r"><span className="vzf-amt">− {fmt(Number(exp.amount))}</span></td>
+                    <td data-col="dest" className="vzf-r" style={{ width: 52 }}>
+                      <button type="button" className="vzf-btn" data-tone="quiet" data-icon="" data-size="sm" aria-label="Excluir gasto" onClick={() => handleDelete(exp.id)}><Trash2 aria-hidden /></button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         )}
-      </SharedPanel>
+      </section>
 
-      {/* ═══ Dialog ═══ */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-w-md rounded-[12px] border-border/40 bg-card/95 backdrop-blur-2xl ">
-          <DialogHeader>
-            <DialogTitle className="text-lg font-display font-black tracking-[-0.02em]">Registrar Gasto</DialogTitle>
-          </DialogHeader>
-          <form onSubmit={handleSubmit} className="space-y-5 mt-2">
-            <div>
-              <Label className="text-[11px] text-muted-foreground/60 font-medium">Categoria</Label>
-              <div className="grid grid-cols-3 gap-2 mt-2.5">
-                {CATEGORIES.map(c => (
-                  <button
-                    key={c.value}
-                    type="button"
-                    onClick={() => setForm(f => ({ ...f, category: c.value }))}
-                    className={cn(
- "flex flex-col items-center gap-2 py-3.5 px-2 rounded-xl border transition-all duration-200 text-center ",
-                      form.category === c.value
-                        ? "border-primary/30 bg-primary/[0.06] "
-                        : "border-border/20 hover:border-border/40 hover:bg-muted/10"
-                    )}
-                  >
-                    <div
-                      className="h-8 w-8 rounded-lg flex items-center justify-center"
-                      style={{ background: `color-mix(in srgb, ${c.color} 12%, transparent)` }}
-                    >
-                      <c.icon className="h-4 w-4" style={{ color: c.color }} />
-                    </div>
-                    <span className={cn(
- "text-[10px] font-bold",
-                      form.category === c.value ? "text-primary" : "text-muted-foreground/60"
-                    )}>
-                      {c.label}
-                    </span>
-                  </button>
-                ))}
+        <DialogContent className="vzf-dialog">
+          <div className="vzf-dialog-head">
+            <DialogTitle asChild><h2>Registrar gasto</h2></DialogTitle>
+            <DialogDescription>Entra nas contas do mês da data escolhida.</DialogDescription>
+          </div>
+          <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+            <div className="vzf-dialog-body">
+              <div className="vzf-field">
+                <span className="vzf-field-label">Categoria</span>
+                <div className="vzf-catpick" role="radiogroup" aria-label="Categoria">
+                  {CATEGORIES.map((c) => (
+                    <button key={c.value} type="button" role="radio" aria-checked={form.category === c.value} className="vzf-type" onClick={() => setForm((f) => ({ ...f, category: c.value }))}>
+                      <c.icon aria-hidden style={{ color: form.category === c.value ? undefined : c.color }} />{c.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="vzf-field">
+                <label className="vzf-field-label" htmlFor="exp-desc">Descrição <em>opcional</em></label>
+                <input id="exp-desc" className="vzf-input" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Ex.: anúncios da campanha de dezembro" />
+              </div>
+              <div className="vzf-two">
+                <div className="vzf-field">
+                  <label className="vzf-field-label" htmlFor="exp-amount">Valor (R$)</label>
+                  <input id="exp-amount" className="vzf-input vzf-num" type="number" step="0.01" min="0.01" required value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} placeholder="0,00" />
+                </div>
+                <div className="vzf-field">
+                  <label className="vzf-field-label" htmlFor="exp-date">Data</label>
+                  <input id="exp-date" className="vzf-input" type="date" required value={form.expense_date} onChange={(e) => setForm({ ...form, expense_date: e.target.value })} />
+                </div>
               </div>
             </div>
-
-            <div>
-              <Label className="text-[11px] text-muted-foreground/60 font-medium">Descrição</Label>
-              <Input
-                value={form.description}
-                onChange={(e) => setForm({ ...form, description: e.target.value })}
-                placeholder="Ex: Facebook Ads - Campanha X"
-                className="mt-2 rounded-xl h-11"
-              />
+            <div className="vzf-dialog-foot">
+              <button type="button" className="vzf-btn" data-tone="quiet" onClick={() => setDialogOpen(false)}>Cancelar</button>
+              <button type="submit" className="vzf-btn" data-tone="primary"><Plus aria-hidden />Registrar gasto</button>
             </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <Label className="text-[11px] text-muted-foreground/60 font-medium">Valor (R$)</Label>
-                <Input
-                  type="number"
-                  step="0.01"
-                  min="0.01"
-                  value={form.amount}
-                  onChange={(e) => setForm({ ...form, amount: e.target.value })}
-                  required
-                  placeholder="0,00"
-                  className="mt-2 rounded-xl h-11 text-lg font-display font-bold"
-                />
-              </div>
-              <div>
-                <Label className="text-[11px] text-muted-foreground/60 font-medium">Data</Label>
-                <Input
-                  type="date"
-                  value={form.expense_date}
-                  onChange={(e) => setForm({ ...form, expense_date: e.target.value })}
-                  required
-                  className="mt-2 rounded-xl h-11"
-                />
-              </div>
-            </div>
-
-            <Button type="submit" className="w-full font-bold h-11 rounded-xl ">
-              <Plus className="h-4 w-4 mr-2" />
-              Registrar Gasto
-            </Button>
           </form>
         </DialogContent>
       </Dialog>
-    </PageShell>
+    </FinPage>
   );
 }

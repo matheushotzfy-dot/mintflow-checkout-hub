@@ -13,11 +13,9 @@ export interface FieldApi {
 /** `step` ficou só por compatibilidade: as seções não são mais numeradas. */
 export function SectionHead({ title, sub }: { step?: number; title: string; sub?: string }) {
   return (
-    <div className="ck-card-head">
-      <div>
-        <h2>{title}</h2>
-        {sub && <p className="ck-card-sub">{sub}</p>}
-      </div>
+    <div className="ck-sec-head">
+      <h2 className="ck-sec-title">{title}</h2>
+      {sub && <p className="ck-sec-sub">{sub}</p>}
     </div>
   );
 }
@@ -27,12 +25,10 @@ export function CustomerSection({ api, confirmEmail }: { api: FieldApi; confirmE
   // "gmial.com" e parecidos: oferece a correção com um toque (e-mail errado = comprador sem acesso).
   const fixed = errors.email ? null : suggestEmail(values.email);
   return (
-    <section className="ck-card" aria-labelledby="ck-h-customer">
-      <div className="ck-card-head">
-        <div>
-          <h2 id="ck-h-customer">Seus dados</h2>
-          <p className="ck-card-sub">O acesso à compra chega no e-mail que você informar.</p>
-        </div>
+    <section className="ck-sec" aria-labelledby="ck-h-customer">
+      <div className="ck-sec-head">
+        <h2 id="ck-h-customer" className="ck-sec-title">Seus dados</h2>
+        <p className="ck-sec-sub">O acesso à compra chega no e-mail que você informar.</p>
       </div>
       <div className="ck-fields">
         <TextField id="ck-email" ref={register("email")} label="E-mail" type="email" inputMode="email" enterKeyHint="next" autoCapitalize="none" spellCheck={false} value={values.email} onValue={(v) => setValue("email", v)} onBlur={() => touch("email")} error={errors.email} autoComplete="email" placeholder="voce@email.com" />

@@ -571,7 +571,7 @@ describe("checkout público: tema e afiliado", () => {
     db.tables.products_public = [{ ...PRODUCT, checkout_button_color: "url(javascript:1)" }];
     const second = renderCheckout();
     await screen.findByRole("heading", { level: 1 });
-    expect((second.container.querySelector(".ck") as HTMLElement).style.getPropertyValue("--ck-accent")).toBe("#10b981");
+    expect((second.container.querySelector(".ck") as HTMLElement).style.getPropertyValue("--ck-accent")).toBe("#7c5cff");
   });
 
   it("conta o clique do afiliado uma vez por visita e lembra o link nas visitas seguintes", async () => {

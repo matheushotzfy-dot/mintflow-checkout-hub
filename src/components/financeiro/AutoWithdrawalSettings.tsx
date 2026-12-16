@@ -1,6 +1,6 @@
 /**
- * AutoWithdrawalSettings — cartão compacto + diálogo
- * Clique no tile abre popup para ativar/desativar, valor alvo e chave Pix.
+ * Saque automático: uma linha clicável (estado atual) que abre o diálogo para ligar/desligar, valor alvo e chave Pix.
+ * Salvar passa pela senha (`sensitive-financial-action`, ação `configure_auto_withdraw`).
  */
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,11 +8,11 @@ import { useAuth } from "@/hooks/useAuth";
 import { useKycStatus } from "@/hooks/useKycStatus";
 import { usePixKeys } from "@/hooks/useQueryData";
 import { toast } from "sonner";
-import { Zap, Loader2, ShieldAlert, ChevronRight, Mail, Phone, Hash, Fingerprint, PlusCircle } from "lucide-react";
+import { Zap, Loader2, ShieldAlert, ChevronRight, PlusCircle } from "lucide-react";
 import { getPixKeyMeta } from "@/components/financeiro/WithdrawDestinationPicker";
 import { Switch } from "@/components/ui/switch";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { ChoiceChip, ChoiceGrid, chipTone, DialogBody, DialogFoot, DialogHead, FieldHint, FieldLabel, ToggleRow, dialogBox } from "@/components/seller-ui/form";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { FinStatus } from "@/components/financeiro/vz";
 import { maskBRL, parseBRL, toMaskedBRL } from "@/components/seller-ui/money";
 import { ReauthenticationDialog } from "@/components/security/ReauthenticationDialog";
 import { friendlyError } from "@/lib/friendlyError";
@@ -128,116 +128,107 @@ export default function AutoWithdrawalSettings() {
         onOpenChange={setReauthOpen}
         onConfirm={confirmSave}
       />
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        disabled={loading}
-        className="vp-sheet group flex w-full min-w-0 items-center gap-3.5 p-4 text-left transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60"
-      >
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground">
-          <Zap className="h-5 w-5" strokeWidth={2.3} />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-2">
-            <span className="text-[15px] font-bold text-foreground">Saque automático</span>
-            {isActive && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-2.5 py-0.5 text-[12px] font-bold text-accent-foreground">
-                <span className="h-1.5 w-1.5 rounded-full bg-primary" /> Ativo
-              </span>
-            )}
+      <button type="button" onClick={() => setOpen(true)} disabled={loading} className="vzf-auto">
+        <span className="vzf-glyph" data-tone="brand" aria-hidden><Zap /></span>
+        <span className="vzf-row-main">
+          <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <b style={{ fontSize: 14.5, fontWeight: 600 }}>Saque automático</b>
+            {isActive ? <FinStatus tone="ok">Ligado</FinStatus> : <FinStatus tone="idle">Desligado</FinStatus>}
           </span>
-          <span className="mt-0.5 block truncate text-[13.5px] text-muted-foreground">
+          <small style={{ marginTop: 3, fontSize: 12.5 }}>
             {isActive
               ? `${fmt(Number(config?.target_amount || 0))} na chave ${selectedKey ? getPixKeyMeta(selectedKey.key_type).label : ""} ${visibleKey(selectedKey)}`.replace(/\s+/g, " ").trim()
-              : "Saca sozinho ao atingir o valor alvo"}
-          </span>
+              : "Pede o saque sozinho ao atingir um valor"}
+          </small>
         </span>
-        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" />
+        <ChevronRight aria-hidden />
       </button>
 
       <Dialog open={open} onOpenChange={(o) => { if (!saving) setOpen(o); }}>
-        <DialogContent className={dialogBox("md")}>
-          <DialogHead
-            icon={<Zap className="h-5 w-5" strokeWidth={2.4} />}
-            title="Saque automático"
-            subtitle="Pede o saque sozinho quando o saldo chega no valor alvo."
-            aside={isActive ? <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-2.5 py-1 text-[12px] font-bold text-accent-foreground"><span className="h-1.5 w-1.5 rounded-full bg-primary" />Ativo</span> : undefined}
-          />
+        <DialogContent className="vzf-dialog">
+          <div className="vzf-dialog-head">
+            <DialogTitle asChild><h2>Saque automático</h2></DialogTitle>
+            <DialogDescription>Pede o saque sozinho quando o saldo disponível chega no valor alvo.</DialogDescription>
+          </div>
           <form className="flex min-h-0 flex-1 flex-col" noValidate onSubmit={(e) => { e.preventDefault(); handleSave(); }}>
-            <DialogBody>
+            <div className="vzf-dialog-body">
               {!kycOk && (
-                <div className="vp-r16 flex items-start gap-3 bg-warning/15 p-3.5">
-                  <ShieldAlert className="mt-0.5 h-[18px] w-[18px] shrink-0 text-warning" />
-                  <p className="text-[14px] leading-relaxed text-foreground">O saque só é processado depois que o seu KYC for aprovado.</p>
+                <div className="vzf-note" data-tone="warn">
+                  <ShieldAlert aria-hidden />
+                  <div className="vzf-note-body"><p style={{ color: "hsl(var(--foreground))" }}>O saque só é processado depois que a sua verificação for aprovada.</p></div>
                 </div>
               )}
 
-              <ToggleRow
-                icon={<Zap className="h-[18px] w-[18px]" />}
-                title={enabled ? "Automação ligada" : "Automação desligada"}
-                description={enabled ? "Os saques serão criados sozinhos." : "Ligue para escolher o valor e a chave."}
-              >
+              <label className="vzf-choice" style={{ cursor: "pointer" }} htmlFor="auto-withdraw-enabled">
+                <span className="vzf-glyph" data-tone="brand" aria-hidden><Zap /></span>
+                <span className="vzf-row-main">
+                  <b>{enabled ? "Automação ligada" : "Automação desligada"}</b>
+                  <small>{enabled ? "Os saques serão criados sozinhos." : "Ligue para escolher o valor e a chave."}</small>
+                </span>
                 <Switch id="auto-withdraw-enabled" checked={enabled} onCheckedChange={setEnabled} aria-label="Ligar o saque automático" />
-              </ToggleRow>
+              </label>
 
               {enabled && (
                 <>
-                  <div>
-                    <FieldLabel htmlFor="auto-withdraw-amount" hint={`de ${fmt(MIN)} a ${fmt(MAX)}`}>Valor alvo</FieldLabel>
-                    <div className="relative">
-                      <span aria-hidden className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-[20px] font-bold text-muted-foreground">R$</span>
+                  <div className="vzf-field">
+                    <label className="vzf-field-label" htmlFor="auto-withdraw-amount">Valor alvo <em>de {fmt(MIN)} a {fmt(MAX)}</em></label>
+                    <div className="vzf-amount" data-invalid={amountError ? "true" : undefined}>
+                      <span aria-hidden>R$</span>
                       <input
                         id="auto-withdraw-amount" type="text" inputMode="numeric" autoComplete="off" autoFocus
                         value={amountStr} onChange={(e) => setAmountStr(maskBRL(e.target.value))}
                         placeholder="1.500,00" aria-invalid={!!amountError} aria-describedby="auto-withdraw-amount-msg"
-                        className="vp-field vp-field-lg"
+                        className="vzf-amount-input"
                       />
                     </div>
-                    <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+                    <div className="vzf-quick" style={{ gridTemplateColumns: "repeat(5, minmax(0, 1fr))" }}>
                       {[500, 1000, 2500, 5000, 10000].map((v) => (
-                        <ChoiceChip key={v} active={amountNum === v} onClick={() => setAmountStr(toMaskedBRL(v))} className={chipTone(amountNum === v)}>
-                          {fmt(v).replace(",00", "")}
-                        </ChoiceChip>
+                        <button key={v} type="button" className="vzf-btn" data-size="sm" aria-pressed={amountNum === v} data-tone={amountNum === v ? "primary" : undefined} onClick={() => setAmountStr(toMaskedBRL(v))}>
+                          {v >= 1000 ? `${v / 1000} mil` : v}
+                        </button>
                       ))}
                     </div>
                     {amountError
-                      ? <p id="auto-withdraw-amount-msg" role="alert" className="mt-2 text-center text-[13px] font-semibold text-destructive">{amountError}</p>
+                      ? <p id="auto-withdraw-amount-msg" role="alert" className="vzf-hint" data-tone="error">{amountError}</p>
                       : <span id="auto-withdraw-amount-msg" className="sr-only">Valor entre {fmt(MIN)} e {fmt(MAX)}</span>}
                   </div>
 
-                  <div>
-                    <FieldLabel hint={activeKeys.length > 0 ? `${activeKeys.length} ${activeKeys.length === 1 ? "chave" : "chaves"}` : undefined}>Chave Pix que recebe</FieldLabel>
+                  <div className="vzf-field">
+                    <span className="vzf-field-label">Chave Pix que recebe {activeKeys.length > 0 && <em>{activeKeys.length} {activeKeys.length === 1 ? "chave" : "chaves"}</em>}</span>
                     {activeKeys.length === 0 ? (
-                      <div className="vp-r16 flex items-center gap-3 bg-muted/60 p-4">
-                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground"><PlusCircle className="h-[18px] w-[18px]" /></span>
-                        <p className="flex-1 text-[14px] leading-snug text-muted-foreground">Cadastre uma chave Pix em Dados bancários para ligar o saque automático.</p>
+                      <div className="vzf-note">
+                        <PlusCircle aria-hidden />
+                        <div className="vzf-note-body"><p>Cadastre uma chave Pix em Dados bancários para ligar o saque automático.</p></div>
                       </div>
                     ) : (
-                      <ChoiceGrid
-                        label="Chave Pix que recebe" columns={1} value={pixKeyId} onChange={setPixKeyId}
-                        options={activeKeys.map((k) => ({
-                          value: k.id,
-                          label: displayPixKey(k.key_value, k.key_type, k.key_value_masked),
-                          description: getPixKeyMeta(k.key_type).label,
-                          icon: k.key_type === "email" ? Mail : k.key_type === "telefone" || k.key_type === "phone" ? Phone : k.key_type === "cpf" || k.key_type === "cnpj" ? Hash : Fingerprint,
-                        }))}
-                      />
+                      <div className="vzf-choices" role="radiogroup" aria-label="Chave Pix que recebe">
+                        {activeKeys.map((k) => {
+                          const meta = getPixKeyMeta(k.key_type);
+                          return (
+                            <button key={k.id} type="button" role="radio" aria-checked={pixKeyId === k.id} className="vzf-choice" onClick={() => setPixKeyId(k.id)}>
+                              <span className="vzf-radio" aria-hidden />
+                              <span className="vzf-glyph" data-tone="pix" aria-hidden><meta.icon /></span>
+                              <span className="vzf-row-main"><small>{meta.label}</small><b className="vzf-mono">{displayPixKey(k.key_value, k.key_type, k.key_value_masked)}</b></span>
+                            </button>
+                          );
+                        })}
+                      </div>
                     )}
                     {formValid
-                      ? <p className="vp-r16 mt-4 bg-accent p-4 text-[14px] leading-relaxed text-accent-foreground">Quando o seu saldo disponível chegar a <strong className="font-extrabold tabular-nums">{fmt(amountNum)}</strong>, um saque desse valor é pedido sozinho para a chave escolhida.</p>
-                      : activeKeys.length > 0 && <FieldHint>Escolha a chave e informe o valor para salvar.</FieldHint>}
+                      ? <p className="vzf-hint" style={{ marginTop: 4 }}>Quando o seu saldo disponível chegar a <b className="vzf-num" style={{ color: "hsl(var(--foreground))" }}>{fmt(amountNum)}</b>, um saque desse valor é pedido sozinho para a chave escolhida.</p>
+                      : activeKeys.length > 0 && <p className="vzf-hint">Escolha a chave e informe o valor para salvar.</p>}
                   </div>
                 </>
               )}
-            </DialogBody>
+            </div>
 
-            <DialogFoot>
-              <button type="button" onClick={() => setOpen(false)} disabled={saving} className="vp-ghost !h-12 justify-center">Cancelar</button>
-              <button type="submit" disabled={!canSave} className="vp-cta !h-12 justify-center sm:min-w-[180px]">
-                {saving ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : null}
+            <div className="vzf-dialog-foot">
+              <button type="button" onClick={() => setOpen(false)} disabled={saving} className="vzf-btn" data-tone="quiet">Cancelar</button>
+              <button type="submit" disabled={!canSave} className="vzf-btn" data-tone="primary">
+                {saving ? <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden /> : null}
                 {enabled ? "Salvar configuração" : "Salvar"}
               </button>
-            </DialogFoot>
+            </div>
           </form>
         </DialogContent>
       </Dialog>
