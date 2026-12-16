@@ -1,13 +1,10 @@
 import { useMemo, useState } from "react";
+import { StatBand, FilterPills, EmptyPanel, StatusPill } from "@/components/marketing/mkKit";
 import { Link } from "react-router-dom";
 import { Pencil, Plus } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { Money } from "@/components/home/Money";
-import { EmptyPanel } from "@/components/seller-ui/EmptyPanel";
-import { FilterPills } from "@/components/seller-ui/FilterPills";
 import { Pager } from "@/components/seller-ui/Pager";
-import { StatBand } from "@/components/seller-ui/StatBand";
-import { StatusPill } from "@/components/seller-ui/tx";
 import { cn } from "@/lib/utils";
 import { SALE_STATUS, affiliateCode, isHeldLink, isPaidSale, sinceLabel, type AffiliateLink, type AffiliateSale } from "./affiliateMeta";
 import { CodeBadge, Thumb } from "./Thumb";
@@ -64,7 +61,7 @@ export function ProgramTab(p: ProgramTabProps) {
   return (
     <div className="space-y-5 lg:space-y-6">
       {stats.inProgram === 0 && p.links.length === 0 && paid.length === 0 && !p.loading ? (
-        <ol className="af-steps" aria-label="Como funciona">
+        <ol className="vzi-how" aria-label="Como funciona">
           <li><span aria-hidden>1</span><p><b>Abra o programa num produto</b> e escolha quanto o afiliado ganha por venda.</p></li>
           <li><span aria-hidden>2</span><p><b>O produto aparece em Encontrar produtos</b> para outros vendedores pegarem o link.</p></li>
           <li><span aria-hidden>3</span><p><b>Cada venda pelo link paga a comissão sozinha</b>, descontada do seu saldo quando o pagamento é aprovado.</p></li>
@@ -82,21 +79,21 @@ export function ProgramTab(p: ProgramTabProps) {
       )}
 
       {/* Produtos */}
-      <section className="vp-sheet overflow-hidden" aria-label="Produtos e programa de afiliados">
+      <section className="vzi-panel" aria-label="Produtos e programa de afiliados">
         <div className="border-b border-border px-5 py-4 sm:px-7">
-          <h2 className="text-[17px] font-extrabold tracking-[-0.025em] text-foreground">Seus produtos</h2>
+          <h2 className="text-[15px] font-semibold text-foreground">Seus produtos</h2>
           <p className="mt-0.5 text-[13.5px] text-muted-foreground">Escolha em quais produtos outras pessoas podem divulgar e quanto ganham por venda.</p>
         </div>
         {p.loading && p.products.length === 0 ? (
-          <div className="space-y-3 p-5 sm:p-7">{Array.from({ length: 3 }, (_, i) => <div key={i} className="vp-skel h-16" />)}</div>
+          <div className="space-y-3 p-5 sm:p-7">{Array.from({ length: 3 }, (_, i) => <div key={i} className="vzi-skel h-16" />)}</div>
         ) : p.products.length === 0 ? (
-          <EmptyPanel title="Você ainda não tem produtos" text="Publique um produto para poder abrir o programa de afiliados nele." action={<Link to="/vendas/produtos" className="vp-cta"><Plus className="h-[18px] w-[18px]" strokeWidth={2.4} />Ir para produtos</Link>} />
+          <EmptyPanel title="Você ainda não tem produtos" text="Publique um produto para poder abrir o programa de afiliados nele." action={<Link to="/vendas/produtos" data-v="primary" className="vzi-btn"><Plus className="h-[18px] w-[18px]" strokeWidth={2.4} />Ir para produtos</Link>} />
         ) : (
-          <ul aria-label="Produtos" className="divide-y divide-border">
+          <ul aria-label="Produtos">
             {p.products.map((pr) => {
               const d = byProduct(pr.id);
               return (
-                <li key={pr.id} className="af-product">
+                <li key={pr.id} className="vzi-row flex flex-wrap items-center gap-3 px-5 py-3.5 sm:flex-nowrap sm:px-7">
                   <span className="flex min-w-0 flex-1 items-center gap-3.5">
                     <Thumb src={pr.image_url} />
                     <span className="min-w-0">
@@ -110,15 +107,15 @@ export function ProgramTab(p: ProgramTabProps) {
                   </span>
                   {pr.enabled ? (
                     <span className="flex shrink-0 items-center gap-2">
-                      <button type="button" className="af-pct" onClick={() => p.onConfigure(pr.id)} aria-label={`Comissão de ${pr.commission}% em ${pr.name}. Alterar`}>
-                        <span className="text-[15px] font-extrabold tabular-nums text-foreground">{pr.commission}%</span>
+                      <button type="button" className="vzi-btn" data-size="sm" onClick={() => p.onConfigure(pr.id)} aria-label={`Comissão de ${pr.commission}% em ${pr.name}. Alterar`}>
+                        <span className="vzi-num font-semibold text-foreground">{pr.commission}%</span>
                         <span className="text-[12.5px] text-muted-foreground">por venda</span>
-                        <Pencil aria-hidden className="h-3.5 w-3.5 text-primary" />
+                        <Pencil aria-hidden />
                       </button>
                       <Switch checked onCheckedChange={() => p.onConfigure(pr.id, false)} aria-label={`Encerrar o programa em ${pr.name}`} />
                     </span>
                   ) : (
-                    <button type="button" className="vp-ghost !h-10 shrink-0 !text-[13.5px]" onClick={() => p.onConfigure(pr.id, true)}>
+                    <button type="button" data-size="sm" className="vzi-btn shrink-0" onClick={() => p.onConfigure(pr.id, true)}>
                       <Plus className="h-4 w-4" />Aceitar afiliados
                     </button>
                   )}
@@ -130,10 +127,10 @@ export function ProgramTab(p: ProgramTabProps) {
       </section>
 
       {/* Afiliados e vendas */}
-      <section className="vp-sheet overflow-hidden" aria-label="Afiliados e vendas do programa">
+      <section className="vzi-panel" aria-label="Afiliados e vendas do programa">
         <div className="flex flex-col gap-3 border-b border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7">
           <div>
-            <h2 className="text-[17px] font-extrabold tracking-[-0.025em] text-foreground">{view === "affiliates" ? "Quem divulga seus produtos" : "Vendas feitas por afiliados"}</h2>
+            <h2 className="text-[15px] font-semibold text-foreground">{view === "affiliates" ? "Quem divulga seus produtos" : "Vendas feitas por afiliados"}</h2>
             <p className="mt-0.5 text-[13.5px] text-muted-foreground">{view === "affiliates" ? "Cada afiliado aparece com um código, sem dados pessoais. Pause o link de quem não está ajudando." : "Cada venda traz quanto o afiliado recebeu de comissão."}</p>
           </div>
           <FilterPills<"affiliates" | "sales"> label="Ver afiliados ou vendas" value={view} onChange={(v) => { setView(v); setPage(1); }} options={[{ value: "affiliates", label: "Afiliados", count: p.links.length }, { value: "sales", label: "Vendas", count: p.sales.length }]} />
@@ -144,7 +141,7 @@ export function ProgramTab(p: ProgramTabProps) {
             <EmptyPanel title="Ninguém divulga seus produtos ainda" text={stats.inProgram === 0 ? "Abra o programa em um produto. Ele passa a aparecer em Encontrar produtos para outros vendedores." : "Seu produto já está em Encontrar produtos. Quando alguém criar um link, ele aparece aqui."} />
           ) : (
             <div role="table" aria-label="Afiliados">
-              <div role="row" className={cn("hidden border-b border-border bg-muted/50 px-7 py-2.5 text-[12.5px] font-semibold text-muted-foreground lg:grid lg:items-center lg:gap-4", LINK_COLS)}>
+              <div role="row" className={cn("hidden border-b border-border bg-muted/30 px-7 py-2.5 vzi-mono text-[10.5px] uppercase tracking-[0.06em] text-muted-foreground lg:grid lg:items-center lg:gap-4", LINK_COLS)}>
                 <span role="columnheader">Afiliado</span><span role="columnheader">Produto</span><span role="columnheader" className="text-right">Comissão</span><span role="columnheader" className="text-right">Vendas</span><span role="columnheader" className="text-right">Ganhou</span><span role="columnheader" className="text-right">Link ativo</span>
               </div>
               <ul>
@@ -173,7 +170,7 @@ export function ProgramTab(p: ProgramTabProps) {
           <EmptyPanel title="Nenhuma venda por afiliado ainda" text="Quando um cliente comprar por um link de afiliado, a venda aparece aqui com a comissão paga." />
         ) : (
           <div role="table" aria-label="Vendas por afiliados">
-            <div role="row" className={cn("hidden border-b border-border bg-muted/50 px-7 py-2.5 text-[12.5px] font-semibold text-muted-foreground lg:grid lg:items-center lg:gap-4", SALE_COLS)}>
+            <div role="row" className={cn("hidden border-b border-border bg-muted/30 px-7 py-2.5 vzi-mono text-[10.5px] uppercase tracking-[0.06em] text-muted-foreground lg:grid lg:items-center lg:gap-4", SALE_COLS)}>
               <span role="columnheader">Data</span><span role="columnheader">Produto</span><span role="columnheader">Afiliado</span><span role="columnheader" className="text-right">Venda</span><span role="columnheader" className="text-right">Comissão</span><span role="columnheader" className="text-right">Situação</span>
             </div>
             <ul>

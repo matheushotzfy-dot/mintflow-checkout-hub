@@ -13,12 +13,8 @@ import { useCoupons, useProducts } from "@/hooks/useQueryData";
 import { Seo } from "@/components/Seo";
 import { Money } from "@/components/home/Money";
 import { getCheckoutLink } from "@/components/products/productPresentation";
-import { PageHead } from "@/components/seller-ui/PageHead";
-import { StatBand } from "@/components/seller-ui/StatBand";
-import { SectionTabs } from "@/components/seller-ui/SectionTabs";
-import { FilterPills } from "@/components/seller-ui/FilterPills";
-import { SearchField } from "@/components/seller-ui/SearchField";
-import { EmptyPanel } from "@/components/seller-ui/EmptyPanel";
+import { Empty, Kpis, SearchBox, Seg } from "@/components/integrations/vzi";
+import { MarketingHead } from "@/components/marketing/MarketingHead";
 import { CouponDialog, type CouponFormValues, type CouponSaveResult } from "@/components/marketing/CouponDialog";
 import { CouponsLedger } from "@/components/marketing/CouponsLedger";
 import { couponErrorMessage, couponState, endOfDayIso, toDateInput, type Coupon } from "@/components/marketing/couponMeta";
@@ -154,54 +150,51 @@ export default function Cupons() {
   const money = (v: number) => (hidden ? "R$ ••••" : <Money value={v} centsClassName="opacity-70" />);
 
   return (
-    <div className="vp-fade space-y-5 pb-6 md:space-y-6">
+    <div className="vzi vzi-in space-y-6 pb-6">
+      <span className="vzi-aura" aria-hidden />
       <Seo title="Cupons | VetzPay" description="Códigos de desconto para o seu checkout." path="/vendas/cupons" noindex />
 
-      <SectionTabs section="growth" />
-      <PageHead
+      <MarketingHead
         title="Cupons"
-        subtitle="Dê um código de desconto para campanhas e parcerias. O cliente digita no checkout e você acompanha quanto cada cupom rendeu."
-        actions={!isError && <button type="button" className="vp-cta" onClick={() => setDialog({ mode: "create", coupon: null })}><Plus className="h-[18px] w-[18px]" strokeWidth={2.4} />Novo cupom</button>}
+        text="Códigos de desconto para campanhas e parcerias. O cliente digita no checkout, o servidor confere o código e você acompanha quanto cada um rendeu."
+        actions={!isError && <button type="button" className="vzi-btn" data-v="primary" data-size="lg" onClick={() => setDialog({ mode: "create", coupon: null })}><Plus strokeWidth={2.4} />Novo cupom</button>}
       />
 
       {isError ? (
-        <section className="vp-sheet">
-          <EmptyPanel
-            icon={<AlertCircle className="h-7 w-7" strokeWidth={1.8} />}
-            title="Não foi possível carregar os cupons"
-            text="Confira sua conexão e tente de novo. Seus cupons continuam salvos."
-            action={<button type="button" className="vp-ghost" onClick={() => void refetch()}>Tentar de novo</button>}
-          />
+        <section className="vzi-panel">
+          <Empty icon={<AlertCircle aria-hidden />} title="Não foi possível carregar os cupons" text="Confira sua conexão e tente de novo. Seus cupons continuam salvos.">
+            <button type="button" className="vzi-btn" onClick={() => void refetch()}>Tentar de novo</button>
+          </Empty>
         </section>
       ) : (
         <>
-          <StatBand
+          <Kpis
             label="Resumo dos cupons"
             cells={[
-              { label: "Desconto concedido", featured: true, loading: isLoading, value: money(stats.discount), sub: stats.discount > 0 ? "Abatido de vendas já pagas" : "Nenhuma venda usou cupom ainda" },
+              { label: "Desconto concedido", dot: "violet", loading: isLoading, value: money(stats.discount), sub: stats.discount > 0 ? "Abatido de vendas já pagas" : "Nenhuma venda usou cupom ainda" },
               { label: "Resgates", loading: isLoading, value: stats.uses.toLocaleString("pt-BR"), sub: stats.uses === 0 ? "Ninguém usou um cupom ainda" : `em ${stats.usedCoupons} ${stats.usedCoupons === 1 ? "cupom" : "cupons"}` },
               { label: "Cupons ativos", loading: isLoading, value: String(stats.usable), sub: coupons.length === 0 ? "Nenhum cupom criado" : `${coupons.length} ${coupons.length === 1 ? "cupom criado" : "cupons criados"}` },
-              { label: "Mais usado", loading: isLoading, value: stats.top ? <span className="font-mono !text-[22px] tracking-[0.02em] sm:!text-[24px]">{stats.top.code}</span> : "—", sub: stats.top ? `${stats.top.current_uses.toLocaleString("pt-BR")} ${stats.top.current_uses === 1 ? "resgate" : "resgates"}` : "Aparece com o primeiro resgate" },
+              { label: "Mais usado", loading: isLoading, value: stats.top ? <span className="vzi-mono !text-[20px] tracking-[0.02em]">{stats.top.code}</span> : "—", sub: stats.top ? `${stats.top.current_uses.toLocaleString("pt-BR")} ${stats.top.current_uses === 1 ? "resgate" : "resgates"}` : "Aparece com o primeiro resgate" },
             ]}
           />
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-4">
-            <FilterPills<Filter>
-              className="sm:shrink-0"
-              label="Filtrar cupons por situação"
-              value={filter}
-              onChange={setFilter}
-              options={[
-                { value: "all", label: "Todos", count: counts.all },
-                { value: "active", label: "Ativos", count: counts.active },
-                { value: "paused", label: "Pausados", count: counts.paused },
-                { value: "closed", label: "Encerrados", count: counts.closed },
-              ]}
-            />
-            <SearchField label="Buscar cupom" value={search} onChange={setSearch} placeholder="Código ou produto" className="sm:ml-auto sm:min-w-[240px] sm:max-w-[300px] sm:flex-1" />
-          </div>
-
           <CouponsLedger
+            toolbar={
+              <>
+                <Seg<Filter>
+                  label="Filtrar cupons por situação"
+                  value={filter}
+                  onChange={setFilter}
+                  options={[
+                    { value: "all", label: "Todos", count: counts.all },
+                    { value: "active", label: "Ativos", count: counts.active },
+                    { value: "paused", label: "Pausados", count: counts.paused },
+                    { value: "closed", label: "Encerrados", count: counts.closed },
+                  ]}
+                />
+                <SearchBox label="Buscar cupom" value={search} onChange={setSearch} placeholder="Código ou produto" className="w-full sm:w-[260px]" />
+              </>
+            }
             coupons={shown}
             productName={productName}
             productLink={productLink}

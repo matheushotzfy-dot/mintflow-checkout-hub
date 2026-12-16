@@ -3,6 +3,7 @@
  * o convidado aceita ou recusa. A divisão em si roda no servidor (apply_transaction_splits) e só vale
  * para convites aceitos com a conta do parceiro vinculada (co_producer_user_id).
  */
+import { StatBand, FilterPills, EmptyPanel, SearchField } from "@/components/marketing/mkKit";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
@@ -15,13 +16,8 @@ import { usePrivacyMode } from "@/hooks/usePrivacyMode";
 import { useProducts } from "@/hooks/useQueryData";
 import { Seo } from "@/components/Seo";
 import { Money } from "@/components/home/Money";
-import { PageHead } from "@/components/seller-ui/PageHead";
 import { ProductThumb } from "@/components/integrations/ProductPicker";
-import { SectionTabs } from "@/components/seller-ui/SectionTabs";
-import { StatBand } from "@/components/seller-ui/StatBand";
-import { FilterPills } from "@/components/seller-ui/FilterPills";
-import { SearchField } from "@/components/seller-ui/SearchField";
-import { EmptyPanel } from "@/components/seller-ui/EmptyPanel";
+import { MarketingHead } from "@/components/marketing/MarketingHead";
 import { CoLedger, type CoRow } from "@/components/marketing/CoLedger";
 import { InviteDialog, type InviteSaveResult, type InviteTarget, type InviteValues } from "@/components/marketing/InviteDialog";
 import { copyText } from "@/components/seller-ui/copy";
@@ -248,29 +244,29 @@ export default function Coproducoes() {
   const money = (v: number | null) => (v === null ? "—" : <Money value={v} hidden={hidden} centsClassName="opacity-70" />);
 
   return (
-    <div className="vp-fade space-y-5 pb-6 md:space-y-6">
+    <div className="vzi vzi-in space-y-6 pb-6">
+      <span className="vzi-aura" aria-hidden />
       <Seo title="Coproduções | VetzPay" description="Divida as vendas de um produto com outro produtor." path="/vendas/coproducoes" noindex />
 
-      <SectionTabs section="growth" />
-      <PageHead
+      <MarketingHead
         title="Coproduções"
-        subtitle="Divida o valor das vendas de um produto com outro produtor. A parte dele cai no saldo no momento em que o pagamento é aprovado."
-        actions={<button type="button" className="vp-cta" onClick={() => setInvite({ mode: "create" })}><Plus className="h-[18px] w-[18px]" strokeWidth={2.4} />Nova coprodução</button>}
+        text="Divida o valor das vendas de um produto com outro produtor. A parte dele cai no saldo no momento em que o pagamento é aprovado."
+        actions={<button type="button" data-v="primary" data-size="lg" className="vzi-btn" onClick={() => setInvite({ mode: "create" })}><Plus strokeWidth={2.4} />Nova coprodução</button>}
       />
 
       {inbox.length > 0 && (
-        <section aria-labelledby="co-inbox-title" className="co-inbox">
-          <h2 id="co-inbox-title" className="text-[16px] font-extrabold tracking-[-0.02em] text-foreground">{inbox.length === 1 ? "Você recebeu um convite" : `Você recebeu ${inbox.length} convites`}</h2>
-          <ul className="mt-3 space-y-2.5">
+        <section aria-labelledby="co-inbox-title" className="vzi-inbox">
+          <h2 id="co-inbox-title" className="flex items-center gap-2 px-4 pt-3.5 text-[14px] font-semibold text-foreground sm:px-5"><span className="vzi-dot" data-tone="violet" aria-hidden />{inbox.length === 1 ? "Você recebeu um convite" : `Você recebeu ${inbox.length} convites`}</h2>
+          <ul className="mt-2">
             {inbox.map((r) => (
-              <li key={r.cp.id} className="co-invite">
+              <li key={r.cp.id} className="flex flex-wrap items-center gap-3 border-t border-border px-4 py-3 sm:flex-nowrap sm:px-5">
                 <ProductThumb product={{ name: r.productName, image: r.productImage }} />
                 <p className="min-w-0 flex-1 text-[14px] leading-snug text-foreground">
-                  <b>{r.partner}</b> convidou você para <b>{r.productName}</b>: você recebe <b className="text-primary">{r.mine}%</b> de cada venda{r.productPrice > 0 && <span className="text-muted-foreground">, até {formatCurrency(Math.round(r.productPrice * r.mine) / 100)} por venda de {formatCurrency(r.productPrice)}</span>}.
+                  <b>{r.partner}</b> convidou você para <b>{r.productName}</b>: você recebe <b className="vzi-num text-[hsl(var(--accent-foreground))]">{r.mine}%</b> de cada venda{r.productPrice > 0 && <span className="text-muted-foreground">, até {formatCurrency(Math.round(r.productPrice * r.mine) / 100)} por venda de {formatCurrency(r.productPrice)}</span>}.
                 </p>
                 <div className="flex shrink-0 gap-2">
-                  <button type="button" className="vp-ghost !h-10" disabled={busyId === r.cp.id} onClick={() => setConfirm({ kind: "reject", row: r })}>Recusar</button>
-                  <button type="button" className="vp-cta !h-10" disabled={busyId === r.cp.id} onClick={() => void accept(r)}>
+                  <button type="button" data-size="sm" className="vzi-btn" disabled={busyId === r.cp.id} onClick={() => setConfirm({ kind: "reject", row: r })}>Recusar</button>
+                  <button type="button" data-v="primary" data-size="sm" className="vzi-btn" disabled={busyId === r.cp.id} onClick={() => void accept(r)}>
                     {busyId === r.cp.id ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Check className="h-4 w-4" strokeWidth={2.4} />}Aceitar
                   </button>
                 </div>
@@ -297,32 +293,32 @@ export default function Coproducoes() {
       )}
 
       {loadError ? (
-        <section className="vp-sheet">
-          <EmptyPanel icon={<AlertCircle className="h-7 w-7" strokeWidth={1.8} />} title="Não foi possível carregar as coproduções" text="Confira sua conexão e tente de novo. Suas parcerias continuam salvas." action={<button type="button" className="vp-ghost" onClick={() => { setLoading(true); void load(); }}>Tentar de novo</button>} />
+        <section className="vzi-panel">
+          <EmptyPanel icon={<AlertCircle className="h-7 w-7" strokeWidth={1.8} />} title="Não foi possível carregar as coproduções" text="Confira sua conexão e tente de novo. Suas parcerias continuam salvas." action={<button type="button" className="vzi-btn" onClick={() => { setLoading(true); void load(); }}>Tentar de novo</button>} />
         </section>
       ) : (
         <>
           {!nothing && !onlyInbox && (
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
               <FilterPills<DirFilter> label="Filtrar por quem convidou" value={dir} onChange={setDir} options={[{ value: "all", label: "Todas", count: listed.length }, { value: "sent", label: "Convidei", count: counts.sent }, { value: "received", label: "Fui convidado", count: listed.length - counts.sent }]} />
               {listed.length > 6 && <SearchField label="Buscar coprodução" value={q} onChange={setQ} placeholder="Parceiro ou produto" className="lg:w-[300px]" />}
             </div>
           )}
 
           {(loading || loadingProducts) && rows.length === 0 ? (
-            <div className="space-y-3" aria-busy="true">{Array.from({ length: 3 }, (_, i) => <div key={i} className="vp-skel h-[84px] !rounded-[22px]" />)}</div>
+            <div className="space-y-3" aria-busy="true">{Array.from({ length: 3 }, (_, i) => <div key={i} className="vzi-skel h-[84px] !rounded-[14px]" />)}</div>
           ) : onlyInbox ? null : nothing ? (
-            <section className="vp-sheet">
+            <section className="vzi-panel">
               <EmptyPanel
                 icon={<Handshake className="h-7 w-7" strokeWidth={1.8} />}
                 title="Divida as vendas com outro produtor"
                 text="Convide um parceiro para um produto e a parte dele cai no saldo em cada venda aprovada. Você escolhe a porcentagem."
-                action={eligible.length > 0 ? <button type="button" className="vp-cta" onClick={() => setInvite({ mode: "create" })}><Plus className="h-[18px] w-[18px]" strokeWidth={2.4} />Nova coprodução</button> : <Link to="/vendas/produtos" className="vp-cta">Ir para produtos</Link>}
+                action={eligible.length > 0 ? <button type="button" data-v="primary" className="vzi-btn" onClick={() => setInvite({ mode: "create" })}><Plus className="h-[18px] w-[18px]" strokeWidth={2.4} />Nova coprodução</button> : <Link to="/vendas/produtos" data-v="primary" className="vzi-btn">Ir para produtos</Link>}
               />
             </section>
           ) : shown.length === 0 ? (
-            <section className="vp-sheet">
-              <EmptyPanel title="Nenhuma coprodução encontrada" text="Tente outro nome ou limpe os filtros." action={<button type="button" className="vp-ghost" onClick={() => { setQ(""); setDir("all"); }}>Limpar filtros</button>} />
+            <section className="vzi-panel">
+              <EmptyPanel title="Nenhuma coprodução encontrada" text="Tente outro nome ou limpe os filtros." action={<button type="button" className="vzi-btn" onClick={() => { setQ(""); setDir("all"); }}>Limpar filtros</button>} />
             </section>
           ) : (
             <CoLedger

@@ -7,11 +7,9 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { KeyRound, Webhook } from "lucide-react";
 import { Seo } from "@/components/Seo";
-import { PageHead } from "@/components/seller-ui/PageHead";
-import { FilterPills } from "@/components/seller-ui/FilterPills";
-import { StatusPill } from "@/components/seller-ui/tx";
 import { cn } from "@/lib/utils";
-import { C, CodeBlock, CodeTabs, DocSection, Endpoint, Note, ParamList, Prose, Steps, Sub } from "@/components/integrations/docs/DocBlocks";
+import { C, CodeBlock, CodeTabs, DocSection, Endpoint, Note, ParamList, Prose, Split, Steps, Sub } from "@/components/integrations/docs/DocBlocks";
+import { Badge, Bar } from "@/components/integrations/vzi";
 import {
   API_ERRORS, CHARGE_PARAMS, CHARGE_REQUEST, CHARGE_RESPONSE, CHARGE_STATUS, NODE_RECEIVER, PAYMENT_EVENT_EXAMPLE, PAYMENT_FIELDS,
   PAYOUT_EVENT_EXAMPLE, PHP_RECEIVER, PYTHON_RECEIVER, RATE_LIMITS, WEBHOOK_HEADERS,
@@ -22,7 +20,7 @@ export const DOC_SECTIONS = [
   { id: "comecar", label: "Comece por aqui" },
   { id: "autenticacao", label: "Autenticação" },
   { id: "webhooks", label: "Webhooks" },
-  { id: "cobrancas", label: "Cobranças PIX" },
+  { id: "cobrancas", label: "Cobranças Pix" },
   { id: "erros", label: "Erros e limites" },
   { id: "valores", label: "Valores e taxas" },
 ] as const;
@@ -62,53 +60,64 @@ function useActiveSection(): [SectionId, (id: SectionId) => void] {
 
 export default function Documentacao({ standalone = false }: { standalone?: boolean }) {
   const [active, go] = useActiveSection();
+  const n = (id: SectionId) => DOC_SECTIONS.findIndex((s) => s.id === id) + 1;
 
   return (
-    <div className={cn("space-y-5 pb-6 md:space-y-6", !standalone && "vp-fade")}>
+    <div className={cn("vzi space-y-6", !standalone && "vzi-in")}>
       {!standalone && <Seo title="Documentação da API | VetzPay" description="Como receber eventos por webhook e criar cobranças por API." path="/integracoes?tab=api" noindex />}
 
-      <PageHead
+      <Bar
+        as={standalone ? "h1" : "h2"}
         title="Documentação da API"
-        subtitle="Tudo para ligar o seu sistema à VetzPay: receba cada venda e cada saque por webhook hoje e, quando a API de cobranças abrir, crie cobranças pelo seu servidor."
+        text="Receba cada venda e cada saque por webhook hoje. Quando a API de cobranças Pix abrir, crie cobranças direto do seu servidor."
         actions={standalone ? undefined : (
-          <div className="hidden gap-2.5 md:flex">
-            <Link to="/integracoes?tab=webhooks" className="vp-ghost !h-11"><Webhook className="h-4 w-4" />Webhooks</Link>
-            <Link to="/integracoes?tab=keys" className="vp-ghost !h-11"><KeyRound className="h-4 w-4" />Credenciais de API</Link>
-          </div>
+          <>
+            <Link to="/integracoes?tab=webhooks" className="vzi-btn" data-v="quiet"><Webhook />Webhooks</Link>
+            <Link to="/integracoes?tab=keys" className="vzi-btn" data-v="quiet"><KeyRound />Chaves de API</Link>
+          </>
         )}
       />
 
       <div className="lg:hidden">
-        <FilterPills<SectionId> label="Seções da documentação" value={active} onChange={go} options={DOC_SECTIONS.map((s) => ({ value: s.id, label: s.label }))} />
+        <nav aria-label="Seções da documentação" className="vzi-cats">
+          {DOC_SECTIONS.map((s) => (
+            <button key={s.id} type="button" aria-pressed={active === s.id} onClick={() => go(s.id)}>{s.label}</button>
+          ))}
+        </nav>
       </div>
 
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[210px_minmax(0,1fr)] lg:gap-8">
-        <nav aria-label="Seções da documentação" className="sticky top-4 hidden lg:block">
-          <ul className="space-y-1">
-            {DOC_SECTIONS.map((s) => (
+      <div className="vzi-docs">
+        <nav aria-label="Seções da documentação" className="vzi-toc">
+          <p className="vzi-label vzi-mono">nesta página</p>
+          <ol>
+            {DOC_SECTIONS.map((s, i) => (
               <li key={s.id}>
-                <button type="button" onClick={() => go(s.id)} aria-current={active === s.id ? "true" : undefined}
-                  className={cn("w-full rounded-full px-4 py-2.5 text-left text-[14.5px] font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    active === s.id ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
-                  {s.label}
+                <button type="button" onClick={() => go(s.id)} aria-current={active === s.id ? "true" : undefined}>
+                  {s.label}<span aria-hidden>{String(i + 1).padStart(2, "0")}</span>
                 </button>
               </li>
             ))}
-          </ul>
+          </ol>
+          <div className="mt-6 space-y-2 border-t border-border pt-4 text-[12px] text-muted-foreground">
+            <p className="flex items-center gap-2"><span className="vzi-dot" data-tone="live" aria-hidden />Webhooks no ar</p>
+            <p className="flex items-center gap-2"><span className="vzi-dot" data-tone="soon" aria-hidden />Cobranças Pix em breve</p>
+          </div>
         </nav>
 
-        <div className="min-w-0 space-y-5 md:space-y-6">
-          <DocSection id="comecar" title="Comece por aqui" intro="Hoje você já recebe cada venda e cada saque por webhook. A criação de cobranças por API abre quando o processador de pagamentos estiver conectado.">
-            <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-[repeat(2,minmax(0,1fr))]">
-              <div className="flex flex-col gap-3 rounded-[22px] border border-border p-5">
-                <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-[16px] font-bold text-foreground">Webhooks</h3><StatusPill label="Disponível" tone="ok" /></div>
-                <p className="text-[14px] leading-snug text-muted-foreground">Receba pagamentos aprovados, reembolsos, chargebacks e saques no seu servidor, com assinatura e novas tentativas automáticas.</p>
-                <Link to="/integracoes?tab=webhooks" className="vp-cta !h-11 mt-auto w-fit">Cadastrar endpoint</Link>
+        <div className="min-w-0">
+          <DocSection id="comecar" n={n("comecar")} title="Comece por aqui" intro="Hoje você já recebe cada venda e cada saque por webhook. A criação de cobranças por API abre quando o processador de pagamentos estiver conectado.">
+            <div className="vzi-cards2 mt-6">
+              <div className="vzi-card">
+                <div className="flex flex-wrap items-center justify-between gap-2"><h3>Webhooks</h3><Badge tone="cyan">Disponível</Badge></div>
+                <p>Receba pagamentos aprovados, reembolsos, chargebacks e saques no seu servidor, com assinatura e novas tentativas automáticas.</p>
+                <code className="vzi-mono text-[11.5px] text-muted-foreground">POST https://seu-servidor/webhook</code>
+                <Link to="/integracoes?tab=webhooks" className="vzi-btn mt-auto w-fit" data-v="primary">Cadastrar endpoint</Link>
               </div>
-              <div className="flex flex-col gap-3 rounded-[22px] border border-border p-5">
-                <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-[16px] font-bold text-foreground">Cobranças PIX por API</h3><StatusPill label="Em breve" tone="wait" /></div>
-                <p className="text-[14px] leading-snug text-muted-foreground">Criar e consultar cobranças pelo seu servidor. Você já pode criar suas chaves, mas elas só passam a valer quando a API abrir.</p>
-                <Link to="/integracoes?tab=keys" className="vp-ghost !h-11 mt-auto w-fit">Criar chave</Link>
+              <div className="vzi-card">
+                <div className="flex flex-wrap items-center justify-between gap-2"><h3>Cobranças Pix por API</h3><Badge tone="idle">Prévia</Badge></div>
+                <p>Criar e consultar cobranças pelo seu servidor. Você já pode criar suas chaves, mas elas só passam a valer quando a API abrir.</p>
+                <code className="vzi-mono text-[11.5px] text-muted-foreground">POST /v1/pix/charges</code>
+                <Link to="/integracoes?tab=keys" className="vzi-btn mt-auto w-fit">Criar chave</Link>
               </div>
             </div>
             <Sub title="Receber o primeiro webhook em 4 passos">
@@ -121,7 +130,7 @@ export default function Documentacao({ standalone = false }: { standalone?: bool
             </Sub>
           </DocSection>
 
-          <DocSection id="autenticacao" title="Autenticação" intro="As chaves de API identificam o seu servidor na API de cobranças. Os webhooks não usam essas chaves: eles usam a chave secreta de cada endpoint.">
+          <DocSection id="autenticacao" n={n("autenticacao")} title="Autenticação" intro="As chaves de API identificam o seu servidor na API de cobranças. Os webhooks não usam essas chaves: eles usam a chave secreta de cada endpoint.">
             <Sub title="Suas chaves">
               <ParamList plain label="Sobre as chaves de API" rows={[
                 { name: "Chave pública", type: "pk_live_…", desc: "Identifica a chave. Pode aparecer em logs." },
@@ -137,7 +146,7 @@ export default function Documentacao({ standalone = false }: { standalone?: bool
             </Sub>
           </DocSection>
 
-          <DocSection id="webhooks" title="Webhooks" status={{ label: "Disponível", tone: "ok" }} intro="Quando algo acontece na sua conta, a gente envia um POST com JSON para o endereço que você cadastrou. Cada envio vai assinado, para você ter certeza de que veio da VetzPay.">
+          <DocSection id="webhooks" n={n("webhooks")} title="Webhooks" status={{ label: "Disponível", tone: "ok" }} intro="Quando algo acontece na sua conta, a gente envia um POST com JSON para o endereço que você cadastrou. Cada envio vai assinado, para você ter certeza de que veio da VetzPay.">
             <Sub title="Eventos">
               {EVENT_GROUPS.map((g) => (
                 <div key={g.label} className="space-y-2">
@@ -150,9 +159,9 @@ export default function Documentacao({ standalone = false }: { standalone?: bool
 
             <Sub title="Formato do evento">
               <Prose>Eventos de pagamento e de chargeback têm o mesmo formato. Os de saque trazem o valor, a taxa e o tipo do saque.</Prose>
-              <CodeBlock label="Pagamento aprovado, payment.approved" code={PAYMENT_EVENT_EXAMPLE} />
-              <ParamList label="Campos de um evento de pagamento" rows={PAYMENT_FIELDS.map((f) => ({ name: f.name, type: f.type, desc: f.desc }))} />
-              <CodeBlock label="Saque aprovado, payout.approved" code={PAYOUT_EVENT_EXAMPLE} />
+              <Split code={<><CodeBlock label="payment.approved" code={PAYMENT_EVENT_EXAMPLE} /><CodeBlock label="payout.approved" code={PAYOUT_EVENT_EXAMPLE} /></>}>
+                <ParamList label="Campos de um evento de pagamento" rows={PAYMENT_FIELDS.map((f) => ({ name: f.name, type: f.type, desc: f.desc }))} />
+              </Split>
             </Sub>
 
             <Sub title="Cabeçalhos de cada chamada">
@@ -187,7 +196,7 @@ export default function Documentacao({ standalone = false }: { standalone?: bool
             </Sub>
 
             <Sub title="Boas práticas">
-              <ul className="max-w-[68ch] list-disc space-y-1.5 pl-5 text-[14.5px] leading-relaxed text-foreground/85 marker:text-muted-foreground">
+              <ul className="vzi-prose list-disc space-y-1.5 pl-5 marker:text-muted-foreground">
                 <li>Responda 2xx logo e processe o resto em segundo plano.</li>
                 <li>Guarde a chave secreta em uma variável de ambiente, nunca no código.</li>
                 <li>Se suspeitar de vazamento, gire a chave em Webhooks. A anterior para de valer na hora.</li>
@@ -196,9 +205,9 @@ export default function Documentacao({ standalone = false }: { standalone?: bool
             </Sub>
           </DocSection>
 
-          <DocSection id="cobrancas" title="Cobranças PIX" status={{ label: "Em breve", tone: "wait" }} intro="Esta é a prévia da API de cobranças.">
+          <DocSection id="cobrancas" n={n("cobrancas")} title="Cobranças Pix" status={{ label: "Em breve", tone: "wait" }} intro="Esta é a prévia da API de cobranças.">
             <Note tone="warn" title="Ainda não está no ar">Nenhuma chamada desta seção responde hoje, e os campos podem mudar antes da abertura. Para saber quando uma venda foi paga, use os webhooks acima.</Note>
-            <div className="space-y-2.5">
+            <div className="vzi-panel mt-5">
               <Endpoint method="GET" path="/v1/ping" desc="Testa a chave e a conexão" />
               <Endpoint method="POST" path="/v1/pix/charges" desc="Cria uma cobrança e devolve o código copia e cola" />
               <Endpoint method="GET" path="/v1/pix/charges/{id}" desc="Consulta uma cobrança" />
@@ -206,9 +215,9 @@ export default function Documentacao({ standalone = false }: { standalone?: bool
             </div>
             <Sub title="Criar uma cobrança">
               <Prose>Envie um <C>Idempotency-Key</C> (recomendamos um UUID). Reenviar a mesma chave em até 24 horas devolve a resposta original, sem cobrar duas vezes. Valores vão em centavos.</Prose>
-              <ParamList label="Campos para criar a cobrança" rows={CHARGE_PARAMS.map((p) => ({ name: p.name, type: p.type, required: p.required, desc: p.desc }))} />
-              <CodeBlock label="Exemplo com cURL" code={CHARGE_REQUEST} />
-              <CodeBlock label="Resposta, 201 Created" code={CHARGE_RESPONSE} />
+              <Split code={<><CodeBlock label="Exemplo com cURL" code={CHARGE_REQUEST} /><CodeBlock label="Resposta, 201 Created" code={CHARGE_RESPONSE} /></>}>
+                <ParamList label="Campos para criar a cobrança" rows={CHARGE_PARAMS.map((p) => ({ name: p.name, type: p.type, required: p.required, desc: p.desc }))} />
+              </Split>
             </Sub>
             <Sub title="Consultar e listar">
               <Prose>A consulta devolve a cobrança no mesmo formato da criação, com o status atualizado. A lista aceita <C>limit</C> (de 1 a 100, padrão 20), <C>status</C> e <C>starting_after</C> (o ID da última cobrança da página anterior) e responde com <C>has_more</C> e <C>next_cursor</C>. Prefira os webhooks a consultar em repetição.</Prose>
@@ -218,7 +227,7 @@ export default function Documentacao({ standalone = false }: { standalone?: bool
             </Sub>
           </DocSection>
 
-          <DocSection id="erros" title="Erros e limites" status={{ label: "Em breve", tone: "wait" }} intro="Valem para a API de cobranças, quando ela abrir.">
+          <DocSection id="erros" n={n("erros")} title="Erros e limites" status={{ label: "Em breve", tone: "wait" }} intro="Valem para a API de cobranças, quando ela abrir.">
             <Sub title="Formato do erro">
               <Prose>Todo erro vem no mesmo envelope. Guarde o <C>request_id</C>: o suporte usa ele para achar a chamada.</Prose>
               <CodeBlock label="Erro de validação, 400" code={`{\n  "error": {\n    "code": "validation_error",\n    "message": "customer.document must be a valid CPF (11) or CNPJ (14) digit string.",\n    "request_id": "req_1a2b3c4d5e6f7g8h9i0j1k2l",\n    "field": "customer.document"\n  }\n}`} />
@@ -232,7 +241,7 @@ export default function Documentacao({ standalone = false }: { standalone?: bool
             </Sub>
           </DocSection>
 
-          <DocSection id="valores" title="Valores e taxas">
+          <DocSection id="valores" n={n("valores")} title="Valores e taxas">
             <ParamList plain label="Valores e taxas" rows={[
               { name: "Centavos", desc: <>Na API e nos webhooks, todo valor vem em centavos. <C>4990</C> é R$ 49,90. O painel mostra em reais.</> },
               { name: "Valor líquido", desc: <>O <C>net_amount_cents</C> é o que sobra para você depois das taxas. As taxas da sua conta ficam em Financeiro, Taxas.</> },

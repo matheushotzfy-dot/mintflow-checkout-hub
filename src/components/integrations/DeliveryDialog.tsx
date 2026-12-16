@@ -1,3 +1,4 @@
+import "@/styles/vz-integracoes.css";
 import { useEffect, useState } from "react";
 import { Copy, ListChecks } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -33,7 +34,7 @@ export function DeliveryDialog({ delivery, url, onClose, table = "webhook_delive
 
   return (
     <Dialog open={!!delivery} onOpenChange={(o) => { if (!o) onClose(); }}>
-      <DialogContent className={cn(dialogShell, "flex max-h-[min(92dvh,820px)] w-[calc(100vw-1rem)] max-w-[680px] flex-col")}>
+      <DialogContent className={cn(dialogShell, "vzi-dlg flex max-h-[min(92dvh,820px)] w-[calc(100vw-1rem)] max-w-[680px] flex-col")}>
         <DialogHead icon={<ListChecks className="h-5 w-5" />} title={delivery ? eventLabel(delivery.event) : "Entrega"} subtitle={delivery ? dateTimeLabel(delivery.created_at) : undefined} />
         {delivery && meta && (
           <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-6 sm:px-8">

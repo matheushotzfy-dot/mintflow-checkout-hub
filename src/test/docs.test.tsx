@@ -128,9 +128,11 @@ describe("página de documentação", () => {
 
   it("troca a linguagem do exemplo de código", () => {
     render(<CodeTabs label="Linguagem" tabs={[{ id: "a", label: "Node.js", code: "console.log(1)" }, { id: "b", label: "Python", code: "print(1)" }]} />);
-    expect(screen.getByText("console.log(1)")).toBeTruthy();
+    // O código vem com destaque de sintaxe (vários pedaços), então a busca é pelo texto inteiro do bloco.
+    const code = (text: string) => (_: string, el: Element | null) => el?.tagName === "CODE" && el.textContent === text;
+    expect(screen.getByText(code("console.log(1)"))).toBeTruthy();
     fireEvent.click(screen.getByRole("tab", { name: "Python" }));
-    expect(screen.getByText("print(1)")).toBeTruthy();
-    expect(screen.queryByText("console.log(1)")).toBeNull();
+    expect(screen.getByText(code("print(1)"))).toBeTruthy();
+    expect(screen.queryByText(code("console.log(1)"))).toBeNull();
   });
 });

@@ -3,6 +3,7 @@
  * outras pessoas e a vitrine para escolher o que divulgar. Comissão e divisão de saldo acontecem no
  * servidor (apply_transaction_splits); aqui só configuramos o programa e geramos os links.
  */
+import { EmptyPanel } from "@/components/marketing/mkKit";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
@@ -13,8 +14,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { usePrivacyMode } from "@/hooks/usePrivacyMode";
 import { useProducts } from "@/hooks/useQueryData";
 import { Seo } from "@/components/Seo";
-import { SectionTabs } from "@/components/seller-ui/SectionTabs";
-import { EmptyPanel } from "@/components/seller-ui/EmptyPanel";
+import { MarketingHead } from "@/components/marketing/MarketingHead";
 import { ProgramDialog, type ProgramSaveResult, type ProgramValues } from "@/components/marketing/ProgramDialog";
 import { ProgramTab, type ProgramProductRow } from "@/components/marketing/ProgramTab";
 import { MyLinksTab, type LinkProduct } from "@/components/marketing/MyLinksTab";
@@ -199,42 +199,40 @@ export default function Afiliados() {
   ];
 
   return (
-    <div className="vp-fade space-y-5 pb-6 md:space-y-6">
+    <div className="vzi vzi-in space-y-6 pb-6">
+      <span className="vzi-aura" aria-hidden />
       <Seo title="Afiliados | VetzPay" description="Programa de afiliados, seus links e produtos para divulgar." path="/vendas/afiliados" noindex />
 
-      <SectionTabs section="growth" />
-      <header>
-        <h1 className="font-heading text-[28px] font-extrabold leading-[1.1] tracking-[-0.04em] text-foreground md:text-[36px]">Afiliados</h1>
-        <p className="mt-1.5 max-w-[64ch] text-[15px] leading-relaxed text-muted-foreground">Comissão por venda, nos dois sentidos: deixe outras pessoas venderem seus produtos ou venda os produtos de outras pessoas.</p>
-      </header>
+      <MarketingHead
+        title="Afiliados"
+        text="Comissão por venda, nos dois sentidos: deixe outras pessoas venderem seus produtos ou venda os produtos de outras pessoas."
+      />
 
-      <div role="tablist" aria-label="O que você quer fazer" className="af-roles">
+      <div role="tablist" aria-label="O que você quer fazer" className="vzi-roles">
         {roles.map((r) => (
-          <button key={r.id} type="button" role="tab" aria-selected={tab === r.id} aria-label={r.title} className="af-role" onClick={() => setTab(r.id)}>
-            <span className="af-role-icon" aria-hidden><r.Icon className="h-5 w-5" /></span>
-            <span className="min-w-0 flex-1">
-              <span className="flex flex-wrap items-baseline gap-x-2">
-                <span className="af-role-title text-[15px] font-bold leading-tight text-foreground">{r.title}</span>
-                <span className="af-role-short text-[13.5px] font-bold leading-tight text-foreground">{r.short}</span>
-                {r.count && <span className="af-role-count text-[12.5px] font-semibold text-muted-foreground">{r.count}</span>}
-              </span>
-              <span className="af-role-text mt-0.5 block text-[13px] leading-snug text-muted-foreground">{r.text}</span>
+          <button key={r.id} type="button" role="tab" aria-selected={tab === r.id} aria-label={r.title} onClick={() => setTab(r.id)}>
+            <span className="flex w-full items-center gap-2">
+              <r.Icon aria-hidden className="h-4 w-4 shrink-0 text-muted-foreground" />
+              <b className="hidden min-w-0 truncate md:inline">{r.title}</b>
+              <b className="min-w-0 truncate md:hidden">{r.short}</b>
             </span>
+            <small>{r.text}</small>
+            {r.count && <em className="hidden md:inline">{r.count}</em>}
           </button>
         ))}
       </div>
 
       {loadError ? (
-        <section className="vp-sheet">
+        <section className="vzi-panel">
           <EmptyPanel
             icon={<AlertCircle className="h-7 w-7" strokeWidth={1.8} />}
             title="Não foi possível carregar os afiliados"
             text="Confira sua conexão e tente de novo. Seus links e comissões continuam salvos."
-            action={<button type="button" className="vp-ghost" onClick={() => { setLoading(true); void load(); }}>Tentar de novo</button>}
+            action={<button type="button" className="vzi-btn" onClick={() => { setLoading(true); void load(); }}>Tentar de novo</button>}
           />
         </section>
       ) : booting ? (
-        <div className="space-y-4" aria-busy="true"><div className="vp-skel h-[128px] !rounded-[22px]" /><div className="vp-skel h-[260px] !rounded-[22px]" /></div>
+        <div className="space-y-4" aria-busy="true"><div className="vzi-skel h-[128px] !rounded-[14px]" /><div className="vzi-skel h-[260px] !rounded-[14px]" /></div>
       ) : tab === "program" ? (
         <ProgramTab
           loading={loading || loadingProducts} hidden={hidden} products={programRows} links={programLinks} sales={programSales}

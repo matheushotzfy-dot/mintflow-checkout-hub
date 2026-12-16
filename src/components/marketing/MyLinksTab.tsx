@@ -1,11 +1,9 @@
 import { useMemo, useState } from "react";
+import { StatBand, EmptyPanel, StatusPill } from "@/components/marketing/mkKit";
 import { Copy, Link2, Search } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { Money } from "@/components/home/Money";
-import { EmptyPanel } from "@/components/seller-ui/EmptyPanel";
 import { Pager } from "@/components/seller-ui/Pager";
-import { StatBand } from "@/components/seller-ui/StatBand";
-import { StatusPill } from "@/components/seller-ui/tx";
 import { cn } from "@/lib/utils";
 import { SALE_STATUS, affiliateUrl, isHeldLink, isPaidSale, shortUrl, sinceLabel, type AffiliateLink, type AffiliateSale } from "./affiliateMeta";
 import { Thumb } from "./Thumb";
@@ -52,14 +50,14 @@ export function MyLinksTab(p: MyLinksTabProps) {
       />
 
       {p.loading && p.links.length === 0 ? (
-        <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 3 }, (_, i) => <li key={i} className="vp-skel h-[220px] !rounded-[22px]" />)}</ul>
+        <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 3 }, (_, i) => <li key={i} className="vzi-skel h-[220px] !rounded-[14px]" />)}</ul>
       ) : p.links.length === 0 ? (
-        <section className="vp-sheet">
+        <section className="vzi-panel">
           <EmptyPanel
             icon={<Link2 className="h-7 w-7" strokeWidth={1.8} />}
             title="Escolha um produto para divulgar"
             text="Você ganha uma comissão a cada venda feita pelo seu link. Veja os produtos que aceitam afiliados e gere o seu em um clique."
-            action={<button type="button" className="vp-cta" onClick={p.onExplore}><Search className="h-[18px] w-[18px]" strokeWidth={2.4} />Encontrar produtos</button>}
+            action={<button type="button" data-v="primary" className="vzi-btn" onClick={p.onExplore}><Search className="h-[18px] w-[18px]" strokeWidth={2.4} />Encontrar produtos</button>}
           />
         </section>
       ) : (
@@ -76,21 +74,21 @@ export function MyLinksTab(p: MyLinksTabProps) {
                 <div className="flex items-start gap-3.5">
                   <Thumb src={pr?.image_url} className="h-12 w-12" />
                   <div className="min-w-0 flex-1">
-                    <h3 className="line-clamp-2 text-[16px] font-extrabold leading-snug tracking-[-0.02em] text-foreground">{pr?.name ?? "Produto indisponível"}</h3>
+                    <h3 className="line-clamp-2 text-[16px] font-semibold leading-snug tracking-[-0.02em] text-foreground">{pr?.name ?? "Produto indisponível"}</h3>
                     <p className="mt-0.5 text-[13px] text-muted-foreground">Comissão de {Number(l.commission_pct)}% desde {sinceLabel(l.created_at)}</p>
                   </div>
                 </div>
 
                 <div className="mt-4 flex items-center gap-2 rounded-[16px] border border-border bg-background py-1.5 pl-4 pr-1.5">
                   <span className="min-w-0 flex-1 truncate font-mono text-[12.5px] text-muted-foreground" title={url || undefined}>{url ? shortUrl(url) : "Este produto não tem página de pagamento"}</span>
-                  <button type="button" className="vp-pill !h-9 shrink-0 bg-accent !px-3.5 !text-[13px] text-accent-foreground hover:!bg-accent disabled:opacity-50" disabled={!url} onClick={() => p.onCopy(url)} aria-label={`Copiar o link de ${pr?.name ?? "afiliado"}`}>
+                  <button type="button" data-size="sm" className="vzi-btn shrink-0" disabled={!url} onClick={() => p.onCopy(url)} aria-label={`Copiar o link de ${pr?.name ?? "afiliado"}`}>
                     <Copy className="h-3.5 w-3.5" />Copiar
                   </button>
                 </div>
 
                 <dl className="mt-4 grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3">
-                  <div><dt className="text-[12.5px] text-muted-foreground">Vendas</dt><dd className="mt-0.5 text-[18px] font-extrabold tabular-nums tracking-[-0.03em] text-foreground">{mine.length}</dd></div>
-                  <div><dt className="text-[12.5px] text-muted-foreground">Você ganhou</dt><dd className="mt-0.5 text-[18px] font-extrabold tracking-[-0.03em] text-foreground">{money(gain)}</dd></div>
+                  <div><dt className="text-[12.5px] text-muted-foreground">Vendas</dt><dd className="mt-0.5 text-[18px] font-semibold tabular-nums tracking-[-0.03em] text-foreground">{mine.length}</dd></div>
+                  <div><dt className="text-[12.5px] text-muted-foreground">Você ganhou</dt><dd className="mt-0.5 text-[18px] font-semibold tracking-[-0.03em] text-foreground">{money(gain)}</dd></div>
                 </dl>
 
                 <div className="mt-auto pt-5">
@@ -111,13 +109,13 @@ export function MyLinksTab(p: MyLinksTabProps) {
       )}
 
       {p.sales.length > 0 && (
-        <section className="vp-sheet overflow-hidden" aria-label="Histórico de comissões">
+        <section className="vzi-panel" aria-label="Histórico de comissões">
           <div className="border-b border-border px-5 py-4 sm:px-7">
-            <h2 className="text-[17px] font-extrabold tracking-[-0.025em] text-foreground">Histórico de comissões</h2>
+            <h2 className="text-[15px] font-semibold text-foreground">Histórico de comissões</h2>
             <p className="mt-0.5 text-[13.5px] text-muted-foreground">Cada venda feita pelos seus links e o que você recebeu por ela.</p>
           </div>
           <div role="table" aria-label="Comissões">
-            <div role="row" className={cn("hidden border-b border-border bg-muted/50 px-7 py-2.5 text-[12.5px] font-semibold text-muted-foreground lg:grid lg:items-center lg:gap-4", COLS)}>
+            <div role="row" className={cn("hidden border-b border-border bg-muted/30 px-7 py-2.5 vzi-mono text-[10.5px] uppercase tracking-[0.06em] text-muted-foreground lg:grid lg:items-center lg:gap-4", COLS)}>
               <span role="columnheader">Data</span><span role="columnheader">Produto</span><span role="columnheader" className="text-right">Comissão</span><span role="columnheader" className="text-right">Venda</span><span role="columnheader" className="text-right">Você recebeu</span><span role="columnheader" className="text-right">Situação</span>
             </div>
             <ul>

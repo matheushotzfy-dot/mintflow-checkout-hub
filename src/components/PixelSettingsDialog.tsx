@@ -3,6 +3,7 @@
  * Duas colunas no desktop (plataformas à esquerda, pixels à direita); no celular as plataformas viram uma faixa no topo.
  * Visual do painel do seller (pílulas, cantos grandes, verde da marca); a lógica de pixels não mudou.
  */
+import "@/styles/vz-integracoes.css";
 import { useState, useEffect, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -211,7 +212,7 @@ export default function PixelSettingsDialog({ product, open, onOpenChange }: Pro
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={cn(dialogShell, "flex max-h-[92vh] w-[calc(100vw-1rem)] max-w-[1040px] flex-col")}>
+      <DialogContent className={cn(dialogShell, "vzi-dlg flex max-h-[92vh] w-[calc(100vw-1rem)] max-w-[1040px] flex-col")}>
         <DialogHead
           icon={<Crosshair className="h-5 w-5" strokeWidth={2.2} />}
           title="Pixels e rastreamento"

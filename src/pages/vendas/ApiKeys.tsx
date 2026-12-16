@@ -6,14 +6,12 @@
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertCircle, BookOpenText, Hourglass, KeyRound, Plus } from "lucide-react";
+import { AlertCircle, BookOpenText, Hourglass, Plus, Search } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Seo } from "@/components/Seo";
-import { PageHead } from "@/components/seller-ui/PageHead";
-import { SearchField } from "@/components/seller-ui/SearchField";
-import { EmptyPanel } from "@/components/seller-ui/EmptyPanel";
+import { Badge, Bar, Code, Empty, Skel } from "@/components/integrations/vzi";
 import { copyText } from "@/components/seller-ui/copy";
 import { KeyNameDialog, SecretDialog, type KeyNameTarget, type RevealedKey, type SaveResult } from "@/components/integrations/KeyDialogs";
 import { KeyList } from "@/components/integrations/KeyList";
@@ -117,70 +115,72 @@ export default function ApiKeys() {
   const empty = !loading && !loadError && keys.length === 0;
 
   return (
-    <div className="vp-fade space-y-5 pb-6 md:space-y-6">
-      <Seo title="Credenciais de API | VetzPay" description="Crie e gerencie as chaves que conectam o seu sistema à VetzPay." path="/integracoes?tab=keys" noindex />
+    <div className="vzi vzi-in space-y-6">
+      <Seo title="Chaves de API | VetzPay" description="Crie e gerencie as chaves que conectam o seu sistema à VetzPay." path="/integracoes?tab=keys" noindex />
 
-      <PageHead
-        title="Credenciais de API"
-        subtitle="As chaves que o seu sistema usa para falar com a VetzPay."
+      <Bar
+        title="Chaves de API"
+        text="Cada chave tem uma parte pública, que identifica a conta, e uma secreta, que autoriza as chamadas. A secreta aparece inteira uma única vez."
         actions={
           <>
-            <Link to="/integracoes?tab=api" className="vp-ghost"><BookOpenText className="h-[18px] w-[18px]" />Documentação</Link>
-            <button type="button" className="vp-cta" onClick={newKey}><Plus className="h-[18px] w-[18px]" strokeWidth={2.4} />Nova chave</button>
+            <Link to="/integracoes?tab=api" className="vzi-btn" data-v="quiet"><BookOpenText />Documentação</Link>
+            <button type="button" className="vzi-btn" data-v="primary" onClick={newKey}><Plus strokeWidth={2.4} />Nova chave</button>
           </>
         }
       />
 
-      <aside className="flex items-start gap-4 rounded-[22px] bg-accent/60 px-5 py-4" aria-label="Situação da API">
-        <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-card text-accent-foreground"><Hourglass className="h-[18px] w-[18px]" strokeWidth={2} /></span>
-        <p className="min-w-0 text-[14px] leading-snug text-accent-foreground">
-          <span className="font-bold">A API de cobranças ainda não está aberta.</span>{" "}
+      <aside className="vzi-notice" data-tone="cyan" aria-label="Situação da API">
+        <Hourglass aria-hidden />
+        <p className="min-w-0">
+          <strong>A API de cobranças Pix ainda não está aberta.</strong>{" "}
           Suas chaves ficam guardadas e passam a valer quando ela abrir.{" "}
-          <Link to="/integracoes?tab=api" className="font-bold underline underline-offset-2 hover:no-underline">Ver como vai funcionar</Link>
+          <Link to="/integracoes?tab=api#cobrancas" className="vzi-link">Ver a prévia da API</Link>
         </p>
       </aside>
 
       {loadError ? (
-        <section className="vp-sheet">
-          <EmptyPanel icon={<AlertCircle className="h-7 w-7" strokeWidth={1.8} />} title="Não foi possível carregar as chaves" text="Confira sua conexão e tente de novo. Suas chaves continuam salvas." action={<button type="button" className="vp-ghost" onClick={() => { setLoading(true); void load(); }}>Tentar de novo</button>} />
+        <section className="vzi-panel">
+          <Empty icon={<AlertCircle aria-hidden />} title="Não foi possível carregar as chaves" text="Confira sua conexão e tente de novo. Suas chaves continuam salvas.">
+            <button type="button" className="vzi-btn" onClick={() => { setLoading(true); void load(); }}>Tentar de novo</button>
+          </Empty>
         </section>
       ) : loading ? (
-        <div className="space-y-3" aria-busy="true">{Array.from({ length: 2 }, (_, i) => <div key={i} className="vp-skel h-[150px] !rounded-[22px]" />)}</div>
+        <div className="vzi-panel space-y-px" aria-busy="true">{Array.from({ length: 3 }, (_, i) => <Skel key={i} h={68} className="!rounded-none" />)}</div>
       ) : empty ? (
-        <section className="vp-sheet overflow-hidden">
-          <div className="grid gap-8 px-6 py-10 sm:px-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-center md:gap-12 md:py-12">
+        <section className="vzi-panel">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-8 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center lg:gap-12">
             <div>
-              <span className="grid h-14 w-14 place-items-center rounded-full bg-accent text-accent-foreground"><KeyRound className="h-6 w-6" strokeWidth={1.9} /></span>
-              <h2 className="mt-5 font-heading text-[24px] font-extrabold leading-tight tracking-[-0.03em] text-foreground">Cada chave vem em duas partes</h2>
-              <p className="mt-2 max-w-[420px] text-[14.5px] leading-relaxed text-muted-foreground">Crie uma chave para cada sistema ou ambiente. Se uma vazar, você revoga só ela e o resto continua funcionando.</p>
-              <button type="button" className="vp-cta mt-6" onClick={newKey}><Plus className="h-[18px] w-[18px]" strokeWidth={2.4} />Criar a primeira chave</button>
+              <span className="vzi-label vzi-mono">nenhuma chave ainda</span>
+              <h3 className="mt-2 text-[20px] font-semibold tracking-[-0.02em] text-foreground">Crie uma chave por sistema</h3>
+              <p className="mt-2 max-w-[44ch] text-[13.5px] leading-relaxed text-muted-foreground">Uma para produção, outra para homologação. Se uma vazar, você revoga só ela e o resto continua funcionando.</p>
+              <button type="button" className="vzi-btn mt-5" data-v="primary" onClick={newKey}><Plus strokeWidth={2.4} />Criar a primeira chave</button>
             </div>
-            <dl className="space-y-3">
-              <div className="rounded-[18px] bg-muted/70 px-5 py-4">
-                <dt className="font-mono text-[13px] font-semibold text-foreground">pk_live_••••••••••••</dt>
-                <dd className="mt-1.5 text-[13.5px] leading-snug text-muted-foreground"><span className="font-bold text-foreground">Pública.</span> Identifica a sua conta. Pode aparecer em telas e registros.</dd>
-              </div>
-              <div className="rounded-[18px] bg-[hsl(222_47%_8%)] px-5 py-4 text-white">
-                <dt className="font-mono text-[13px] font-semibold">sk_live_••••••••••••••••••••</dt>
-                <dd className="mt-1.5 text-[13.5px] leading-snug text-white/65"><span className="font-bold text-white">Secreta.</span> Autoriza as ações. Aparece inteira uma única vez, na hora de criar.</dd>
-              </div>
+            <dl className="vzi-params">
+              <div><dt><b>pk_live_••••••••</b><small>pública</small></dt><dd>Identifica a sua conta. Pode aparecer em telas e registros.</dd></div>
+              <div><dt><b>sk_live_••••••••</b><small><em>secreta</em></small></dt><dd>Autoriza as chamadas. Aparece inteira uma única vez, na hora de criar. Fica só no seu servidor.</dd></div>
             </dl>
           </div>
         </section>
       ) : (
-        <>
+        <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-            <p className={cn("flex items-center gap-3 text-[13.5px] font-semibold", full ? "text-warning" : "text-muted-foreground")}>
-              <span aria-hidden className="flex gap-1">
-                {Array.from({ length: MAX_API_KEYS }, (_, i) => <i key={i} className={cn("block h-1.5 w-5 rounded-full", i < keys.length ? (full ? "bg-warning" : "bg-primary") : "bg-muted-foreground/20")} />)}
+            <p className={cn("flex items-center gap-3 text-[12.5px]", full ? "text-warning" : "text-muted-foreground")}>
+              <span aria-hidden className="vzi-meter" data-full={full || undefined}>
+                {Array.from({ length: MAX_API_KEYS }, (_, i) => <i key={i} data-on={i < keys.length || undefined} />)}
               </span>
-              {keys.length} de {MAX_API_KEYS} chaves{full ? ". Exclua uma para criar outra." : ""}
+              <span className="vzi-mono">{keys.length}/{MAX_API_KEYS}</span>
+              <span>{full ? "Limite atingido. Exclua uma chave para criar outra." : "chaves na conta, contando revogadas e vencidas"}</span>
             </p>
-            {keys.length > 3 && <SearchField label="Buscar chave" value={q} onChange={setQ} placeholder="Nome ou chave pública" className="sm:w-[320px]" />}
+            {keys.length > 3 && (
+              <label className="vzi-search sm:w-[280px]">
+                <Search aria-hidden />
+                <input type="search" aria-label="Buscar chave" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nome ou chave pública" />
+              </label>
+            )}
           </div>
           {shown.length === 0 ? (
-            <section className="vp-sheet">
-              <EmptyPanel title="Nenhuma chave encontrada" text="Tente outro nome." action={<button type="button" className="vp-ghost" onClick={() => setQ("")}>Limpar busca</button>} />
+            <section className="vzi-panel">
+              <Empty title="Nenhuma chave encontrada" text="Tente outro nome."><button type="button" className="vzi-btn" onClick={() => setQ("")}>Limpar busca</button></Empty>
             </section>
           ) : (
             <KeyList
@@ -194,7 +194,29 @@ export default function ApiKeys() {
               onDismissSwap={() => setSwapId(null)}
             />
           )}
-        </>
+        </div>
+      )}
+
+      {!loadError && (
+        <div className="vzi-cols2">
+          <section className="vzi-panel">
+            <div className="vzi-panel-head"><h3>Regras das chaves</h3></div>
+            <dl className="vzi-dl">
+              <div><dt>Validade</dt><dd>90 dias a partir da criação. Perto de vencer, a linha oferece a troca.</dd></div>
+              <div><dt>Limite</dt><dd>Até {MAX_API_KEYS} por conta, contando revogadas e vencidas.</dd></div>
+              <div><dt>Pausar</dt><dd>Bloqueia a chave sem apagar. Dá para reativar.</dd></div>
+              <div><dt>Revogar</dt><dd>Definitivo. A chave não volta a funcionar.</dd></div>
+            </dl>
+          </section>
+          <section aria-label="Prévia de autenticação" className="min-w-0">
+            <Code
+              lang="bash"
+              head={<span className="flex items-center gap-2">prévia · autenticação <Badge tone="idle" plain>Em breve</Badge></span>}
+              code={`curl https://SEU-ENDERECO/v1/ping \\\n  -H "Authorization: Bearer sk_live_suachave"\n\n# ou, se preferir:\n#   -H "X-API-Key: sk_live_suachave"`}
+            />
+            <p className="mt-2 px-1 text-[12px] text-muted-foreground">A chave secreta vai só no seu servidor, nunca no navegador ou em app de celular.</p>
+          </section>
+        </div>
       )}
 
       <KeyNameDialog target={nameTarget?.target ?? null} taken={keys.map((k) => k.name)} onOpenChange={(o) => { if (!o) setNameTarget(null); }} onSave={saveName} />
