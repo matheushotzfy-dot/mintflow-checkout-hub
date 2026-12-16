@@ -8,7 +8,7 @@ import { useNavigate } from "react-router-dom";
 import { Seo } from "@/components/Seo";
 import "@/styles/vz-landing.css";
 import { SiteNav } from "@/components/landing-vp/SiteNav";
-import { Hero } from "@/components/landing-vp/Hero";
+import { ApiSection, Hero } from "@/components/landing-vp/Hero";
 import { FlowSection, ProductSection, SecuritySection, WebhooksSection } from "@/components/landing-vp/Sections";
 import { Closing, FAQ, FaqSection, SiteFooter, usePublicDark } from "@/components/landing-vp/Footer";
 
@@ -36,6 +36,7 @@ export default function LandingPage() {
       <SiteNav onLogin={goLogin} onSignup={goSignup} />
       <main id="conteudo" tabIndex={-1}>
         <Hero onSignup={goSignup} />
+        <ApiSection />
         <FlowSection />
         <WebhooksSection />
         <ProductSection />

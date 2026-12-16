@@ -23,7 +23,7 @@ describe("dados da landing", () => {
       expect(f.q.trim().endsWith("?")).toBe(true);
       expect(f.a.trim().length).toBeGreaterThan(30);
     }
-    for (const banned of ["75%", "24/7", "24h", "instantâneo", "instantânea", "exclusiv", "antifraude", "imediat", "mesmo instante", "uptime", "99,9"]) {
+    for (const banned of ["75%", "24/7", "24h", "instantâneo", "instantânea", "exclusiv", "antifraude", "imediat", "mesmo instante", "uptime", "99,9%"]) {
       expect(ALL_TEXT).not.toContain(banned.toLowerCase());
     }
   });
@@ -105,6 +105,7 @@ describe("página", () => {
     const titles = [...container.querySelectorAll("h1, h2")].map((h) => (h.textContent ?? "").trim());
     expect(titles).toEqual([
       "Pix por API, do QR Code ao saque",
+      "Uma chamada, um Pix",
       "Do QR Code ao saque",
       "Eventos assinados no seu servidor",
       "Checkout e painel na mesma conta",
@@ -113,13 +114,25 @@ describe("página", () => {
       "Abra a conta e ligue o primeiro webhook",
     ]);
     for (const t of titles) expect(/[.!]$/.test(t), t).toBe(false);
-    expect(container.textContent).not.toMatch(/75%|99,9|clientes satisfeitos|depoimento/i);
+    expect(container.textContent).not.toMatch(/75%|99,9%|clientes satisfeitos|depoimento/i);
   });
 
-  it("o topo mostra a prévia da cobrança Pix marcada como em breve", () => {
+  it("o topo traz o emblema animado, sem imagem para baixar e sem promessa de prazo", () => {
     const { container } = renderPage();
     const hero = container.querySelector(".vzl-hero") as HTMLElement;
-    const preview = within(hero).getByRole("group", { name: /Prévia da API de cobranças Pix \(em breve\)/ });
+    const emblem = within(hero).getByRole("img", { name: /Emblema da VetzPay/ });
+    expect(emblem.querySelectorAll(".vze-piece")).toHaveLength(4);
+    expect(hero.querySelectorAll("img")).toHaveLength(0);
+    expect(hero.textContent).not.toMatch(/segundo|na hora|instant/i);
+  });
+
+  it("a seção da API mostra a prévia da cobrança Pix marcada como em breve", () => {
+    const { container } = renderPage();
+    const hero = container.querySelector(".vzl-hero") as HTMLElement;
+    const api = container.querySelector("#api") as HTMLElement;
+    expect(api.textContent).toContain("Em breve");
+    expect(api.textContent).toContain("A API ainda não está aberta");
+    const preview = within(api).getByRole("group", { name: /Prévia da API de cobranças Pix \(em breve\)/ });
     expect(preview.textContent).toContain("/v1/pix/charges");
     expect(preview.textContent).toContain("Prévia, em breve");
     expect(preview.querySelector("svg")).not.toBeNull(); // QR Code

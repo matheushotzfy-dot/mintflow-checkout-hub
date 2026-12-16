@@ -2,8 +2,9 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { CHARGE_REQUEST, CHARGE_RESPONSE } from "@/components/integrations/docs/docsData";
-import { AVAILABILITY, SPEC_STRIP, brl } from "./landingData";
+import { API_FACTS, AVAILABILITY, SPEC_STRIP, brl } from "./landingData";
 import { CodeTabs } from "./Code";
+import { Emblem } from "./Emblem";
 
 /** O exemplo de resposta da prévia da API (mesmo texto da documentação). */
 const RESPONSE = JSON.parse(CHARGE_RESPONSE).data as {
@@ -69,7 +70,7 @@ export function Hero({ onSignup }: { onSignup: () => void }) {
             ))}
           </dl>
         </div>
-        <ChargePreview />
+        <div className="vzl-hero-art"><Emblem /></div>
       </div>
       <div className="vzl-wrap">
         <dl className="vzl-spec" aria-label="Regras da integração">
@@ -80,6 +81,30 @@ export function Hero({ onSignup }: { onSignup: () => void }) {
             </div>
           ))}
         </dl>
+      </div>
+    </section>
+  );
+}
+
+/** A chamada de cobrança, logo abaixo do topo. É prévia: a API ainda não está aberta. */
+export function ApiSection() {
+  return (
+    <section id="api" className="vzl-section vzl-api" aria-labelledby="api-t">
+      <div className="vzl-wrap vzl-api-grid">
+        <div>
+          <header className="vzl-head">
+            <p className="vzl-label">API Pix <span className="vzl-soon">Em breve</span></p>
+            <h2 id="api-t" className="vzl-h2">Uma chamada, um Pix</h2>
+            <p className="vzl-sub">
+              Você manda o valor e os dados de quem paga e recebe o QR Code e o copia e cola para mostrar no seu app.
+              A confirmação chega pelo webhook. A API ainda não está aberta: esta é a prévia da documentação.
+            </p>
+          </header>
+          <dl className="vzl-kv vzl-kv-plain">
+            {API_FACTS.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+          </dl>
+        </div>
+        <ChargePreview />
       </div>
     </section>
   );

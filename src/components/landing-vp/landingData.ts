@@ -8,6 +8,7 @@
 import { EVENT_GROUPS, MAX_ENDPOINTS } from "@/components/integrations/webhookMeta";
 
 export const NAV_LINKS = [
+  { href: "#api", label: "API Pix" },
   { href: "#fluxo", label: "Fluxo Pix" },
   { href: "#webhooks", label: "Webhooks" },
   { href: "#produto", label: "Checkout e painel" },
@@ -20,6 +21,15 @@ export const AVAILABILITY = [
   { k: "Webhooks assinados", v: "Disponível", state: "live" },
   { k: "Chaves de API", v: "Disponível", state: "live" },
   { k: "API de cobranças Pix", v: "Em breve", state: "soon" },
+] as const;
+
+/** Regras da prévia da API (as mesmas de `CHARGE_PARAMS` na documentação). Valem quando a API abrir. */
+export const API_FACTS = [
+  ["Valor", "Em centavos, de R$ 1,00 a R$ 99.999,99"],
+  ["Validade", "30 minutos por padrão, de 5 a 1.440"],
+  ["Seu pedido", "external_id próprio; repetir devolve 409"],
+  ["Repetição", "Idempotency-Key evita cobrança em dobro"],
+  ["Chave", "Authorization: Bearer sk_live_"],
 ] as const;
 
 export const EVENT_COUNT = EVENT_GROUPS.reduce((n, g) => n + g.events.length, 0);
