@@ -1,5 +1,5 @@
 import { useEffect, type CSSProperties, type ReactNode } from "react";
-import { Lock } from "lucide-react";
+import { Lock, ShieldCheck } from "lucide-react";
 import "../checkout.css";
 import { formatClock } from "../useOfferTimer";
 import { themeVars } from "../theme";
@@ -46,22 +46,13 @@ export function Banner({ desktop, mobile }: { desktop: string | null; mobile: st
   );
 }
 
-/** Marca pequena da VetzPay (o mesmo "V" da logo, desenhado na cor do texto, para combinar com qualquer tema). */
+/** Selo neutro (cadeado). A logo da marca entra aqui quando a troca de marca for feita. */
 function SealMark() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-      <rect width="64" height="64" rx="17" fill="currentColor" opacity="0.14" />
-      <g transform="translate(-1.5 1.5)" stroke="currentColor" strokeWidth="8.5" strokeLinecap="round">
-        <path d="M16.5 17.5 L30.5 46" />
-        <path d="M30.5 46 L41.5 24.5" />
-      </g>
-      <rect x="44" y="11" width="9" height="9" rx="1.5" transform="rotate(45 48.5 15.5)" fill="currentColor" />
-    </svg>
-  );
+  return <ShieldCheck size={14} aria-hidden="true" />;
 }
 
 /** Rodapé de toda tela do checkout: o selo e os links legais. */
-export function CheckoutFoot({ label = "Checkout VetzPay" }: { label?: string }) {
+export function CheckoutFoot({ label = "Checkout CoinPag" }: { label?: string }) {
   return (
     <footer className="ck-foot">
       <span className="ck-seal"><SealMark />{label}</span>

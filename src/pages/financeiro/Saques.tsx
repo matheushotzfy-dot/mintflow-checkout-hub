@@ -149,7 +149,7 @@ export default function Saques({ tabs }: { tabs?: ReactNode } = {}) {
         amount: rest.reduce((acc, g) => acc + g.amount, 0),
       });
     }
-    if (undated > 0) tiles.push({ key: "undated", day: "—", month: "sem data", loose: true, title: "Sem data definida", note: "Ainda não agendada", amount: undated });
+    if (undated > 0) tiles.push({ key: "undated", day: "—", month: "aberto", loose: true, title: "Sem data definida", note: "Ainda não agendada", amount: undated });
     return tiles;
   }, [retainedItems]);
 
@@ -321,7 +321,7 @@ export default function Saques({ tabs }: { tabs?: ReactNode } = {}) {
           ) : (
             <table className="vzf-table">
               <thead>
-                <tr><th>Pedido</th><th>Data</th><th>Destino</th><th>Situação</th><th className="vzf-r">Valor</th><th className="vzf-r">Líquido</th></tr>
+                <tr><th>Pedido</th><th>Data</th><th>Destino</th><th>Situação</th><th className="vzf-r">Valor</th></tr>
               </thead>
               <tbody>
                 {pageItems.map((w) => {
@@ -337,14 +337,16 @@ export default function Saques({ tabs }: { tabs?: ReactNode } = {}) {
                         <span className="vzf-id">#{w.id.slice(0, 8).toUpperCase()}</span>
                         {w.origin === "auto" && <span className="vzf-tag">Automático</span>}
                       </td>
-                      <td data-col="when"><span className="vzf-num" style={{ color: "hsl(var(--muted-foreground))" }}>{format(new Date(w.created_at), "dd/MM/yyyy, HH:mm", { locale: ptBR })}</span></td>
+                      <td data-col="when"><span className="vzf-num" style={{ color: "hsl(var(--muted-foreground))", whiteSpace: "nowrap" }}>{format(new Date(w.created_at), "dd/MM/yy HH:mm", { locale: ptBR })}</span></td>
                       <td data-col="dest">
                         <span className="vzf-dest"><dest.icon aria-hidden /><span>{dest.text}</span></span>
                         {st.tone === "alert" && w.rejection_reason && <p className="vzf-why">Motivo: {w.rejection_reason}</p>}
                       </td>
                       <td data-col="status"><FinStatus tone={st.tone}>{st.label}</FinStatus></td>
-                      <td data-col="amount" className="vzf-r"><span className="vzf-amt">{shown(Number(w.amount), hidden)}</span></td>
-                      <td data-col="net" className="vzf-r"><span className="vzf-amt" style={{ color: "hsl(var(--muted-foreground))", fontWeight: 500 }}>{shown(Number(w.net_amount), hidden)}</span></td>
+                      <td data-col="amount" className="vzf-r">
+                        <span className="vzf-amt">{shown(Number(w.amount), hidden)}</span>
+                        <span className="vzf-cell-sub vzf-num">líquido {shown(Number(w.net_amount), hidden)}</span>
+                      </td>
                     </tr>
                   );
                 })}

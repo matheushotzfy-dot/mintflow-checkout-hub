@@ -182,7 +182,7 @@ export default function Taxas() {
                   <td data-col="release" data-label="Disponível">
                     {c.release && (c.release.value === null && cardDays === undefined ? <Skel w={60} h={20} /> : (
                       <>
-                        <p className="vzf-rate-val"><span className="vzf-mono">{c.release.value ?? "—"}</span></p>
+                        <p className="vzf-rate-val"><span className={c.release.value?.startsWith("D+") ? "vzf-mono" : undefined}>{c.release.value ?? "—"}</span></p>
                         <p className="vzf-rate-sub">{c.release.note}</p>
                       </>
                     ))}

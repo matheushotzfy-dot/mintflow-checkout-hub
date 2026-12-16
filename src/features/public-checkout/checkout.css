@@ -37,8 +37,8 @@ html.ck-scroll #root { overflow: visible !important; height: auto !important; }
 .ck[data-ck-theme="dark"] { --ck-page: #0b0b14; --ck-card: #11111b; --ck-soft: #181826; --ck-line: #25253a; --ck-line-2: #36364f; --ck-text: #f1f1f7; --ck-muted: #9b9bb3; --ck-danger: #ff8b93; --ck-ok: #4fd6a0; --ck-pix: #38d9f5; color-scheme: dark; }
 
 .ck *, .ck *::before, .ck *::after { box-sizing: border-box; }
-.ck h1, .ck h2, .ck h3, .ck p, .ck dl, .ck dd, .ck figure { margin: 0; }
-.ck ul, .ck ol { margin: 0; padding: 0; list-style: none; }
+.ck :where(h1, h2, h3, p, dl, dd, figure) { margin: 0; }
+.ck :where(ul, ol) { margin: 0; padding: 0; list-style: none; }
 .ck button, .ck input, .ck select { font-family: inherit; }
 .ck :focus-visible { outline: 2px solid var(--ck-ink); outline-offset: 2px; }
 .ck a { color: var(--ck-ink); text-underline-offset: 3px; }
@@ -371,10 +371,11 @@ html .ck .ck-paybar-total.ck-paybar-total { display: none; }
 .ck-code-row { display: grid; gap: 10px; }
 .ck .ck-code-row input.ck-input.ck-input.ck-input { height: 44px; min-height: 44px; font-size: 12.5px !important; color: var(--ck-muted) !important; background-color: var(--ck-soft) !important; text-overflow: ellipsis; }
 .ck-qr-toggle { margin-top: 12px; text-align: center; }
-.ck-steps { display: grid; gap: 10px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--ck-line); counter-reset: none; }
+.ck-steps { display: grid; gap: 10px; margin-top: 20px; margin-bottom: 14px; padding-top: 18px; border-top: 1px solid var(--ck-line); counter-reset: none; }
 .ck-steps li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; font-size: 13.5px; line-height: 1.45; }
 .ck-steps li span { font-family: var(--ck-mono); font-size: 11.5px; line-height: 1.75; color: var(--ck-pix); }
 .ck-center-text { text-align: center; }
+.ck .ck-panel > .ck-msg.ck-center-text { margin-top: 0; }
 .ck-paybox-foot { display: grid; justify-items: center; gap: 4px; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--ck-line); text-align: center; }
 .ck-paybox-foot .ck-msg { margin-top: 2px; font-size: 12.5px; }
 

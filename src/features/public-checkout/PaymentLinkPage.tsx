@@ -28,7 +28,7 @@ function ClosedState({ icon, title, text }: { icon: "missing" | "expired" | "exh
   return (
     <CheckoutShell mode="gray">
       <StatePanel icon={<Icon size={22} aria-hidden="true" />} title={title} text={text} />
-      <CheckoutFoot label="Pagamento VetzPay" />
+      <CheckoutFoot label="Pagamento CoinPag" />
     </CheckoutShell>
   );
 }
@@ -106,7 +106,7 @@ function LinkView({ link }: { link: PublicPaymentLink }) {
             </div>
           </div>
         </div>
-        <CheckoutFoot label="Pagamento VetzPay" />
+        <CheckoutFoot label="Pagamento CoinPag" />
       </main>
     </CheckoutShell>
   );

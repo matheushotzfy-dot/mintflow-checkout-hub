@@ -131,11 +131,11 @@ export default function AutoWithdrawalSettings() {
       <button type="button" onClick={() => setOpen(true)} disabled={loading} className="vzf-auto">
         <span className="vzf-glyph" data-tone="brand" aria-hidden><Zap /></span>
         <span className="vzf-row-main">
-          <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <b style={{ fontSize: 14.5, fontWeight: 600 }}>Saque automático</b>
+          <span style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
+            <b style={{ fontSize: 14.5, fontWeight: 600, whiteSpace: "normal" }}>Saque automático</b>
             {isActive ? <FinStatus tone="ok">Ligado</FinStatus> : <FinStatus tone="idle">Desligado</FinStatus>}
           </span>
-          <small style={{ marginTop: 3, fontSize: 12.5 }}>
+          <small style={{ marginTop: 4, fontSize: 12.5, lineHeight: 1.45 }}>
             {isActive
               ? `${fmt(Number(config?.target_amount || 0))} na chave ${selectedKey ? getPixKeyMeta(selectedKey.key_type).label : ""} ${visibleKey(selectedKey)}`.replace(/\s+/g, " ").trim()
               : "Pede o saque sozinho ao atingir um valor"}
