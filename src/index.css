@@ -4040,7 +4040,7 @@ html body .tech-scope section { scroll-margin-top: 80px; }
 }
 
 /* ════════════════════════════════════════════════════════════
-   VetzPay EXECUTIVE — azul financeiro + superfícies frias
+   CoinPag EXECUTIVE — azul financeiro + superfícies frias
    Base compartilhada por todas as superfícies seller.
    ════════════════════════════════════════════════════════════ */
 @layer base {
@@ -4224,7 +4224,7 @@ html body .tech-scope section { scroll-margin-top: 80px; }
 }
 
 /* ════════════════════════════════════════════════════════════
-   VetzPay GOAT SYSTEM — black operational canvas + yellow action
+   CoinPag GOAT SYSTEM — black operational canvas + yellow action
    Shared by seller, admin and all authenticated product surfaces.
    ════════════════════════════════════════════════════════════ */
 @layer base {
@@ -4452,7 +4452,7 @@ html body .tech-scope section { scroll-margin-top: 80px; }
 @media (min-width: 1280px) { .inactive-detail { width: 320px; flex-shrink: 0; border-top: 0; border-left: 1px solid hsl(var(--border)); } }
 
 /* ═══════════════════════════════════════════════════════════════════
-   VETZPAY DESIGN SYSTEM — final layer (wins over every legacy layer).
+   COINPAG DESIGN SYSTEM — final layer (wins over every legacy layer).
    Bank-grade: money green, deep navy text, soft grey canvas, white cards,
    16px corners, hairline borders, one typeface (Plus Jakarta Sans) with
    tabular figures for money. No glow, no glass, no decorative grids.
@@ -4604,7 +4604,7 @@ html body .font-display, html body .font-heading {
   --primary: 252 82% 59.8%; --primary-foreground: 222 47% 6%; --ring: 252 82% 59.8%;
 }
 
-/* ── Auth aside (VetzPay) ── */
+/* ── Auth aside (CoinPag) ── */
 .vp-auth-aside { background: hsl(252 100% 49%); color: hsl(0 0% 100%); }
 .vp-auth-logo-tile { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: hsl(0 0% 100%); --primary: 252 100% 49%; }
 .vp-auth-ring { position: absolute; border-radius: 9999px; border: 1px solid hsl(0 0% 100% / 0.14); pointer-events: none; z-index: -1; }
@@ -4643,7 +4643,7 @@ html body .font-display, html body .font-heading {
 .vp-auth-aside h2, .vp-auth-aside > div > span, .vp-auth-aside ul li { color: hsl(0 0% 100%) !important; }
 .vp-shortcut, .vp-shortcut:hover, .vp-shortcut:active { background: transparent !important; border: 0 !important; box-shadow: none !important; transform: none !important; }
 
-/* ═════════ VETZPAY SELLER SHELL v2 — identidade banco ═════════ */
+/* ═════════ COINPAG SELLER SHELL v2 — identidade banco ═════════ */
 :root {
   --vp-ink: 222 52% 9%;          /* navy da barra superior */
   --vp-ink-2: 222 40% 14%;
@@ -4713,7 +4713,7 @@ html body .font-display, html body .font-heading {
 .vp-seg-a { background: hsl(0 0% 100%); }
 .vp-seg-b { background: hsl(0 0% 100% / .5); }
 
-/* ═════════ VETZPAY NOIR — painel do seller (escuro premium, sempre) ═════════
+/* ═════════ COINPAG NOIR — painel do seller (escuro premium, sempre) ═════════
    Aplicado em <html class="vp-noir"> enquanto a área do seller está montada,
    para que diálogos/popovers em portal também herdem a identidade. */
 html.vp-noir, html.vp-noir.dark, html.vp-noir .vp-site-never {
@@ -4742,7 +4742,7 @@ html.vp-noir .vp-stage {
     hsl(var(--background));
 }
 
-/* ═════════ VETZPAY SELLER v3 — identidade clara do cadastro (padrão) ═════════
+/* ═════════ COINPAG SELLER v3 — identidade clara do cadastro (padrão) ═════════
    Mesma paleta do cadastro/landing: branco esverdeado, verde-esmeralda e tinta azul-marinho.
    O tema escuro (html.vp-noir) só entra quando o seller escolhe "escuro" no perfil. */
 html.vp-seller:not(.vp-noir) {
@@ -5993,7 +5993,7 @@ html.vp-seller button.co-quick:focus-visible { outline: 2px solid hsl(var(--ring
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   VETZPAY: identidade final (vence todas as camadas acima).
+   COINPAG: identidade final (vence todas as camadas acima).
    Escuro por padrão: preto azulado, violeta elétrico como destaque e ciano só para Pix/API.
    Claro: papel levemente frio, mesma família de violeta.
    Sucesso continua verde (pago/aprovado), separado da cor da marca.

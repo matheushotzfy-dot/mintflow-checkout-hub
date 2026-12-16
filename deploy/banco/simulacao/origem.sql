@@ -129,8 +129,8 @@ SET session_replication_role = replica;
 UPDATE public.profiles SET document_number_enc = extensions.digest(email, 'sha256'), avatar_url = 'https://glccldyjevnmoogakqxw.supabase.co/storage/v1/object/public/product-images/' || id || '/avatar.png' WHERE email LIKE 'ana%';
 SET session_replication_role = origin;
 INSERT INTO public.products (user_id, name, price, image_url, checkout_url, settings) VALUES
- ('22222222-2222-2222-2222-222222222222', 'Curso de Exemplo', 297, 'https://glccldyjevnmoogakqxw.supabase.co/storage/v1/object/public/product-images/22222222/capa.webp', 'https://vetzpay.com.br/pay/curso-exemplo', '{"banner":"https://glccldyjevnmoogakqxw.supabase.co/storage/v1/object/public/checkout-banners/b.png"}'),
- ('22222222-2222-2222-2222-222222222222', 'Mentoria; com "aspas" e ç', 1500.5, NULL, 'https://www.vetzpay.com.br/pay/mentoria', NULL),
+ ('22222222-2222-2222-2222-222222222222', 'Curso de Exemplo', 297, 'https://glccldyjevnmoogakqxw.supabase.co/storage/v1/object/public/product-images/22222222/capa.webp', 'https://coinpag.com.br/pay/curso-exemplo', '{"banner":"https://glccldyjevnmoogakqxw.supabase.co/storage/v1/object/public/checkout-banners/b.png"}'),
+ ('22222222-2222-2222-2222-222222222222', 'Mentoria; com "aspas" e ç', 1500.5, NULL, 'https://www.coinpag.com.br/pay/mentoria', NULL),
  ('22222222-2222-2222-2222-222222222222', 'Link de fora', 10, 'https://glccldyjevnmoogakqxw.supabase.co.evil.example/x.png', NULL, NULL);
 INSERT INTO public.transactions (user_id, product_id, amount, net_amount, status) SELECT '22222222-2222-2222-2222-222222222222', (SELECT id FROM public.products ORDER BY name LIMIT 1), 297, 278.42, 'completed' FROM generate_series(1, 25);
 INSERT INTO public.notifications (user_id, title) SELECT '22222222-2222-2222-2222-222222222222', 'Venda aprovada ' || g FROM generate_series(1, 300) g;

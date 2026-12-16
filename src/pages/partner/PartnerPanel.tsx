@@ -9,7 +9,7 @@ import { useTheme } from "@/hooks/useTheme";
 import { useSellerSkin } from "@/hooks/useSellerSkin";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { VetzPayLogo } from "@/components/VetzPayLogo";
+import { CoinPagLogo } from "@/components/CoinPagLogo";
 import { FinancialMetricsPanel } from "@/features/admin-finance/FinancialMetricsPanel";
 import { StaffRequestForm } from "@/features/staff/StaffRequestForm";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
@@ -54,7 +54,7 @@ export default function PartnerPanel() {
   );
   const head = (
     <Helmet>
-      <title>Sócio · VetzPay</title>
+      <title>Sócio · CoinPag</title>
       <meta name="robots" content="noindex,nofollow" />
     </Helmet>
   );
@@ -70,7 +70,7 @@ export default function PartnerPanel() {
       <div className="vzad-wait">
         {head}
         <div role="alert" className="vzad-wait-box">
-          <VetzPayLogo size={36} />
+          <CoinPagLogo size={36} />
           <p className="text-[17px] font-semibold tracking-[-0.02em] text-foreground">{role === "failed" ? "Não deu para confirmar seu acesso" : "Esta conta não é de sócio"}</p>
           <p>{role === "failed" ? "Costuma ser a conexão. Tente de novo." : "Entre com a conta de sócio ou fale com o dono."}</p>
           <div className="vzad-wait-actions"><button type="button" className="vzad-btn" onClick={() => void signOut()}>Sair</button></div>
@@ -104,7 +104,7 @@ export default function PartnerPanel() {
       </aside>
       <div className="vzad-col">
         <header className="vzad-top">
-          <span className="xl:hidden"><VetzPayLogo size={26} /></span>
+          <span className="xl:hidden"><CoinPagLogo size={26} /></span>
           <ConsoleCrumb section="Sócio" page={current.label} />
           <div className="vzad-top-right">
             <ConsoleIconButton onClick={toggleTheme} aria-label={dark ? "Usar tema claro" : "Usar tema escuro"} title={dark ? "Tema claro" : "Tema escuro"}>

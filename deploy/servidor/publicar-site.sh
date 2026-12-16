@@ -16,7 +16,7 @@ docker run --rm \
   -v "$REPO":/app -v "$SAIDA":/saida -w /app \
   -e VITE_SUPABASE_URL="https://$API_DOMAIN" \
   -e VITE_SUPABASE_PUBLISHABLE_KEY="$ANON_KEY" \
-  -e VITE_SUPABASE_PROJECT_ID="vetzpay" \
+  -e VITE_SUPABASE_PROJECT_ID="coinpag" \
   -e VITE_SITE_URL="https://$SITE_DOMAIN" \
   "$NODE_IMAGE" sh -c 'npm ci --no-audit --no-fund && npx vite build --outDir /saida --emptyOutDir'
 

@@ -383,7 +383,7 @@ export function SignupFlow({ onStepChange, onPreviewChange, onSuccess, onLogin, 
               <ChoiceGroup
                 id="su-referralSource"
                 name="referralSource"
-                legend="Onde conheceu a VetzPay?"
+                legend="Onde conheceu a CoinPag?"
                 value={form.referralSource}
                 onChange={(v) => { set("referralSource", v); touch(["referralSource"]); }}
                 options={REFERRAL_OPTIONS}

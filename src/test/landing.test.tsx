@@ -143,7 +143,7 @@ describe("topo", () => {
     const { container } = renderPage();
     const hero = container.querySelector(".lp-hero")!;
     expect(hero.querySelectorAll("img")).toHaveLength(0);
-    const mark = screen.getByRole("img", { name: "Símbolo da VetzPay" });
+    const mark = screen.getByRole("img", { name: "Símbolo da CoinPag" });
     expect(hero.contains(mark)).toBe(true);
     // Sem WebGL (é o caso do teste) fica o símbolo desenhado, e o 3D nem é baixado.
     expect(mark.querySelector("svg.lp-mark-flat")).not.toBeNull();
@@ -218,7 +218,7 @@ describe("capítulos", () => {
     const tabs = within(hooks).getAllByRole("tab");
     expect(tabs.map((t) => t.textContent)).toEqual(["O que chega", "Como conferir"]);
     const shown = () => [...hooks.querySelectorAll('[role="tabpanel"]')].filter((p) => !(p as HTMLElement).hidden);
-    expect(shown()[0].textContent).toContain("X-VetzPay-Signature");
+    expect(shown()[0].textContent).toContain("X-CoinPag-Signature");
     fireEvent.click(tabs[1]);
     expect(shown()).toHaveLength(1);
     expect(shown()[0].textContent).toContain("timingSafeEqual");

@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState, useCallback, useRef } from "react"
 import { supabase } from "@/integrations/supabase/client";
 import { uniqueChannelName } from "@/lib/realtime";
 import { useAuth } from "@/hooks/useAuth";
-import { VetzPayLogo } from "@/components/VetzPayLogo";
+import { CoinPagLogo } from "@/components/CoinPagLogo";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTheme } from "@/hooks/useTheme";
 import { useSellerSkin } from "@/hooks/useSellerSkin";
@@ -381,7 +381,7 @@ export default function AdminDashboard() {
     return (
       <div className="vzad-wait">
         <div role="alert" className="vzad-wait-box">
-          <VetzPayLogo size={36} />
+          <CoinPagLogo size={36} />
           <h1>Não deu para confirmar seu acesso</h1>
           <p>Costuma ser a conexão. Nenhuma permissão foi alterada. Tente de novo; se continuar, saia e entre outra vez.</p>
           <div className="vzad-wait-actions">
@@ -399,7 +399,7 @@ export default function AdminDashboard() {
     return (
       <div className="vzad-wait" role="status">
         <div className="vzad-wait-box">
-          <VetzPayLogo size={36} />
+          <CoinPagLogo size={36} />
           <span className="vzad-wait-line"><RefreshCw className="h-3.5 w-3.5 animate-spin" />Carregando painel...</span>
         </div>
       </div>
@@ -475,7 +475,7 @@ export default function AdminDashboard() {
 
       {/* ═══ Computador: trilho de seções + lista de telas da seção ═══ */}
       <div className="vzad-rail hidden xl:flex">
-        <div className="vzad-rail-brand"><VetzPayLogo size={30} /></div>
+        <div className="vzad-rail-brand"><CoinPagLogo size={30} /></div>
         <nav aria-label="Seções do painel" className="w-full">
           <ul className="vzad-rail-list">
             {allSections.map((sec) => {
@@ -537,7 +537,7 @@ export default function AdminDashboard() {
               <PanelLeft />
             </ConsoleIconButton>
           )}
-          <span className="xl:hidden"><VetzPayLogo size={26} /></span>
+          <span className="xl:hidden"><CoinPagLogo size={26} /></span>
           <ConsoleCrumb as="h2" section={activeSectionLabel} page={activeTabLabel} />
 
           <div className="vzad-search hidden xl:block">

@@ -493,7 +493,7 @@ export default function ProductEditor() {
   }
   const { error } = await supabase.from("products").update(updatePayload).eq("id", effectiveProductId!).eq("user_id", user.id);
   if (error) {
-    toast.error(error.hint === "product_status_restricted" ? "Esse status só pode ser alterado pela equipe VetzPay." : "Erro ao salvar");
+    toast.error(error.hint === "product_status_restricted" ? "Esse status só pode ser alterado pela equipe CoinPag." : "Erro ao salvar");
     return;
   }
   if (submittingForReview) {

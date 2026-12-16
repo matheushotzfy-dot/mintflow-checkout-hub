@@ -8,7 +8,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Seo } from "@/components/Seo";
-import { VetzPayLogo } from "@/components/VetzPayLogo";
+import { CoinPagLogo } from "@/components/CoinPagLogo";
 import { useMemberSkin } from "@/hooks/useMemberSkin";
 import { friendlyError } from "@/lib/friendlyError";
 
@@ -166,7 +166,7 @@ export default function MemberAuth() {
       <Seo title="Área de membros — Entrar" description="Entre para assistir às aulas, baixar materiais e acompanhar seu progresso." path="/membros-area/login" noindex />
       <div className="mx-auto flex min-h-dvh w-full max-w-[440px] flex-col justify-center px-5 py-10">
         <div className="mb-8 flex items-center gap-2.5">
-          <VetzPayLogo size={32} />
+          <CoinPagLogo size={32} />
           <span className="text-[17px] font-extrabold tracking-[-0.02em]">Área de membros</span>
         </div>
 

@@ -1,6 +1,6 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
-import { VetzPayLogo } from "@/components/VetzPayLogo";
+import { CoinPagLogo } from "@/components/CoinPagLogo";
 import { cn } from "@/lib/utils";
 
 /**
@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 export function ConsoleBrand({ tag, compact }: { tag?: string; compact?: boolean }) {
   return (
     <span className="vzad-brand">
-      <VetzPayLogo size={compact ? 28 : 26} />
+      <CoinPagLogo size={compact ? 28 : 26} />
       {!compact && <span className="vzad-brand-name">CoinPag</span>}
       {!compact && tag && <span className="vzad-tag">{tag}</span>}
     </span>

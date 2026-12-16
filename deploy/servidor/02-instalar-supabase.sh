@@ -1,26 +1,26 @@
 #!/usr/bin/env bash
-# Instala (ou atualiza a configuração de) o Supabase self-hosted da VetzPay neste servidor.
+# Instala (ou atualiza a configuração de) o Supabase self-hosted da CoinPag neste servidor.
 #   sudo bash deploy/servidor/02-instalar-supabase.sh
 #
-# Precisa de deploy/servidor/vetzpay.env preenchido (copie de vetzpay.env.exemplo).
+# Precisa de deploy/servidor/coinpag.env preenchido (copie de coinpag.env.exemplo).
 #
 # Primeira vez: baixa a pasta docker/ oficial do Supabase na versão fixada, sorteia todas as senhas e chaves
-# no próprio servidor (ninguém precisa digitar nem ver), aplica os ajustes da VetzPay e sobe tudo.
-# Rodando de novo: NÃO sorteia nada outra vez; só reaplica domínios, SMTP, o compose da VetzPay, o Caddy e
+# no próprio servidor (ninguém precisa digitar nem ver), aplica os ajustes da CoinPag e sobe tudo.
+# Rodando de novo: NÃO sorteia nada outra vez; só reaplica domínios, SMTP, o compose da CoinPag, o Caddy e
 # os modelos de e-mail, e recria os contêineres que mudaram.
 set -euo pipefail
 
 SUPABASE_TAG="${SUPABASE_TAG:-self-hosted/v0.8.6}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
-CONF="${VETZPAY_ENV:-$HERE/vetzpay.env}"
+CONF="${COINPAG_ENV:-$HERE/coinpag.env}"
 
 [ "$(id -u)" -eq 0 ] || { echo "Rode como root (sudo)." >&2; exit 1; }
-[ -f "$CONF" ] || { echo "Falta $CONF. Copie vetzpay.env.exemplo para vetzpay.env e preencha." >&2; exit 1; }
+[ -f "$CONF" ] || { echo "Falta $CONF. Copie coinpag.env.exemplo para coinpag.env e preencha." >&2; exit 1; }
 
 # Lê NOME=valor sem executar o arquivo (uma senha com $ ou espaço não vira comando).
 conf() { grep -E "^$1=" "$CONF" | tail -1 | cut -d= -f2- | tr -d '\r' || true; }
 SITE_DOMAIN="$(conf SITE_DOMAIN)"; API_DOMAIN="$(conf API_DOMAIN)"; ACME_EMAIL="$(conf ACME_EMAIL)"
-SITE_WWW="$(conf SITE_WWW)"; BASE_DIR="$(conf BASE_DIR)"; BASE_DIR="${BASE_DIR:-/opt/vetzpay}"
+SITE_WWW="$(conf SITE_WWW)"; BASE_DIR="$(conf BASE_DIR)"; BASE_DIR="${BASE_DIR:-/opt/coinpag}"
 SMTP_HOST="$(conf SMTP_HOST)"; SMTP_PORT="$(conf SMTP_PORT)"; SMTP_USER="$(conf SMTP_USER)"; SMTP_PASS="$(conf SMTP_PASS)"
 SMTP_ADMIN_EMAIL="$(conf SMTP_ADMIN_EMAIL)"; SMTP_SENDER_NAME="$(conf SMTP_SENDER_NAME)"
 
@@ -91,7 +91,7 @@ PY
 }
 
 echo "Aplicando domínios e ajustes"
-set_env COMPOSE_FILE "docker-compose.yml:docker-compose.vetzpay.yml"
+set_env COMPOSE_FILE "docker-compose.yml:docker-compose.coinpag.yml"
 set_env SUPABASE_PUBLIC_URL "https://$API_DOMAIN"
 set_env API_EXTERNAL_URL "https://$API_DOMAIN/auth/v1"
 set_env SITE_URL "https://$SITE_DOMAIN"
@@ -116,24 +116,24 @@ set_env JWT_EXPIRY "3600"
 # As funções conferem quem chama dentro do código (igual à produção de hoje); o gateway não exige token.
 set_env FUNCTIONS_VERIFY_JWT "false"
 set_env OPENAI_API_KEY ""
-set_env STUDIO_DEFAULT_ORGANIZATION "VetzPay"
-set_env STUDIO_DEFAULT_PROJECT "VetzPay"
-set_env POOLER_TENANT_ID "vetzpay"
+set_env STUDIO_DEFAULT_ORGANIZATION "CoinPag"
+set_env STUDIO_DEFAULT_PROJECT "CoinPag"
+set_env POOLER_TENANT_ID "coinpag"
 if [ "$SEM_SMTP" -eq 0 ]; then
   set_env SMTP_HOST "$SMTP_HOST"
   set_env SMTP_PORT "${SMTP_PORT:-587}"
   set_env SMTP_USER "$SMTP_USER"
   set_env SMTP_PASS "$SMTP_PASS"
   set_env SMTP_ADMIN_EMAIL "${SMTP_ADMIN_EMAIL:-nao-responda@$SITE_DOMAIN}"
-  set_env SMTP_SENDER_NAME "${SMTP_SENDER_NAME:-VetzPay}"
+  set_env SMTP_SENDER_NAME "${SMTP_SENDER_NAME:-CoinPag}"
 fi
 
-echo "Copiando o compose da VetzPay, o Caddy e os modelos de e-mail"
-cp "$HERE/docker-compose.vetzpay.yml" "$SUPA/docker-compose.vetzpay.yml"
-mkdir -p "$SUPA/volumes/proxy/vetzpay/emails"
-cp "$HERE/emails/"*.html "$SUPA/volumes/proxy/vetzpay/emails/"
-if [ "$SITE_WWW" = "sim" ]; then sed 's/^#WWW# //' "$HERE/Caddyfile" > "$SUPA/volumes/proxy/vetzpay/Caddyfile"
-else grep -v '^#WWW#' "$HERE/Caddyfile" > "$SUPA/volumes/proxy/vetzpay/Caddyfile"; fi
+echo "Copiando o compose da CoinPag, o Caddy e os modelos de e-mail"
+cp "$HERE/docker-compose.coinpag.yml" "$SUPA/docker-compose.coinpag.yml"
+mkdir -p "$SUPA/volumes/proxy/coinpag/emails"
+cp "$HERE/emails/"*.html "$SUPA/volumes/proxy/coinpag/emails/"
+if [ "$SITE_WWW" = "sim" ]; then sed 's/^#WWW# //' "$HERE/Caddyfile" > "$SUPA/volumes/proxy/coinpag/Caddyfile"
+else grep -v '^#WWW#' "$HERE/Caddyfile" > "$SUPA/volumes/proxy/coinpag/Caddyfile"; fi
 
 # Segredos das funções: criados uma vez. CRON_SECRET e API_KEY_PEPPER são sorteados aqui, novos.
 if [ ! -f "$SUPA/.env.functions" ]; then

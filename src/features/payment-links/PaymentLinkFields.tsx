@@ -79,7 +79,7 @@ export function PaymentLinkFields({ draft, permissions, errors, publicSlug, cove
         )}
 
 
-        <Field id="link-slug" label="Endereço do link" error={errors.slug} hint={`vetzpay.com/pl/${publicSlug}`}>
+        <Field id="link-slug" label="Endereço do link" error={errors.slug} hint={`coinpag.com/pl/${publicSlug}`}>
           <input id="link-slug" className="vp-field font-mono !text-[14px]" value={draft.slug} onChange={(e) => onChange({ slug: e.target.value })} maxLength={60} placeholder="consultoria-premium" spellCheck={false} autoComplete="off" aria-invalid={invalid("slug")} aria-describedby={describedBy("slug", "link-slug")} />
         </Field>
       </FormSection>
@@ -112,7 +112,7 @@ export function PaymentLinkFields({ draft, permissions, errors, publicSlug, cove
           <input id="link-expiration" className="vp-field" type="datetime-local" value={draft.expires_at} onChange={(e) => onChange({ expires_at: e.target.value })} aria-invalid={invalid("expires_at")} aria-describedby={describedBy("expires_at", "link-expiration")} />
         </Field>
 
-        <Field id="link-redirect" label="Para onde levar depois de pagar" error={errors.redirect_url} hint="Opcional. Se vazio, mostramos a confirmação da VetzPay.">
+        <Field id="link-redirect" label="Para onde levar depois de pagar" error={errors.redirect_url} hint="Opcional. Se vazio, mostramos a confirmação da CoinPag.">
           <input id="link-redirect" className="vp-field" type="url" inputMode="url" autoComplete="off" spellCheck={false} value={draft.redirect_url} onChange={(e) => onChange({ redirect_url: e.target.value })} placeholder="https://seusite.com/obrigado" aria-invalid={invalid("redirect_url")} aria-describedby={describedBy("redirect_url", "link-redirect")} />
         </Field>
 

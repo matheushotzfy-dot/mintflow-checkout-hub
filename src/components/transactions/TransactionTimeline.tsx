@@ -79,8 +79,8 @@ function visualFor(type: string): EventVisual {
   return EVENT_MAP[type] || { icon: Clock, tone: "muted", label: type };
 }
 
-/** Sellers never see provider names — everything is branded VetzPay. */
-const BRAND_LABEL = "VetzPay";
+/** Sellers never see provider names — everything is branded CoinPag. */
+const BRAND_LABEL = "CoinPag";
 function maskAcquirer(text: string | null | undefined, variant: "admin" | "seller"): string {
   if (!text) return "";
   if (variant === "admin") return text;

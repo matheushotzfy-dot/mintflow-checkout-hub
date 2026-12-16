@@ -12,11 +12,11 @@ rascunho que o restaurar.sh cria) para saber o que precisa existir aqui.
   enviar-arquivos.py --espelhar PASTA    o caminho inverso, para backup: copia os arquivos deste servidor para
                                          PASTA (só o que mudou).
 
-Pasta de importação: /opt/vetzpay/importacao/arquivos/<bucket>/<caminho do arquivo>
+Pasta de importação: /opt/coinpag/importacao/arquivos/<bucket>/<caminho do arquivo>
 Os buckets privados (documentos de verificação, vídeos de aula) você baixa no Lovable (More → Storage) e põe
 nessa pasta; se a estrutura de pastas vier diferente, o script acha o arquivo pelo nome quando ele é único.
 
-Rode como root no servidor (lê as chaves de /opt/vetzpay/supabase/.env; nada é impresso).
+Rode como root no servidor (lê as chaves de /opt/coinpag/supabase/.env; nada é impresso).
 """
 import argparse
 import http.client
@@ -29,7 +29,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-BASE_DIR = os.environ.get("BASE_DIR", "/opt/vetzpay")
+BASE_DIR = os.environ.get("BASE_DIR", "/opt/coinpag")
 SUPA = os.environ.get("SUPA", os.path.join(BASE_DIR, "supabase"))
 RASCUNHO = os.environ.get("RASCUNHO", "lovable_export")
 ANTIGO_API = os.environ.get("ANTIGO_API", "https://glccldyjevnmoogakqxw.supabase.co").rstrip("/")

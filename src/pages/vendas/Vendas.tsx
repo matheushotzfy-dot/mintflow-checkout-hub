@@ -231,7 +231,7 @@ export default function Vendas() {
       // A biblioteca de planilha pesa quase 1 MB: só baixa quando a pessoa pede a exportação.
       const { default: ExcelJS } = await import("exceljs");
       const wb = new ExcelJS.Workbook();
-      wb.creator = "VetzPay";
+      wb.creator = "CoinPag";
       wb.created = new Date();
       const ws = wb.addWorksheet("Vendas");
       ws.columns = headers.map((h) => ({
@@ -275,7 +275,7 @@ export default function Vendas() {
 
   return (
     <div className="vp-fade space-y-5 pb-6 md:space-y-6">
-      <Seo title="Vendas | VetzPay" description="Histórico completo de transações, filtros avançados e exportação de relatórios." path="/vendas" noindex />
+      <Seo title="Vendas | CoinPag" description="Histórico completo de transações, filtros avançados e exportação de relatórios." path="/vendas" noindex />
 
       <SectionTabs section="sales" />
       <PageHead

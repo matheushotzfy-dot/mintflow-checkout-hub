@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
-import { VetzPayLogo } from "@/components/VetzPayLogo";
+import { CoinPagLogo } from "@/components/CoinPagLogo";
 import { NAV_LINKS } from "./landingData";
 
 export interface SiteNavProps { onLogin: () => void; onSignup: () => void }
@@ -66,9 +66,9 @@ export function SiteNav({ onLogin, onSignup }: SiteNavProps) {
     <header className="lp-nav" data-top={!scrolled && !open ? "" : undefined} data-open={open ? "" : undefined}>
       <a href="#conteudo" className="lp-skip">Pular para o conteúdo</a>
       <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-6 px-5 sm:px-8">
-        <a href="#topo" className="flex items-center gap-2.5 no-underline" aria-label="VetzPay, início">
-          <VetzPayLogo size={32} className="lp-logo" />
-          <span className="lp-wordmark">vetz<b>pay</b></span>
+        <a href="#topo" className="flex items-center gap-2.5 no-underline" aria-label="CoinPag, início">
+          <CoinPagLogo size={32} className="lp-logo" />
+          <span className="lp-wordmark">coin<b>pag</b></span>
         </a>
         <nav className="hidden flex-1 items-center gap-7 pl-4 xl:flex" aria-label="Seções da página">
           {NAV_LINKS.map((l) => (

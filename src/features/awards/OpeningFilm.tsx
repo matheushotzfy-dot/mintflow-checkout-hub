@@ -7,7 +7,7 @@ import "./film.css";
 
 /**
  * Abertura das premiações: um filme curto em tela cheia, com som.
- *   1. intro   o corredor ainda escuro, só as luzes de pista ao fundo, e "VetzPay apresenta";
+ *   1. intro   o corredor ainda escuro, só as luzes de pista ao fundo, e "CoinPag apresenta";
  *   2. fly     a câmera avança pelo corredor; cada peça acende quando ela chega perto (uma batida para cada);
  *   3. hero    a câmera freia diante da peça maior, que acende com raios de luz;
  *   4. title   um clarão e o título em metal dourado, com quantas peças a conta já tem;
@@ -310,7 +310,7 @@ export function OpeningFilm({ awards, unlocked, onReveal, onFinish }: OpeningFil
 
       {scene === "intro" && (
         <div className="hw-card hw-intro">
-          <p>VetzPay apresenta</p>
+          <p>CoinPag apresenta</p>
           <span className="hw-streak" aria-hidden />
         </div>
       )}
