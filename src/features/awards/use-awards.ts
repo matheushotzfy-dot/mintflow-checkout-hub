@@ -3,7 +3,7 @@ import { Award } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { uniqueChannelName } from "@/lib/realtime";
 import { useAuth } from "@/hooks/useAuth";
-import { AWARDS, EMERALD_GLOW, glowFor, type AwardItem } from "./awards-data";
+import { AWARDS, BRAND_GLOW, glowFor, metalFor, type AwardItem } from "./awards-data";
 import { CLAIM_SELECT, PACE_WINDOW_DAYS, nextAward, pieceState, sumPaged, type RewardClaim, type RevenuePage } from "./awardMeta";
 
 export type { RewardClaim } from "./awardMeta";
@@ -40,12 +40,13 @@ export function mergeTiers(rows: TierRow[] | null | undefined): AwardItem[] {
         roman: ROMAN[i] ?? String(i + 1),
         title: row.title,
         description: row.description || base?.description || "",
-        image: row.image_url || base?.image || null,
+        image: row.image_url || null,
         custom,
-        glow: base ? glowFor(base.id) : EMERALD_GLOW,
+        metal: base ? base.metal : metalFor(row.id),
+        glow: base ? glowFor(base.id) : BRAND_GLOW,
         rewards: row.rewards?.length ? row.rewards : base?.rewards ?? [],
         phrase: row.phrase || base?.phrase || "",
-        reference: base?.reference ?? `VNX-${row.id.toUpperCase()}`,
+        reference: base?.reference ?? `CP-${row.id.toUpperCase()}`,
         icon: base?.icon ?? Award,
       };
     });

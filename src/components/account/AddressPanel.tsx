@@ -6,13 +6,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ChoiceChip } from "@/components/seller-ui/form";
 import { Notice } from "@/components/seller-ui/studio";
 import { StatusPill } from "@/components/seller-ui/tx";
 import { lookupCep } from "@/features/awards/claimForm";
 import { cn } from "@/lib/utils";
 import { EMPTY_ADDRESS, SEM_NUMERO, UFS, addressFrom, cepDigits, formatCep, hasAddress, normalizeAddress, profileSaveError, sameAddress, validateAddress, type AddressForm } from "./accountMeta";
-import { Field, PanelHead } from "./parts";
+import { Block, ErrorLine, Field } from "./parts";
 
 type CepState = "idle" | "loading" | "found" | "notfound" | "error";
 const AUTO = ["street", "neighborhood", "city", "state"] as const;
@@ -135,19 +134,20 @@ export function AddressPanel({ spotlight, onSpotlightDone }: { spotlight: boolea
   const cepNote = cep === "idle" ? (err("zip_code") ? undefined : CEP_NOTE.idle) : CEP_NOTE[cep];
 
   return (
-    <section ref={root} className={cn("vp-sheet p-5 transition-shadow sm:p-7", flash && "va-flash")} aria-labelledby="account-address">
-      <PanelHead
-        id="account-address"
-        title="Endereço"
-        subtitle="Necessário para pedir saques. Também já vem preenchido nos seus pedidos de prêmios."
-        aside={locked ? <StatusPill tone="ok" label="Confirmado" /> : complete ? <StatusPill tone="ok" label="Preenchido" /> : <StatusPill tone="wait" label="Falta preencher" />}
-      />
+    <Block
+      ref={root}
+      className={cn(flash && "vzm-flash")}
+      id="account-address"
+      title="Endereço"
+      subtitle="Necessário para pedir saques. Também já vem preenchido nos seus pedidos de prêmios."
+      aside={locked ? <StatusPill tone="ok" label="Confirmado" /> : complete ? <StatusPill tone="ok" label="Preenchido" /> : <StatusPill tone="wait" label="Falta preencher" />}
+    >
 
       {locked ? (
         <div className="space-y-4">
-          <dl className="grid grid-cols-[minmax(0,1fr)] gap-px overflow-hidden rounded-[16px] bg-border sm:grid-cols-2">
+          <dl className="vzm-kv">
             {([["CEP", saved.zip_code], ["Rua", saved.street], ["Número", saved.street_number], ["Complemento", saved.complement || "—"], ["Bairro", saved.neighborhood || "—"], ["Cidade e estado", `${saved.city} / ${saved.state}`]] as const).map(([k, v]) => (
-              <div key={k} className="bg-card px-4 py-3.5"><dt className="text-[13px] text-muted-foreground">{k}</dt><dd className="mt-0.5 break-words text-[15px] font-semibold text-foreground">{v}</dd></div>
+              <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
             ))}
           </dl>
           <Notice tone="info" icon={<Lock className="h-[18px] w-[18px]" />} title="Endereço confirmado">
@@ -155,15 +155,15 @@ export function AddressPanel({ spotlight, onSpotlightDone }: { spotlight: boolea
           </Notice>
         </div>
       ) : (
-        <form onSubmit={submit} noValidate className="space-y-5">
+        <form onSubmit={submit} noValidate className="vzm-form">
           {!complete && (
             <Notice tone="warn" icon={<AlertTriangle className="h-[18px] w-[18px]" />} title="Falta o seu endereço">
               Sem ele não dá para pedir saques. Leva menos de um minuto.
             </Notice>
           )}
 
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-12">
-            <div className="sm:col-span-4">
+          <div className="vzm-addr">
+            <div data-s="4">
               <Field id={FIELD_ID.zip_code} label="CEP" error={err("zip_code")} hint={cepNote}>
                 {(a) => (
                   <div className="relative">
@@ -174,43 +174,43 @@ export function AddressPanel({ spotlight, onSpotlightDone }: { spotlight: boolea
               </Field>
               <span className="sr-only" aria-live="polite">{cep === "loading" ? "Buscando o endereço" : cep === "found" ? "Endereço encontrado" : ""}</span>
             </div>
-            <div className="sm:col-span-8">
+            <div data-s="8">
               <Field id={FIELD_ID.street} label="Rua ou avenida" error={err("street")}>
                 {(a) => <input {...a} className="vp-field" autoComplete="address-line1" value={form.street} onChange={(e) => set("street", e.target.value)} maxLength={120} placeholder="Avenida Brasil" />}
               </Field>
             </div>
 
-            <div className="sm:col-span-4">
+            <div data-s="4">
               <Field id={FIELD_ID.street_number} label="Número" error={err("street_number")}>
                 {(a) => (
                   <div className="space-y-2">
                     <input {...a} className="vp-field tabular-nums" readOnly={semNumero} value={semNumero ? "Sem número" : form.street_number} onChange={(e) => set("street_number", e.target.value)} maxLength={10} placeholder="100" />
-                    <ChoiceChip active={semNumero} onClick={() => set("street_number", semNumero ? "" : SEM_NUMERO)} className="!h-9 text-[13px]">Sem número</ChoiceChip>
+                    <label className="vzm-check"><input type="checkbox" checked={semNumero} onChange={() => set("street_number", semNumero ? "" : SEM_NUMERO)} />Sem número</label>
                   </div>
                 )}
               </Field>
             </div>
-            <div className="sm:col-span-8">
+            <div data-s="8">
               <Field id={FIELD_ID.complement} label="Complemento" optional error={err("complement")}>
                 {(a) => <input {...a} className="vp-field" autoComplete="address-line2" value={form.complement} onChange={(e) => set("complement", e.target.value)} maxLength={60} placeholder="Apto 42, sala 3" />}
               </Field>
             </div>
 
-            <div className="sm:col-span-5">
+            <div data-s="5">
               <Field id={FIELD_ID.neighborhood} label="Bairro" optional>
                 {(a) => <input {...a} className="vp-field" value={form.neighborhood} onChange={(e) => set("neighborhood", e.target.value)} maxLength={80} placeholder="Zona 01" />}
               </Field>
             </div>
-            <div className="sm:col-span-5">
+            <div data-s="5">
               <Field id={FIELD_ID.city} label="Cidade" error={err("city")}>
                 {(a) => <input {...a} className="vp-field" autoComplete="address-level2" value={form.city} onChange={(e) => set("city", e.target.value)} maxLength={80} placeholder="Maringá" />}
               </Field>
             </div>
-            <div className="sm:col-span-2">
+            <div data-s="2">
               <Field id={FIELD_ID.state} label="Estado" error={err("state")}>
                 {(a) => (
                   <Select value={form.state} onValueChange={(v) => set("state", v)}>
-                    <SelectTrigger id={a.id} aria-invalid={a["aria-invalid"]} aria-describedby={a["aria-describedby"]} className="vp-r16 h-12"><SelectValue placeholder="UF" /></SelectTrigger>
+                    <SelectTrigger id={a.id} aria-invalid={a["aria-invalid"]} aria-describedby={a["aria-describedby"]} className="vp-r10 vzm-select h-10"><SelectValue placeholder="UF" /></SelectTrigger>
                     <SelectContent collisionPadding={16} className="max-h-72">{UFS.map((u) => <SelectItem key={u} value={u}>{u}</SelectItem>)}</SelectContent>
                   </Select>
                 )}
@@ -218,16 +218,16 @@ export function AddressPanel({ spotlight, onSpotlightDone }: { spotlight: boolea
             </div>
           </div>
 
-          {problem && <p role="alert" className="rounded-[16px] bg-destructive/10 px-4 py-3 text-[14px] font-medium text-destructive">{problem}</p>}
+          {problem && <ErrorLine>{problem}</ErrorLine>}
 
-          <div className="flex flex-wrap items-center gap-3">
-            <button type="submit" disabled={busy || !dirty} className="vp-cta h-12 px-6">
+          <div className="vzm-actions">
+            <button type="submit" disabled={busy || !dirty} className="vp-cta">
               {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}{busy ? "Salvando" : "Salvar endereço"}
             </button>
-            {!dirty && !busy && complete && <span className="text-[13.5px] text-muted-foreground">Seu endereço está salvo.</span>}
+            {!dirty && !busy && complete && <span className="vzm-quiet">Seu endereço está salvo.</span>}
           </div>
         </form>
       )}
-    </section>
+    </Block>
   );
 }

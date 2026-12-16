@@ -2,14 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { GalaPopup } from "@/features/awards/GalaPopup";
-import { DIAL_BOX, Hall, dialPoint, shelfX, type HallProps } from "@/features/awards/Hall";
-import { OpeningFilm, cuesOf, filmPlan, filmTagline } from "@/features/awards/OpeningFilm";
-import { rememberSound, soundWanted } from "@/features/awards/filmScore";
+import { Hall, shelfX, type HallProps } from "@/features/awards/Hall";
 import { AWARDS } from "@/features/awards/awards-data";
 import { pieceState, type RewardClaim } from "@/features/awards/awardMeta";
-
-// O jsdom não desenha canvas: a poeira e as fagulhas simplesmente não animam no teste.
-HTMLCanvasElement.prototype.getContext = (() => null) as never;
 
 const REVENUE = 57_774;
 const text = (el: Element | null) => (el?.textContent ?? "").replace(/\u00a0/g, " ");
@@ -19,7 +14,7 @@ function renderHall(over: Partial<HallProps> = {}, claims: RewardClaim[] = []) {
   const props: HallProps = {
     awards: AWARDS, index: 0, onSelect: vi.fn(), revenue, revenueKnown: true, claimsKnown: true, hidden: false,
     unlocked: AWARDS.filter((a) => revenue >= a.value).length, states: AWARDS.map((a) => pieceState(a, revenue, claims)),
-    show: true, claimsCount: claims.length, onClaim: vi.fn(), onShare: vi.fn(), onBackstage: vi.fn(), onClose: vi.fn(), onReplay: vi.fn(), ...over,
+    show: true, claimsCount: claims.length, onClaim: vi.fn(), onShare: vi.fn(), onBackstage: vi.fn(), onClose: vi.fn(), ...over,
   };
   render(<MemoryRouter><Hall {...props} /></MemoryRouter>);
   return props;
@@ -89,24 +84,6 @@ describe("sala das premiações", () => {
     expect(text(hall())).toContain("Estimativa pela média dos últimos 30 dias.");
     for (const leak of ["1.040", "1.408", "704"]) expect(text(hall())).not.toContain(leak);
     expect(screen.queryByRole("group", { name: "Para chegar em" })).toBeNull();
-  });
-
-  it("o mostrador do piso mede da ponta esquerda à direita, passando pela frente da peça", () => {
-    const a = dialPoint(0), m = dialPoint(0.5), b = dialPoint(1);
-    expect(a.y).toBeCloseTo(b.y, 6);
-    expect(a.x).toBeLessThan(m.x);
-    expect(m.x).toBeLessThan(b.x);
-    expect(m.y).toBeGreaterThan(a.y);
-    expect(dialPoint(-3)).toEqual(a);
-    expect(dialPoint(9)).toEqual(b);
-    // Tudo o que é desenhado cabe na caixa que o CSS posiciona.
-    for (const f of [0, 0.25, 0.5, 0.75, 1]) {
-      const tip = dialPoint(f, 56);
-      expect(tip.x).toBeGreaterThanOrEqual(DIAL_BOX.x);
-      expect(tip.x).toBeLessThanOrEqual(DIAL_BOX.x + DIAL_BOX.w);
-      expect(tip.y).toBeGreaterThanOrEqual(DIAL_BOX.y);
-      expect(tip.y).toBeLessThanOrEqual(DIAL_BOX.y + DIAL_BOX.h);
-    }
   });
 
   it("peça liberada diz que é da pessoa e por quê", () => {
@@ -217,23 +194,31 @@ describe("sala das premiações", () => {
     expect(screen.queryByRole("button", { name: "Resgatar esta peça" })).toBeNull();
   });
 
-  it("o topo leva à corrida, aos resgates, às regras, à abertura e fecha o popup", () => {
+  it("o topo leva à corrida, aos resgates, às regras e fecha o popup", () => {
     const p = renderHall();
     expect(screen.getByRole("link", { name: "Corrida de faturamento" }).getAttribute("href")).toBe("/premiacoes?tab=corrida");
     fireEvent.click(screen.getByRole("button", { name: "Seus resgates" }));
     expect(p.onBackstage).toHaveBeenLastCalledWith("resgates");
     fireEvent.click(screen.getByRole("button", { name: "Como funciona" }));
     expect(p.onBackstage).toHaveBeenLastCalledWith("regras");
-    fireEvent.click(screen.getByRole("button", { name: "Rever abertura" }));
-    expect(p.onReplay).toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Fechar premiações" }));
     expect(p.onClose).toHaveBeenCalled();
   });
 
-  it("sem abertura para rever o botão some, e a sala fica apagada enquanto ela toca", () => {
-    renderHall({ show: false, onReplay: undefined });
+  it("não existe mais a abertura em filme: nenhum botão para rever", () => {
+    renderHall();
     expect(screen.queryByRole("button", { name: "Rever abertura" })).toBeNull();
-    expect(hall().getAttribute("data-show")).toBe("false");
+    expect(hall().getAttribute("data-show")).toBe("true");
+  });
+
+  it("as peças padrão são desenhadas em código com o nome CoinPag e o valor da meta", () => {
+    renderHall({ index: 1 });
+    const art = within(hall()).getByRole("img", { name: /Placa 100 MIL/ });
+    expect(art.tagName.toLowerCase()).toBe("svg");
+    expect(art.textContent).toContain("COINPAG");
+    expect(art.textContent).toContain("100");
+    expect(art.textContent).toContain("MIL");
+    expect(hall().querySelector("img[src*='.webp']")).toBeNull();
   });
 });
 
@@ -289,106 +274,10 @@ describe("popup das premiações", () => {
   });
 });
 
-describe("abertura", () => {
-  beforeEach(() => { vi.useFakeTimers(); localStorage.clear(); });
-  afterEach(() => { vi.useRealTimers(); document.documentElement.style.overflow = ""; });
-
-  it("o roteiro acende uma peça por vez, depois a maior, e cabe em menos de 15 segundos", () => {
-    const plan = filmPlan(6);
-    const { intro, fly, hero, title, reveal } = plan.at;
-    expect([intro, fly, hero, title, reveal]).toEqual([...[intro, fly, hero, title, reveal]].sort((x, y) => x - y));
-    expect(plan.hits).toHaveLength(6);
-    expect(plan.hits[0]).toBeGreaterThan(fly);
-    for (let i = 1; i < plan.hits.length; i += 1) expect(plan.hits[i]).toBeGreaterThan(plan.hits[i - 1]);
-    // A peça maior acende depois da última do corredor, com a câmera já chegando, e antes do título.
-    expect(plan.hero).toBeGreaterThan(plan.hits[5]);
-    expect(plan.hero).toBeGreaterThan(hero);
-    expect(plan.hero).toBeLessThan(title);
-    // A câmera para antes de atravessar a peça maior.
-    expect(plan.stopAt).toBeLessThan(plan.heroZ);
-    expect(plan.stopAt).toBeGreaterThan(plan.flyTo);
-    expect(plan.end).toBeLessThan(15);
-    expect(filmPlan(0).hits).toEqual([]);
-    expect(filmPlan(0).at.hero).toBe(filmPlan(0).at.fly);
-  });
-
-  it("a trilha recebe as mesmas marcas do roteiro", () => {
-    const plan = filmPlan(6);
-    expect(cuesOf(plan)).toEqual({ hits: plan.hits, approach: plan.at.hero, hero: plan.hero, title: plan.at.title, end: plan.end });
-  });
-
-  it("a linha do título só afirma o que a conta tem", () => {
-    expect(filmTagline(7, null)).toBe("Cada marco de faturamento vira uma peça.");
-    expect(filmTagline(7, 0)).toBe("7 peças esperando pelo seu faturamento.");
-    expect(filmTagline(7, 1)).toBe("1 de 7 peças já é sua.");
-    expect(filmTagline(7, 3)).toBe("3 de 7 peças já são suas.");
-    expect(filmTagline(7, 7)).toBe("As 7 peças já são suas.");
-  });
-
-  it("passa pelas cenas, acende a sala na cena final e termina sozinha uma vez", () => {
-    const onReveal = vi.fn(), onFinish = vi.fn();
-    render(<OpeningFilm awards={AWARDS} unlocked={1} onReveal={onReveal} onFinish={onFinish} />);
-    const film = screen.getByRole("dialog", { name: "Abertura das premiações" });
-    const plan = filmPlan(AWARDS.length - 1);
-    let now = 0;
-    const until = (seconds: number) => { const ms = seconds * 1000 + 10 - now; act(() => { vi.advanceTimersByTime(ms); }); now += ms; };
-    expect(film.getAttribute("data-scene")).toBe("intro");
-    expect(text(film)).toContain("VetzPay apresenta");
-    expect(document.documentElement.style.overflow).toBe("hidden");
-    // Todas as peças do corredor já estão montadas (cada uma com a sua hora de acender), a maior no fim.
-    expect(film.querySelectorAll(".hw-stand")).toHaveLength(AWARDS.length);
-    expect(film.querySelectorAll(".hw-star")).toHaveLength(1);
-    until(plan.at.fly);
-    expect(film.getAttribute("data-scene")).toBe("fly");
-    expect(text(film)).toContain(AWARDS[0].title);
-    until(plan.at.hero);
-    expect(film.getAttribute("data-scene")).toBe("hero");
-    expect(text(film)).toContain(`${AWARDS[AWARDS.length - 1].label} em vendas`);
-    until(plan.at.title);
-    expect(film.getAttribute("data-scene")).toBe("title");
-    expect(within(film).getByRole("heading", { name: "Premiações" })).toBeTruthy();
-    expect(text(film)).toContain("1 de 7 peças já é sua.");
-    expect(onReveal).not.toHaveBeenCalled();
-    until(plan.at.reveal);
-    expect(film.getAttribute("data-scene")).toBe("reveal");
-    expect(onReveal).toHaveBeenCalled();
-    expect(onFinish).not.toHaveBeenCalled();
-    until(plan.end);
-    expect(onFinish).toHaveBeenCalledTimes(1);
-  });
-
-  it.each(["botão", "Esc"])("pular pelo %s encerra na hora e devolve a rolagem", (how) => {
-    const onReveal = vi.fn(), onFinish = vi.fn();
-    const { unmount } = render(<OpeningFilm awards={AWARDS} unlocked={null} onReveal={onReveal} onFinish={onFinish} />);
-    if (how === "Esc") fireEvent.keyDown(window, { key: "Escape" });
-    else fireEvent.click(screen.getByRole("button", { name: "Pular abertura" }));
-    expect(onFinish).toHaveBeenCalledTimes(1);
-    expect(onReveal).toHaveBeenCalled();
-    unmount();
-    expect(document.documentElement.style.overflow).toBe("");
-    act(() => { vi.advanceTimersByTime(20_000); });
-    expect(onFinish).toHaveBeenCalledTimes(1);
-  });
-
-  it("o som vem ligado, a escolha fica guardada e, sem áudio no navegador, o botão só oferece ligar", async () => {
-    expect(soundWanted()).toBe(true);
-    rememberSound(false);
-    expect(soundWanted()).toBe(false);
-    rememberSound(true);
-    expect(soundWanted()).toBe(true);
-    render(<OpeningFilm awards={AWARDS} unlocked={1} onReveal={vi.fn()} onFinish={vi.fn()} />);
-    const toggle = screen.getByRole("button", { name: "Ligar o som" });
-    expect(toggle.getAttribute("aria-pressed")).toBe("false");
-    await act(async () => { fireEvent.click(toggle); await Promise.resolve(); });
-    expect(screen.getByRole("button", { name: "Ligar o som" }).getAttribute("aria-pressed")).toBe("false");
-  });
-});
-
 describe("página das premiações", () => {
   const awardsState = { revenue: REVENUE, claims: [] as RewardClaim[] };
   beforeEach(() => {
     vi.resetModules();
-    sessionStorage.setItem("vp-awards-intro", "1");
     vi.doMock("@/features/awards/use-awards", () => ({
       useAwards: () => ({
         user: { id: "u1" }, revenue: awardsState.revenue, revenueCapped: false, claims: awardsState.claims, setClaims: vi.fn(), loading: false,

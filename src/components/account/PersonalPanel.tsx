@@ -7,7 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import type { TablesUpdate } from "@/integrations/supabase/types";
 import { formatPhone, onlyDigits, profileSaveError, validateFullName, validateNickname, validatePhone } from "./accountMeta";
-import { Field, LockedInput, PanelHead } from "./parts";
+import { Block, ErrorLine, Field, LockedInput } from "./parts";
 
 /**
  * Nome, e-mail e telefone vêm do cadastro: o banco só deixa preencher o que está vazio e nunca troca o e-mail.
@@ -72,9 +72,9 @@ export function PersonalPanel() {
   const allLocked = nameLocked && phoneLocked;
 
   return (
-    <section className="vp-sheet p-5 sm:p-7" aria-labelledby="account-personal">
-      <PanelHead id="account-personal" title="Dados pessoais" subtitle={allLocked ? "Nome, e-mail e telefone vêm do seu cadastro e ficam travados por segurança. Só o apelido muda." : "Preencha o que falta. Depois de salvo, nome e telefone só mudam com o suporte."} />
-      <form onSubmit={submit} className="space-y-4" noValidate>
+    <Block id="account-personal" title="Dados pessoais" subtitle={allLocked ? "Nome, e-mail e telefone vêm do seu cadastro e ficam travados por segurança. Só o apelido muda." : "Preencha o que falta. Depois de salvo, nome e telefone só mudam com o suporte."}>
+      <form onSubmit={submit} className="vzm-form" noValidate>
+        <div className="vzm-grid2">
         <Field id="account-name" label="Nome completo" locked={nameLocked} error={show("name", changes.full_name !== undefined)}>
           {(a) => nameLocked
             ? <LockedInput {...a} value={profile?.full_name ?? ""} />
@@ -83,6 +83,8 @@ export function PersonalPanel() {
         <Field id="account-email" label="E-mail" locked hint="É o e-mail do seu login. Para trocar, fale com o suporte.">
           {(a) => <LockedInput {...a} value={profile?.email || user?.email || ""} />}
         </Field>
+        </div>
+        <div className="vzm-grid2">
         <Field id="account-phone" label="Telefone" locked={phoneLocked} error={show("phone", changes.phone !== undefined)} hint={phoneLocked ? undefined : "Com DDD. Não dá para repetir um telefone de outra conta."}>
           {(a) => phoneLocked
             ? <LockedInput {...a} value={formatPhone(profile?.phone ?? "")} />
@@ -91,17 +93,18 @@ export function PersonalPanel() {
         <Field id="account-nick" label="Apelido" error={show("nick", changes.nickname !== undefined)} hint="Como a plataforma chama você. Pode mudar quando quiser.">
           {(a) => <input {...a} className="vp-field" autoComplete="nickname" value={nick} onChange={(e) => setNick(e.target.value)} maxLength={30} placeholder="Ex.: Lu" />}
         </Field>
+        </div>
 
-        {problem && <p role="alert" className="rounded-[16px] bg-destructive/10 px-4 py-3 text-[14px] font-medium text-destructive">{problem}</p>}
+        {problem && <ErrorLine>{problem}</ErrorLine>}
 
-        <div className="flex flex-wrap items-center gap-3 pt-1">
-          <button type="submit" disabled={busy || !dirty} className="vp-cta h-12 px-6">
+        <div className="vzm-actions">
+          <button type="submit" disabled={busy || !dirty} className="vp-cta">
             {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}{busy ? "Salvando" : "Salvar alterações"}
           </button>
-          {!dirty && !busy && <span className="text-[13.5px] text-muted-foreground">Nada mudou ainda.</span>}
-          {allLocked && <Link to="/suporte" className="text-[13.5px] font-semibold text-primary underline-offset-2 hover:underline">Pedir mudança ao suporte</Link>}
+          {!dirty && !busy && <span className="vzm-quiet">Nada mudou ainda.</span>}
+          {allLocked && <Link to="/suporte" className="vzm-link">Pedir mudança ao suporte</Link>}
         </div>
       </form>
-    </section>
+    </Block>
   );
 }

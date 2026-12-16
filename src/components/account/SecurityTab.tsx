@@ -4,10 +4,8 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
-import { cn } from "@/lib/utils";
-import { Notice } from "@/components/seller-ui/studio";
 import { formatDayTime, passwordChangeError, passwordChecks, passwordProblem } from "./accountMeta";
-import { Field, PanelHead } from "./parts";
+import { Block, ErrorLine, Field } from "./parts";
 import { ConfirmDialog } from "@/components/seller-ui/confirm";
 
 const RULES: { key: keyof ReturnType<typeof passwordChecks>; label: string }[] = [
@@ -20,8 +18,8 @@ const RULES: { key: keyof ReturnType<typeof passwordChecks>; label: string }[] =
 function PasswordInput({ show, onToggle, ...rest }: { show: boolean; onToggle: () => void } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "type">) {
   return (
     <div className="relative">
-      <input {...rest} type={show ? "text" : "password"} className="vp-field" style={{ paddingRight: 52 }} maxLength={72} />
-      <button type="button" onClick={onToggle} aria-label={show ? "Esconder a senha" : "Mostrar a senha"} aria-pressed={show} className="vp-ghost absolute right-1.5 top-1/2 h-9 w-9 -translate-y-1/2 !border-0 !bg-transparent !p-0 text-muted-foreground">
+      <input {...rest} type={show ? "text" : "password"} className="vp-field" style={{ paddingRight: 44 }} maxLength={72} />
+      <button type="button" onClick={onToggle} aria-label={show ? "Esconder a senha" : "Mostrar a senha"} aria-pressed={show} className="vzm-eye">
         {show ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
       </button>
     </div>
@@ -79,47 +77,52 @@ export function SecurityTab() {
   };
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-      <section className="vp-sheet p-5 sm:p-7" aria-labelledby="account-password">
-        <PanelHead id="account-password" title="Trocar a senha" subtitle="Pedimos a senha atual antes de trocar. Ao terminar, os outros aparelhos saem da sua conta." />
-        <form onSubmit={submit} noValidate className="space-y-4">
+    <div className="vzm-blocks">
+      <Block id="account-password" title="Trocar a senha" subtitle="Pedimos a senha atual antes de trocar. Ao terminar, os outros aparelhos saem da sua conta.">
+        <form onSubmit={submit} noValidate className="vzm-form vzm-narrow">
           <Field id="account-current-password" label="Senha atual">
             {(a) => <PasswordInput {...a} show={shown} onToggle={() => setShown((s) => !s)} autoComplete="current-password" value={current} onChange={(e) => { setCurrent(e.target.value); setProblem(null); }} />}
           </Field>
-          <Field id="account-new-password" label="Nova senha">
-            {(a) => <PasswordInput {...a} show={shown} onToggle={() => setShown((s) => !s)} autoComplete="new-password" value={next} onChange={(e) => { setNext(e.target.value); setProblem(null); }} />}
-          </Field>
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5" aria-label="Regras da nova senha">
+          <div className="vzm-grid2">
+            <Field id="account-new-password" label="Nova senha">
+              {(a) => <PasswordInput {...a} show={shown} onToggle={() => setShown((s) => !s)} autoComplete="new-password" value={next} onChange={(e) => { setNext(e.target.value); setProblem(null); }} />}
+            </Field>
+            <Field id="account-repeat-password" label="Repita a nova senha">
+              {(a) => <PasswordInput {...a} show={shown} onToggle={() => setShown((s) => !s)} autoComplete="new-password" value={again} onChange={(e) => { setAgain(e.target.value); setProblem(null); }} />}
+            </Field>
+          </div>
+          <ul className="vzm-rules" aria-label="Regras da nova senha">
             {RULES.map((r) => (
-              <li key={r.key} className={cn("flex items-center gap-2 text-[13.5px]", checks[r.key] ? "font-semibold text-foreground" : "text-muted-foreground")}>
-                <span className={cn("grid shrink-0 place-items-center rounded-full", checks[r.key] ? "bg-primary text-primary-foreground" : "bg-muted")} style={{ width: 18, height: 18 }} aria-hidden>{checks[r.key] && <Check className="h-3 w-3" strokeWidth={3.5} />}</span>
+              <li key={r.key} data-ok={checks[r.key] ? "" : undefined}>
+                <span aria-hidden>{checks[r.key] && <Check strokeWidth={3.5} />}</span>
                 {r.label}<span className="sr-only">{checks[r.key] ? ", ok" : ", falta"}</span>
               </li>
             ))}
           </ul>
-          <Field id="account-repeat-password" label="Repita a nova senha">
-            {(a) => <PasswordInput {...a} show={shown} onToggle={() => setShown((s) => !s)} autoComplete="new-password" value={again} onChange={(e) => { setAgain(e.target.value); setProblem(null); }} />}
-          </Field>
 
-          {(problem || (touched && issue)) && <p role="alert" className="rounded-[16px] bg-destructive/10 px-4 py-3 text-[14px] font-medium text-destructive">{problem ?? issue}</p>}
+          {(problem || (touched && issue)) && <ErrorLine>{problem ?? issue}</ErrorLine>}
 
-          <button type="submit" disabled={busy || !current || !next || !again} className="vp-cta h-12 px-6">
-            {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}{busy ? "Trocando" : "Trocar senha"}
-          </button>
+          <div className="vzm-actions">
+            <button type="submit" disabled={busy || !current || !next || !again} className="vp-cta">
+              {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}{busy ? "Trocando" : "Trocar senha"}
+            </button>
+          </div>
         </form>
-      </section>
+      </Block>
 
-      <section className="vp-sheet p-5 sm:p-7" aria-labelledby="account-access">
-        <PanelHead id="account-access" title="Acesso à conta" subtitle="Veja quando você entrou e saia de aparelhos que não são seus." />
-        <dl className="divide-y divide-border overflow-hidden rounded-[16px] border border-border">
-          <div className="bg-card px-4 py-3.5"><dt className="text-[13px] text-muted-foreground">Você entrou como</dt><dd className="mt-0.5 break-all text-[15px] font-semibold text-foreground">{user?.email ?? "—"}</dd></div>
-          <div className="bg-card px-4 py-3.5"><dt className="text-[13px] text-muted-foreground">Último acesso registrado</dt><dd className="mt-0.5 text-[15px] font-semibold text-foreground">{formatDayTime(profile?.last_login_at)}</dd></div>
+      <Block id="account-access" title="Acesso à conta" subtitle="Veja com que e-mail você entrou e saia de aparelhos que não são seus.">
+        <dl className="vzm-kv">
+          <div><dt>Você entrou como</dt><dd className="break-all">{user?.email ?? "—"}</dd></div>
+          <div><dt>Último acesso registrado</dt><dd>{formatDayTime(profile?.last_login_at)}</dd></div>
         </dl>
-        <Notice tone="info" className="mt-5" title="Perdeu o celular ou usou um computador público?">
-          Desconecte os outros aparelhos. Este continua conectado, mas todos os outros precisam entrar de novo.
-        </Notice>
-        <button type="button" className="vp-ghost mt-4 h-11 px-5" onClick={() => setOthers(true)}><LogOut className="h-4 w-4" aria-hidden />Sair dos outros aparelhos</button>
-      </section>
+        <div className="vzm-signout">
+          <div className="min-w-0">
+            <p className="vzm-row-title">Perdeu o celular ou usou um computador público?</p>
+            <p className="vzm-row-sub">Desconecte os outros aparelhos. Este continua conectado; os outros precisam entrar de novo.</p>
+          </div>
+          <button type="button" className="vp-ghost shrink-0" onClick={() => setOthers(true)}><LogOut className="h-4 w-4" aria-hidden />Sair dos outros aparelhos</button>
+        </div>
+      </Block>
 
       <ConfirmDialog
         open={others} onOpenChange={setOthers} busy={leaving} tone="default" icon={<LogOut className="h-5 w-5" />}

@@ -59,23 +59,23 @@ async function fetchHome(userId: string): Promise<Home> {
   return { courses, certs: (certs ?? []) as Cert[] };
 }
 
-/** Capa sem imagem: degradê estável por curso (matiz vem do id), nunca dois cursos iguais lado a lado por acaso. */
-const hueFor = (id: string) => [...id].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 360, 7);
+/** Capa sem imagem: escura, com a luz violeta num ponto que vem do id do curso (dois cursos não ficam iguais por acaso). */
+const spotFor = (id: string) => [...id].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 100, 7);
 
 function Cover({ course, className }: { course: HomeCourse; className?: string }) {
-  if (course.thumbnail_url) return <img src={course.thumbnail_url} alt="" loading="lazy" className={`object-cover ${className ?? ""}`} />;
-  const h = hueFor(course.id);
+  if (course.thumbnail_url) return <img src={course.thumbnail_url} alt="" loading="lazy" className={`vzm-mb-cover ${className ?? ""}`} />;
+  const x = spotFor(course.id);
   return (
-    <div aria-hidden style={{ backgroundImage: `linear-gradient(135deg, hsl(${h} 55% 30%), hsl(${(h + 40) % 360} 60% 16%))` }} className={`grid place-items-center ${className ?? ""}`}>
-      <GraduationCap className="h-10 w-10 text-white/70" />
+    <div aria-hidden className={`vzm-mb-cover vzm-mb-blank ${className ?? ""}`} style={{ ["--x" as string]: `${x}%` }}>
+      <span>{(course.title || "?").charAt(0).toUpperCase()}</span>
     </div>
   );
 }
 
 function Bar({ pct }: { pct: number }) {
   return (
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.1]" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Progresso">
-      <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
+    <div className="vzm-mb-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Progresso">
+      <div style={{ width: `${pct}%` }} />
     </div>
   );
 }
@@ -128,10 +128,10 @@ export default function MemberHome() {
 
   if (home.isPending) {
     return (
-      <div aria-busy="true" aria-label="Carregando seus cursos" className="space-y-8">
-        <div className="h-10 w-72 animate-pulse rounded-lg bg-white/[0.07] motion-reduce:animate-none" />
-        <div className="h-56 animate-pulse rounded-[22px] bg-white/[0.05] motion-reduce:animate-none" />
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="h-64 animate-pulse rounded-[16px] bg-white/[0.05] motion-reduce:animate-none" />)}</div>
+      <div aria-busy="true" aria-label="Carregando seus cursos" className="vzm-mb-stack">
+        <div className="vp-skel h-9 w-72 rounded-[8px]" />
+        <div className="vp-skel h-56 rounded-[14px]" />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="vp-skel h-64 rounded-[14px]" />)}</div>
       </div>
     );
   }
@@ -139,40 +139,50 @@ export default function MemberHome() {
   if (home.isError) {
     return (
       <div role="alert" className="mx-auto max-w-md py-20 text-center">
-        <h1 className="text-[22px] font-extrabold tracking-[-0.02em]">Não foi possível carregar seus cursos</h1>
-        <p className="mt-2 text-[15px] text-muted-foreground">Confira sua conexão e tente de novo.</p>
-        <button type="button" onClick={() => void home.refetch()} className="mt-6 inline-flex h-11 items-center rounded-full bg-primary px-6 text-[14.5px] font-bold text-primary-foreground hover:opacity-90">Tentar de novo</button>
+        <h1 className="text-[20px] font-semibold tracking-[-0.02em]">Não foi possível carregar seus cursos</h1>
+        <p className="mt-2 text-[14.5px] text-muted-foreground">Confira sua conexão e tente de novo.</p>
+        <button type="button" onClick={() => void home.refetch()} className="vzm-mb-btn mt-6">Tentar de novo</button>
       </div>
     );
   }
 
   const certs = home.data.certs;
+  const doneCount = courses.filter((c) => c.summary.status === "completed").length;
 
   return (
-    <div className="space-y-12">
+    <div className="vzm-mb-stack">
       <Seo title="Meus cursos — Área de membros" description="Seus cursos, progresso e certificados." path="/membros-area" noindex />
 
-      <header>
-        <h1 className="text-[30px] font-extrabold leading-tight tracking-[-0.03em] sm:text-[40px]">{greeting}, {name}</h1>
-        <p className="mt-1.5 text-[16px] text-muted-foreground">
-          {courses.length === 0 ? "Seus cursos aparecem aqui." : courses.length === 1 ? "Você tem 1 curso." : `Você tem ${courses.length} cursos.`}
-        </p>
+      <header className="vzm-mb-head">
+        <div className="min-w-0">
+          <h1 className="vzm-mb-h1">{greeting}, {name}</h1>
+          <p className="vzm-mb-lead">
+            {courses.length === 0 ? "Seus cursos aparecem aqui." : courses.length === 1 ? "Você tem 1 curso." : `Você tem ${courses.length} cursos.`}
+          </p>
+        </div>
+        {courses.length > 0 && (
+          <dl className="vzm-mb-facts">
+            <div><dt>Cursos</dt><dd className="vp-num">{courses.length}</dd></div>
+            <div><dt>Concluídos</dt><dd className="vp-num">{doneCount}</dd></div>
+            <div><dt>Certificados</dt><dd className="vp-num">{certs.length}</dd></div>
+          </dl>
+        )}
       </header>
 
       {courses.length === 0 ? (
-        <section className="mx-auto max-w-xl rounded-[22px] bg-white/[0.05] px-6 py-12 text-center sm:px-10">
-          <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-primary/15 text-primary"><GraduationCap className="h-7 w-7" /></span>
-          <h2 className="mt-5 text-[22px] font-extrabold tracking-[-0.02em]">Nenhum curso por aqui ainda</h2>
-          <p className="mx-auto mt-2 max-w-md text-[15px] leading-relaxed text-muted-foreground">
-            Se você acabou de comprar, o acesso é liberado assim que o pagamento é confirmado. Entre com o <strong className="font-semibold text-foreground">mesmo e-mail da compra</strong>.
+        <section className="vzm-mb-empty">
+          <span className="vzm-mb-empty-icon"><GraduationCap aria-hidden /></span>
+          <h2>Nenhum curso por aqui ainda</h2>
+          <p>
+            Se você acabou de comprar, o acesso é liberado assim que o pagamento é confirmado. Entre com o <strong>mesmo e-mail da compra</strong>.
           </p>
           {user.email && (
-            <p className="mx-auto mt-3 w-fit max-w-full rounded-[16px] bg-white/[0.06] px-4 py-2 text-[13.5px] text-muted-foreground">
-              Conta atual: <span className="break-all font-semibold text-foreground">{user.email}</span>
+            <p className="vzm-mb-account">
+              <span>Conta atual</span><b className="break-all">{user.email}</b>
             </p>
           )}
-          <button type="button" onClick={() => void claim(true)} disabled={claiming} className="mt-6 inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 text-[15px] font-bold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60">
-            {claiming ? <Loader2 className="h-[18px] w-[18px] animate-spin motion-reduce:animate-none" aria-hidden /> : <RefreshCw className="h-[18px] w-[18px]" aria-hidden />}
+          <button type="button" onClick={() => void claim(true)} disabled={claiming} className="vzm-mb-btn">
+            {claiming ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden /> : <RefreshCw className="h-4 w-4" aria-hidden />}
             Atualizar acesso
           </button>
         </section>
@@ -181,22 +191,22 @@ export default function MemberHome() {
           {featured && (
             <section aria-labelledby="continuar">
               <h2 id="continuar" className="sr-only">Continuar</h2>
-              <Link to={courseLink(featured)} className="group grid overflow-hidden rounded-[22px] bg-white/[0.05] transition-colors hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-                <Cover course={featured} className="aspect-video h-full w-full md:aspect-auto md:min-h-[260px]" />
-                <div className="flex flex-col justify-center p-6 sm:p-8">
-                  <p className="text-[14px] font-semibold text-primary">{featured.summary.status === "in_progress" ? "Continue de onde parou" : "Comece por aqui"}</p>
-                  <h3 className="mt-2 text-[24px] font-extrabold leading-tight tracking-[-0.03em] sm:text-[28px]">{featured.title}</h3>
+              <Link to={courseLink(featured)} className="vzm-mb-feature">
+                <Cover course={featured} className="vzm-mb-feature-cover" />
+                <div className="vzm-mb-feature-body">
+                  <p className="vzm-mb-eyebrow">{featured.summary.status === "in_progress" ? "Continue de onde parou" : "Comece por aqui"}</p>
+                  <h3 className="vzm-mb-feature-title">{featured.title}</h3>
                   {featured.summary.next && (
-                    <p className="mt-2 text-[15px] text-muted-foreground">
-                      {featured.summary.status === "in_progress" ? "Próxima aula" : "Primeira aula"}: <span className="text-foreground/90">{featured.summary.next.title}</span>
+                    <p className="vzm-mb-next">
+                      {featured.summary.status === "in_progress" ? "Próxima aula" : "Primeira aula"}: <span>{featured.summary.next.title}</span>
                     </p>
                   )}
-                  <div className="mt-5 max-w-sm">
+                  <div className="vzm-mb-progress">
                     <Bar pct={featured.summary.pct} />
-                    <p className="mt-2 text-[13.5px] text-muted-foreground">{statusText(featured.summary)}{featured.summary.total > 0 ? ` (${featured.summary.pct}%)` : ""}</p>
+                    <p><span>{statusText(featured.summary)}</span>{featured.summary.total > 0 && <span className="vp-num">{featured.summary.pct}%</span>}</p>
                   </div>
-                  <span className="mt-6 inline-flex h-12 w-fit items-center gap-2 rounded-full bg-primary px-6 text-[15px] font-bold text-primary-foreground">
-                    <Play className="h-4 w-4 fill-current" aria-hidden /> {ctaText(featured.summary)}
+                  <span className="vzm-mb-btn">
+                    <Play className="h-3.5 w-3.5 fill-current" aria-hidden /> {ctaText(featured.summary)}
                   </span>
                 </div>
               </Link>
@@ -204,36 +214,29 @@ export default function MemberHome() {
           )}
 
           <section aria-labelledby="meus-cursos">
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-              <h2 id="meus-cursos" className="text-[22px] font-extrabold tracking-[-0.02em]">Meus cursos</h2>
+            <div className="vzm-mb-section-head">
+              <h2 id="meus-cursos">Meus cursos</h2>
               {courses.length > 3 && (
-                <div className="relative w-full sm:w-72">
-                  <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-                  <input
-                    type="search"
-                    value={q}
-                    onChange={(e) => setQ(e.target.value)}
-                    placeholder="Buscar curso"
-                    aria-label="Buscar curso"
-                    className="h-11 w-full rounded-full border border-white/10 bg-white/[0.04] pl-11 pr-4 text-[15px] text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-                  />
-                </div>
+                <label className="vzm-mb-search">
+                  <Search className="h-4 w-4 text-muted-foreground" aria-hidden />
+                  <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar curso" aria-label="Buscar curso" />
+                </label>
               )}
             </div>
             {filtered.length === 0 ? (
-              <p className="py-10 text-center text-[15px] text-muted-foreground">Nenhum curso com “{q.trim()}”.</p>
+              <p className="py-10 text-center text-[14.5px] text-muted-foreground">Nenhum curso com “{q.trim()}”.</p>
             ) : (
-              <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="vzm-mb-grid">
                 {filtered.map((c) => (
                   <li key={c.id}>
-                    <Link to={courseLink(c)} className="group block h-full overflow-hidden rounded-[16px] bg-white/[0.05] transition-colors hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                      <Cover course={c} className="aspect-[16/10] w-full" />
-                      <div className="p-5">
-                        <h3 className="line-clamp-2 min-h-[2.6em] text-[17px] font-extrabold leading-snug tracking-[-0.02em]">{c.title}</h3>
-                        <div className="mt-4"><Bar pct={c.summary.pct} /></div>
-                        <div className="mt-2.5 flex items-center justify-between gap-3 text-[13.5px]">
-                          <span className={c.summary.status === "completed" ? "font-semibold text-primary" : "text-muted-foreground"}>{statusText(c.summary)}</span>
-                          <span className="font-bold text-foreground group-hover:text-primary">{ctaText(c.summary)}</span>
+                    <Link to={courseLink(c)} className="vzm-mb-card" data-done={c.summary.status === "completed" ? "" : undefined}>
+                      <Cover course={c} className="vzm-mb-card-cover" />
+                      <div className="vzm-mb-card-body">
+                        <h3>{c.title}</h3>
+                        <Bar pct={c.summary.pct} />
+                        <div className="vzm-mb-card-foot">
+                          <span>{statusText(c.summary)}</span>
+                          <b>{ctaText(c.summary)}</b>
                         </div>
                       </div>
                     </Link>
@@ -247,17 +250,17 @@ export default function MemberHome() {
 
       {certs.length > 0 && (
         <section id="certificados" aria-labelledby="certs" className="scroll-mt-24">
-          <h2 id="certs" className="mb-5 text-[22px] font-extrabold tracking-[-0.02em]">Certificados</h2>
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <div className="vzm-mb-section-head"><h2 id="certs">Certificados</h2></div>
+          <ul className="vzm-mb-certs">
             {certs.map((c) => (
               <li key={c.id}>
-                <Link to={`/certificado/${c.code}`} className="flex items-center gap-4 rounded-[16px] bg-white/[0.05] p-4 transition-colors hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-primary/15 text-primary"><Award className="h-6 w-6" /></span>
+                <Link to={`/certificado/${c.code}`}>
+                  <span className="vzm-mb-cert-icon"><Award aria-hidden /></span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[15.5px] font-bold">{c.course_title}</span>
-                    <span className="block text-[13.5px] text-muted-foreground">Emitido em {new Date(c.issued_at).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}</span>
+                    <span className="block truncate text-[14.5px] font-medium">{c.course_title}</span>
+                    <span className="block text-[12.5px] text-muted-foreground">Emitido em {new Date(c.issued_at).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}</span>
                   </span>
-                  <span className="shrink-0 text-[14px] font-bold text-primary">Ver</span>
+                  <span className="vzm-mb-code">{c.code}</span>
                 </Link>
               </li>
             ))}

@@ -28,6 +28,7 @@ import { Seo } from "@/components/Seo";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
+import "@/styles/vz-conta.css";
 import { useCourses as useCoursesQuery, useInvalidateAll, useProducts as useProductsQuery, useProductRevenue } from "@/hooks/useQueryData";
 import { ConfirmDialog } from "@/components/seller-ui/confirm";
 
@@ -260,7 +261,7 @@ export default function AdminConteudo() {
   });
 
   return (
-    <div className="vp-fade space-y-5 pb-6 md:space-y-6">
+    <div className="vzm vzm-content vp-fade space-y-5 pb-6 md:space-y-6">
       <Seo title="Área de membros | VetzPay" description="Crie e gerencie as áreas de membros dos seus produtos." path="/vendas/conteudo" noindex />
 
       <SectionTabs section="products" />
@@ -293,7 +294,7 @@ export default function AdminConteudo() {
           <div className="flex items-center gap-3">
             <SearchField label="Buscar áreas" value={search} onChange={setSearch} placeholder="Buscar área ou produto" className="min-w-0 flex-1 lg:w-[300px] lg:flex-none" />
             {viewMode === "grid" && <CardZoomControl zoom={zoom} what="áreas de membros" />}
-            <div role="group" aria-label="Forma de exibição" className="flex shrink-0 items-center gap-1 rounded-full bg-muted p-1">
+            <div role="group" aria-label="Forma de exibição" className="vzm-seg">
               {([
                 { mode: "grid" as const, label: "Cartões", Icon: LayoutGrid },
                 { mode: "list" as const, label: "Lista", Icon: List },
@@ -305,12 +306,8 @@ export default function AdminConteudo() {
                   aria-label={label}
                   title={label}
                   onClick={() => setViewMode(mode)}
-                  className={cn(
-                    "grid h-9 w-9 place-items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                    viewMode === mode ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
-                  )}
                 >
-                  <Icon className="h-[18px] w-[18px]" strokeWidth={2} />
+                  <Icon className="h-4 w-4" />
                 </button>
               ))}
             </div>
@@ -367,7 +364,7 @@ export default function AdminConteudo() {
         </div>
       ) : (
         <div className="vp-sheet overflow-hidden">
-          <div aria-hidden className={cn("hidden border-b border-border bg-muted/40 px-6 py-3 text-[13px] font-medium text-muted-foreground lg:grid", COURSE_ROW_GRID)}>
+          <div aria-hidden className={cn("vzm-cr-head hidden border-b border-border px-6 py-2.5 lg:grid", COURSE_ROW_GRID)}>
             <span>Área</span>
             <span className="text-right">Aulas</span>
             <span className="text-right">Alunos</span>

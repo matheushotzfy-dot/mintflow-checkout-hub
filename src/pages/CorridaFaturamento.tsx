@@ -17,13 +17,13 @@ import { Standing } from "@/features/race/Standing";
 import { findMine, formatRaceDate, prizeStatus } from "@/features/race/raceMeta";
 import { useRace } from "@/features/race/useRace";
 import { useRacePhase } from "@/features/race/useRacePhase";
-import "@/features/awards/awards.css";
+import "@/styles/vz-conta.css";
 import "@/features/race/race.css";
 
 function Skeleton() {
   return (
     <div className="space-y-5 md:space-y-6" aria-busy="true" aria-label="Carregando a corrida de faturamento">
-      <div className="vw-stage min-h-[520px]" aria-hidden />
+      <div className="vr-arena vp-skel min-h-[420px]" aria-hidden />
       <div className="vp-sheet h-[132px]"><div className="vp-skel m-6 h-8 w-48" /></div>
       <div className="vp-sheet h-[320px]"><div className="vp-skel m-6 h-8 w-64" /></div>
     </div>
@@ -123,13 +123,13 @@ export default function CorridaFaturamento() {
       </div>
 
       <section className="vp-sheet p-5 sm:p-7" aria-labelledby="como-corrida">
-        <h2 id="como-corrida" className="font-heading text-[22px] font-extrabold tracking-[-0.03em] text-foreground">Como funciona</h2>
+        <h2 id="como-corrida" className="text-[18px] font-semibold tracking-[-0.02em] text-foreground">Como funciona</h2>
         <dl className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-6 md:grid-cols-[repeat(2,minmax(0,1fr))]">
           {how.map(({ icon: Icon, title, text }) => (
             <div key={title} className="flex items-start gap-4">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground"><Icon className="h-5 w-5" aria-hidden /></span>
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-muted text-muted-foreground"><Icon className="h-5 w-5" aria-hidden /></span>
               <div className="min-w-0">
-                <dt className="text-[15.5px] font-bold text-foreground">{title}</dt>
+                <dt className="text-[14.5px] font-medium text-foreground">{title}</dt>
                 <dd className="mt-1 text-[14.5px] leading-relaxed text-muted-foreground">
                   {text}
                   {title === "Atualização" && <> <Link to="/suporte" className="font-semibold text-primary hover:underline">Fale com o suporte.</Link></>}

@@ -15,6 +15,21 @@ import {
   type CategoryId, type ComposerDraft,
 } from '@/components/support/supportModel';
 import '@/components/support/support.css';
+import '@/styles/vz-conta.css';
+
+const WIDE = '(min-width: 1280px)';
+function useWide(): boolean {
+  const [wide, setWide] = useState(() => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(WIDE).matches);
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia(WIDE);
+    const on = () => setWide(mq.matches);
+    on();
+    mq.addEventListener?.('change', on);
+    return () => mq.removeEventListener?.('change', on);
+  }, []);
+  return wide;
+}
 
 export default function Suporte() {
   const { user } = useAuth();
@@ -96,18 +111,22 @@ export default function Suporte() {
   const list = (docked: boolean) => (
     <SupportTicketList tickets={support.tickets} seen={support.seen} selectedId={support.selectedId} loading={support.loading} error={support.listError}
       notify={notify} docked={docked} onSelect={openTicket} onNew={() => openComposer()} onRetry={support.reloadList}
-      onEnableNotify={() => { void enableNotify(); }} onHome={() => { if (!support.sending) support.select(null); }} />
+      onEnableNotify={() => { void enableNotify(); }} onHome={support.selected ? () => { if (!support.sending) support.select(null); } : undefined} />
   );
+  // No computador (1280px ou mais) os chamados ficam numa coluna fixa; abaixo disso entram na central.
+  const wide = useWide();
 
   return (
-    <div className="sp-page">
+    <div className="vzm sp-page">
       <Seo title="Suporte | VetzPay" description="Seus chamados e conversas com a equipe VetzPay." path="/suporte" noindex />
+      {support.selected && <h1 className="sr-only">Suporte</h1>}
 
-      {support.selected ? (
-        <>
-          <h1 className="sr-only">Suporte</h1>
-          <div className="sp-shell vp-sheet">
-            <div className="hidden min-h-0 xl:flex">{list(true)}</div>
+      <div className="sp-desk" data-thread={support.selected ? '' : undefined}>
+        {/* Os chamados ficam sempre à esquerda no computador; no celular, dentro da central (ou some com a conversa aberta). */}
+        {wide && <div className="sp-desk-inbox">{list(true)}</div>}
+
+        <div className="sp-desk-main">
+          {support.selected ? (
             <SupportConversation key={support.selected.id} ticket={support.selected} messages={support.messages} loading={support.loadingThread} error={support.threadError} visible
               reply={reply} files={files} sending={support.sending} typing={others}
               onBack={() => { if (!support.sending) support.select(null); }} onRetry={support.reloadThread}
@@ -115,13 +134,13 @@ export default function Suporte() {
               onFiles={(next) => setReplyFiles((f) => ({ ...f, [support.selected!.id]: next }))}
               onAddFiles={(incoming) => addFiles(incoming, files, (next) => setReplyFiles((f) => ({ ...f, [support.selected!.id]: next })))}
               onSend={() => { void send(); }} statusBusy={support.changingStatus} onStatus={(status) => { void changeStatus(status); }} />
-          </div>
-        </>
-      ) : (
-        <div className="sp-board">
-          <SupportHome firstName={firstName} side={list(false)} hasOpen={hasOpen} unread={unread} onOpenTicket={openTicket} onNew={openComposer} />
+          ) : (
+            <div className="sp-board">
+              <SupportHome firstName={firstName} side={wide ? null : list(false)} hasOpen={hasOpen} unread={unread} onOpenTicket={openTicket} onNew={openComposer} />
+            </div>
+          )}
         </div>
-      )}
+      </div>
 
       <SupportComposer open={composerOpen} draft={draft} submitting={support.submitting} startAt={composerStep} onOpenChange={setComposerOpen} onChange={setDraft}
         onAddFiles={(incoming) => addFiles(incoming, draft.files, (next) => setDraft((d) => ({ ...d, files: next })))}

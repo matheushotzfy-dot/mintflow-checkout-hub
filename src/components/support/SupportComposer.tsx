@@ -72,7 +72,7 @@ export function SupportComposer({ open, draft, submitting, startAt, onOpenChange
         {step === 'topic' ? (
           <div className="flex min-h-0 flex-1 flex-col">
             <div className="sp-new-head">
-              <DialogTitle className="font-heading text-[22px] font-extrabold leading-tight tracking-[-0.03em] text-foreground">Sobre o que é?</DialogTitle>
+              <DialogTitle className="text-[20px] font-semibold leading-tight tracking-[-0.02em] text-foreground">Sobre o que é?</DialogTitle>
               <DialogDescription className="mt-1 text-[14px] leading-snug text-muted-foreground">Escolha o assunto para o chamado chegar em quem resolve.</DialogDescription>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-6 sm:px-7">
@@ -83,7 +83,7 @@ export function SupportComposer({ open, draft, submitting, startAt, onOpenChange
                     <button key={c.id} type="button" className="sp-pick-item" aria-pressed={startAt === 'details' && draft.category === c.id} onClick={() => pickCategory(c.id)}>
                       <span className="sp-topic-icon" aria-hidden><CIcon className="h-5 w-5" /></span>
                       <span className="min-w-0">
-                        <span className="block text-[15px] font-bold leading-tight text-foreground">{c.label}</span>
+                        <span className="block text-[14px] font-medium leading-tight text-foreground">{c.label}</span>
                         <span className="mt-0.5 block text-[13px] leading-snug text-muted-foreground">{c.examples}</span>
                       </span>
                     </button>
@@ -100,7 +100,7 @@ export function SupportComposer({ open, draft, submitting, startAt, onOpenChange
               <button type="button" className="sp-topic-chip" disabled={submitting} onClick={() => setStep('topic')} aria-label={`Assunto: ${category.label}. Trocar assunto`}>
                 <Icon aria-hidden className="h-4 w-4" />{category.label}<span className="text-primary">Trocar</span>
               </button>
-              <DialogTitle className="mt-3 font-heading text-[22px] font-extrabold leading-tight tracking-[-0.03em] text-foreground">Conte o que aconteceu</DialogTitle>
+              <DialogTitle className="mt-3 text-[20px] font-semibold leading-tight tracking-[-0.02em] text-foreground">Conte o que aconteceu</DialogTitle>
               <DialogDescription className="mt-1 text-[14px] leading-snug text-muted-foreground">{category.tip}</DialogDescription>
             </div>
 

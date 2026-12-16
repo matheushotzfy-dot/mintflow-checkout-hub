@@ -88,7 +88,7 @@ export function SupportConversation(p: SupportConversationProps) {
       <header className="flex shrink-0 items-start gap-3 border-b border-border bg-card px-4 py-4 sm:px-6">
         <div className="-ml-1.5 xl:hidden"><button type="button" className="sp-icon" aria-label="Voltar aos chamados" onClick={p.onBack}><ArrowLeft className="h-5 w-5" /></button></div>
         <div className="min-w-0 flex-1">
-          <h2 className="font-heading text-[19px] font-extrabold leading-snug tracking-[-0.025em] text-foreground [overflow-wrap:anywhere] sm:text-[21px]">{p.ticket.subject}</h2>
+          <h2 className="text-[17px] font-semibold leading-snug tracking-[-0.015em] text-foreground [overflow-wrap:anywhere] sm:text-[19px]">{p.ticket.subject}</h2>
           <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
             <StatusPill label={badge.label} tone={badge.tone} />
             {head.category && <span className="text-[13.5px] font-medium text-foreground/80">{head.category}</span>}
@@ -129,7 +129,7 @@ export function SupportConversation(p: SupportConversationProps) {
         ) : p.error ? (
           <div className="mx-auto flex max-w-[360px] flex-col items-center gap-4 py-12 text-center">
             <span className="grid h-14 w-14 place-items-center rounded-full bg-accent text-accent-foreground"><RefreshCw className="h-6 w-6" /></span>
-            <div><p className="text-[16px] font-extrabold text-foreground">Não deu para abrir a conversa</p><p className="mt-1 text-[14px] text-muted-foreground">Confira sua conexão e tente de novo.</p></div>
+            <div><p className="text-[15px] font-semibold text-foreground">Não deu para abrir a conversa</p><p className="mt-1 text-[14px] text-muted-foreground">Confira sua conexão e tente de novo.</p></div>
             <button type="button" className="vp-cta" onClick={p.onRetry}>Tentar de novo</button>
           </div>
         ) : (
@@ -191,7 +191,7 @@ export function SupportConversation(p: SupportConversationProps) {
         </div>
       </div>
 
-      {dragging && <div className="sp-drop" aria-hidden><UploadCloud className="mx-auto h-9 w-9" /><p className="text-[16px] font-extrabold">Solte para anexar</p><p className="text-[13.5px] text-muted-foreground">Até {MAX_FILES_PER_MESSAGE} arquivos de {MAX_FILE_SIZE_MB} MB</p></div>}
+      {dragging && <div className="sp-drop" aria-hidden><UploadCloud className="mx-auto h-9 w-9" /><p className="text-[15px] font-semibold">Solte para anexar</p><p className="text-[13.5px] text-muted-foreground">Até {MAX_FILES_PER_MESSAGE} arquivos de {MAX_FILE_SIZE_MB} MB</p></div>}
     </section>
   );
 }
