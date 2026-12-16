@@ -23,16 +23,16 @@ type Mode = "login" | "signup" | "recovery";
 
 const SEO: Record<Mode, { title: string; description: string }> = {
   login: {
-    title: "Entrar — VetzPay",
-    description: "Acesse o painel da sua conta VetzPay: cobranças Pix, vendas, saques e webhooks.",
+    title: "Entrar — CoinPag",
+    description: "Acesse o painel da sua conta CoinPag: cobranças Pix, vendas, saques e webhooks.",
   },
   signup: {
-    title: "Criar conta — VetzPay",
-    description: "Crie sua conta VetzPay e receba por Pix com checkout, links de pagamento e webhooks assinados.",
+    title: "Criar conta — CoinPag",
+    description: "Crie sua conta CoinPag e receba por Pix com checkout, links de pagamento e webhooks assinados.",
   },
   recovery: {
-    title: "Recuperar acesso — VetzPay",
-    description: "Recupere o acesso à sua conta VetzPay com um código enviado por e-mail.",
+    title: "Recuperar acesso — CoinPag",
+    description: "Recupere o acesso à sua conta CoinPag com um código enviado por e-mail.",
   },
 };
 
@@ -71,7 +71,7 @@ export default function Auth() {
 
       <div role="main" className="vza-main">
         <header className="vza-top">
-          <a href="/" className="vza-brand" aria-label="VetzPay, página inicial">
+          <a href="/" className="vza-brand" aria-label="CoinPag, página inicial">
             <VetzPayLogo size={26} withWordmark />
           </a>
           <button type="button" onClick={toggleTheme} className="vza-icon-btn" aria-label={dark ? "Usar tema claro" : "Usar tema escuro"} title={dark ? "Tema claro" : "Tema escuro"}>

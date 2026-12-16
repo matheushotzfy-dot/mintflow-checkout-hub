@@ -88,7 +88,7 @@ function LoginConsole() {
         <p>Webhooks assinados com HMAC-SHA256, novas tentativas automáticas e o histórico de cada entrega no painel.</p>
       </div>
       <Window
-        bar={<><b>POST</b> https://sua-loja.com/webhooks/vetzpay</>}
+        bar={<><b>POST</b> https://sua-loja.com/webhooks/coinpag</>}
         chip="Exemplo"
         foot={<><span className="vza-dot" aria-hidden="true" />Valores em centavos: 19700 é R$ 197,00.</>}
       >

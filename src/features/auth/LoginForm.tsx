@@ -74,7 +74,7 @@ export function LoginForm({ initialEmail = "", notice, onSuccess, onCreateAccoun
 
   return (
     <div className="vza-flow">
-      <AuthHeading title="Entrar na VetzPay" sub="Acesse o painel da sua conta." />
+      <AuthHeading title="Entrar na CoinPag" sub="Acesse o painel da sua conta." />
 
       <form onSubmit={handleSubmit} noValidate className="vza-stack" aria-label="Entrar na conta">
         {notice && <FormNotice tone={notice.tone}>{notice.message}</FormNotice>}

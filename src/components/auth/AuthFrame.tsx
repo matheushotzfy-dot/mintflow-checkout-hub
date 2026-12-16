@@ -25,7 +25,7 @@ export function AuthFrame({ tag, right, homeHref, footer, children, className }:
     <div className={className ? `vza vza-solo ${className}` : "vza vza-solo"}>
       <header className="vza-top">
         <span className="vza-brand-row">
-          {homeHref ? <a href={homeHref} className="vza-brand" aria-label="VetzPay, página inicial">{brand}</a> : <span className="vza-brand">{brand}</span>}
+          {homeHref ? <a href={homeHref} className="vza-brand" aria-label="CoinPag, página inicial">{brand}</a> : <span className="vza-brand">{brand}</span>}
           {tag && <span className="vza-tag">{tag}</span>}
         </span>
         {right}
