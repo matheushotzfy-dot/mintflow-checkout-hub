@@ -50,16 +50,16 @@ export default function ImpersonationBanner() {
 
   return (
     <div className="fixed top-0 inset-x-0 z-[100] bg-warning text-warning-foreground border-b border-warning/50">
-      <div className="max-w-screen-2xl mx-auto px-4 h-10 flex items-center justify-between gap-3 text-xs font-medium">
+      <div className="max-w-[1280px] mx-auto px-4 lg:px-8 h-9 flex items-center justify-between gap-3 font-mono text-[11.5px] font-medium">
         <div className="flex items-center gap-2 min-w-0">
           <ShieldAlert className="h-4 w-4 shrink-0" />
           <span className="truncate">
-            Modo impersonação — você está operando como <strong>{label}</strong>. Todas as ações estão sendo auditadas.
+            Modo impersonação: você está operando como <strong>{label}</strong>. Todas as ações estão sendo auditadas.
           </span>
         </div>
         <button
           onClick={handleExit}
-          className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-warning-foreground/10 hover:bg-warning-foreground/20 transition"
+          className="flex shrink-0 items-center gap-1.5 px-2.5 h-7 rounded-[7px] bg-warning-foreground/10 hover:bg-warning-foreground/20 transition"
         >
           <LogOut className="h-3.5 w-3.5" />
           Sair da impersonação

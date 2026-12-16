@@ -185,7 +185,7 @@ export function GlobalSearchDialog({ open, onOpenChange }: { open: boolean; onOp
         <DialogTitle className="sr-only">Busca</DialogTitle>
         <DialogDescription className="sr-only">Procure páginas, produtos e vendas. Use as setas para escolher e Enter para abrir.</DialogDescription>
 
-        <label className="flex h-[66px] shrink-0 items-center gap-3.5 border-b border-border pl-6 pr-4">
+        <label className="flex h-14 shrink-0 items-center gap-3 border-b border-border pl-5 pr-3">
           <span className="sr-only">Buscar páginas, produtos e vendas</span>
           {loading
             ? <LoaderCircle aria-hidden className="h-5 w-5 shrink-0 animate-spin text-primary" />
@@ -208,7 +208,7 @@ export function GlobalSearchDialog({ open, onOpenChange }: { open: boolean; onOp
             className="vp-search-input"
           />
           {query ? (
-            <button type="button" onClick={() => { setQuery(""); setSelected(0); inputRef.current?.focus(); }} aria-label="Limpar busca" className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+            <button type="button" onClick={() => { setQuery(""); setSelected(0); inputRef.current?.focus(); }} aria-label="Limpar busca" className="vzs-icon-btn">
               <X className="h-[18px] w-[18px]" />
             </button>
           ) : (
@@ -219,20 +219,20 @@ export function GlobalSearchDialog({ open, onOpenChange }: { open: boolean; onOp
         <div ref={listRef} id={LIST_ID} role="listbox" aria-label="Resultados" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2.5 pb-2.5 [scrollbar-width:thin]">
           {empty && (
             <div className="px-3.5 pb-1 pt-5">
-              <p className="text-[15px] font-bold text-foreground">Nada encontrado para “{query.trim()}”</p>
+              <p className="text-[14px] font-semibold text-foreground">Nada encontrado para “{query.trim()}”</p>
               <p className="mt-1 text-[13.5px] leading-relaxed text-muted-foreground">Procure pelo nome de um produto, pelo nome ou e-mail de um cliente, ou por uma página, como saques ou cupons.</p>
             </div>
           )}
 
           {waiting && (
             <div aria-hidden className="space-y-1.5 px-1 pt-4">
-              {[0, 1, 2].map((n) => <div key={n} className="vp-skel h-[48px] rounded-[14px]" />)}
+              {[0, 1, 2].map((n) => <div key={n} className="vp-skel h-[42px]" />)}
             </div>
           )}
 
           {groups.map((g) => (
             <div key={g.label} role="group" aria-label={g.label}>
-              <p className="px-3.5 pb-1.5 pt-4 text-[12.5px] font-semibold text-muted-foreground">{g.label}</p>
+              <p className="vzs-mono-label px-3 pb-1.5 pt-4">{g.label}</p>
               {g.items.map((item) => {
                 index += 1;
                 const i = index;
@@ -254,10 +254,10 @@ export function GlobalSearchDialog({ open, onOpenChange }: { open: boolean; onOp
                   >
                     <span className="vp-menu-chip"><Icon aria-hidden strokeWidth={2.1} /></span>
                     <span className="flex min-w-0 flex-1 items-baseline gap-2.5">
-                      <span className="truncate text-[14.5px] font-semibold tracking-[-0.005em] text-foreground">{jump ? item.title : <Marked text={item.title} query={query} />}</span>
+                      <span className="truncate text-[13.5px] font-medium text-foreground">{jump ? item.title : <Marked text={item.title} query={query} />}</span>
                       {item.desc && <span className="min-w-0 flex-1 truncate text-[13px] text-muted-foreground">{item.desc}</span>}
                     </span>
-                    {item.meta && <span className="shrink-0 text-[13.5px] font-bold tabular-nums text-foreground">{item.meta}</span>}
+                    {item.meta && <span className="shrink-0 text-[13px] font-medium tabular-nums text-foreground">{item.meta}</span>}
                     {jump
                       ? <ArrowRight aria-hidden className="h-4 w-4 shrink-0 text-muted-foreground" />
                       : <CornerDownLeft aria-hidden className={cn("hidden h-4 w-4 shrink-0 text-muted-foreground transition-opacity sm:block", on ? "opacity-100" : "opacity-0")} />}
@@ -268,7 +268,7 @@ export function GlobalSearchDialog({ open, onOpenChange }: { open: boolean; onOp
           ))}
 
           {remoteFailed && remoteActive && !loading && (
-            <p role="status" className="mx-2.5 mt-3 rounded-[14px] bg-warning/15 px-4 py-3 text-[13px] font-medium leading-snug text-foreground">
+            <p role="status" className="mx-2.5 mt-3 rounded-[10px] bg-warning/15 px-4 py-3 text-[13px] font-medium leading-snug text-foreground">
               Não deu para buscar produtos e vendas agora. As páginas continuam funcionando.
             </p>
           )}
@@ -278,7 +278,7 @@ export function GlobalSearchDialog({ open, onOpenChange }: { open: boolean; onOp
           {typing && !loading ? (found === 0 ? "Nenhum resultado" : `${found} ${found === 1 ? "resultado" : "resultados"}`) : ""}
         </p>
 
-        <div className="hidden h-[46px] shrink-0 items-center gap-5 border-t border-border px-5 text-[12.5px] text-muted-foreground sm:flex">
+        <div className="hidden h-10 shrink-0 items-center gap-5 border-t border-border bg-muted/30 px-5 text-[12px] text-muted-foreground sm:flex">
           <Hint keys={["↑", "↓"]} label="escolher" />
           <Hint keys={["Enter"]} label="abrir" />
           <span className="ml-auto">{typing ? "Produtos e vendas da sua conta" : "Digite para achar produtos e vendas"}</span>

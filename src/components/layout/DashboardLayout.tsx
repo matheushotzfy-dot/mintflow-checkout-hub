@@ -1,7 +1,6 @@
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { supabase } from "@/integrations/supabase/client";
 import { SellerTopbar } from "@/components/seller-shell/SellerTopbar";
-import { SellerRail } from "@/components/seller-shell/SellerRail";
 import { MobileBottomNav } from "./MobileBottomNav";
 import { MobileRevenueBar } from "./MobileRevenueBar";
 import { GlobalSearchDialog } from "./GlobalSearchDialog";
@@ -20,6 +19,7 @@ import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 import { useSupportAlerts } from "@/hooks/useSupportUnread";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
+import "@/styles/vz-shell.css";
 import { cn } from "@/lib/utils";
 import { useKycStatus } from "@/hooks/useKycStatus";
 import { usePrivacyMode } from "@/hooks/usePrivacyMode";
@@ -92,11 +92,12 @@ function DashboardLayoutInner() {
  return () => window.removeEventListener("keydown", handler);
  }, []);
 
+ const support = pathname === "/suporte";
+ const wide = pathname.startsWith("/premiacoes");
+
  return (
       <SidebarProvider open={false} onOpenChange={() => {}} className="block">
-  <div className="vp-seller-shell vp-stage flex h-full w-full">
-          <SellerRail />
-  <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+  <div className="vp-seller-shell vp-stage vzs-shell flex h-full w-full flex-col">
           <SellerTopbar
             unread={unreadCount}
             onOpenNotifications={() => setNotifOpen(!notifOpen)}
@@ -112,31 +113,29 @@ function DashboardLayoutInner() {
             hidden={privacyHidden}
             onToggleHidden={togglePrivacy}
           />
+          <MobileRevenueBar />
 
-
-
-{/* ─── VERIFICATION BANNER ─── */}
+  <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+ {/* Aviso da verificação: uma linha fina no topo do conteúdo, na largura da página. */}
  {kyc.resolved && kycBannerInfo && (
+ <div className="vzs-wrap w-full shrink-0 pt-3">
  <button
  type="button"
  onClick={() => navigate(kycBannerInfo.to)}
- className={cn(
- "seller-clickable relative z-20 mx-3 mt-2 flex cursor-pointer items-center gap-2.5 rounded-2xl border px-4 py-2.5 sm:mx-5 md:mx-8",
- kycBannerInfo.tone === "alert" ? "border-destructive/20 bg-destructive/[0.08] text-destructive hover:bg-destructive/[0.12]" : "border-warning/20 bg-warning/[0.08] text-warning hover:bg-warning/[0.12]",
- )}
+ data-tone={kycBannerInfo.tone === "alert" ? "alert" : "warn"}
+ className="vzs-notice seller-clickable"
  >
  <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden />
- <p className="flex-1 text-left text-[13px] font-semibold leading-snug">{kycBannerInfo.text}</p>
+ <span className="flex-1 text-left">{kycBannerInfo.text}</span>
  <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
  </button>
+ </div>
  )}
 
- <MobileRevenueBar />
-
-             <div ref={scrollRef} className={cn("dashboard-scroll-field relative z-10 flex-1 min-h-0", pathname === "/suporte" ? "flex flex-col overflow-hidden pb-20 xl:pb-0" : "overflow-y-auto overscroll-contain px-3 sm:px-5 md:px-8 pb-28 xl:pb-12")}>
-   <div className={cn("mx-auto w-full", pathname === "/suporte" ? "flex min-h-0 flex-1 flex-col max-w-none" : "py-3 md:pb-8 md:pt-1", pathname !== "/suporte" && (pathname.startsWith("/premiacoes") ? "max-w-none" : "max-w-[1440px]"))}>
-  <PinnedNotices className={cn("shrink-0", pathname === "/suporte" ? "px-3 pt-3 sm:px-5 md:px-8" : "mb-4 md:mt-2")} />
-  <div key={routeKey} className={cn("page-fluid", pathname === "/suporte" && "flex min-h-0 flex-1 flex-col")}>
+             <div ref={scrollRef} className={cn("dashboard-scroll-field relative z-10 flex-1 min-h-0", support ? "flex flex-col overflow-hidden pb-[76px] lg:pb-0" : "overflow-y-auto overscroll-contain pb-28 lg:pb-14")}>
+   <div className={cn("w-full", support ? "flex min-h-0 flex-1 flex-col" : wide ? "px-4 pt-4 sm:px-6 lg:px-8 lg:pt-7" : "vzs-wrap pt-4 lg:pt-7")}>
+  <PinnedNotices className={cn("shrink-0", support ? "vzs-wrap w-full pt-3" : "mb-5")} />
+  <div key={routeKey} className={cn("page-fluid", support && "flex min-h-0 flex-1 flex-col")}>
   <Suspense fallback={<PageFallback />}><Outlet /></Suspense>
   </div>
   </div>

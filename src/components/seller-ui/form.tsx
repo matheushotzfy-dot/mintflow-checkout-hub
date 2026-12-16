@@ -3,9 +3,10 @@ import { Check } from "lucide-react";
 import type { ReactNode } from "react";
 import { DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import "@/styles/vz-shell.css";
 
-/** Classe do conteúdo de diálogos do seller: cantos grandes, sem padding (o conteúdo cuida). */
-export const dialogShell = "vp-dlg gap-0 overflow-hidden rounded-[28px] border-border bg-card p-0";
+/** Classe do conteúdo de diálogos do seller: canto 14px, fio de 1px, sem padding (o conteúdo cuida). */
+export const dialogShell = "vp-dlg gap-0 overflow-hidden rounded-[14px] border-border bg-card p-0";
 
 const DIALOG_WIDTH = { sm: "max-w-[440px]", md: "max-w-[520px]", lg: "max-w-[600px]", xl: "max-w-[720px]", wide: "max-w-[900px]" } as const;
 
@@ -19,32 +20,32 @@ export function dialogBox(size: keyof typeof DIALOG_WIDTH = "md", extra?: string
 
 /** Corpo rolável do diálogo (entre o `DialogHead` e o `DialogFoot`). */
 export function DialogBody({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-6 py-6 sm:px-8", className)}>{children}</div>;
+  return <div className={cn("min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-5 py-5 sm:px-6", className)}>{children}</div>;
 }
 
 /** Aviso de erro do envio, colado acima do rodapé. */
 export function DialogError({ children }: { children: ReactNode }) {
-  return <p role="alert" className="border-t border-border bg-destructive/10 px-6 py-3 text-[13.5px] font-medium text-destructive sm:px-8">{children}</p>;
+  return <p role="alert" className="border-t border-border bg-destructive/10 px-5 py-2.5 text-[13px] font-medium text-destructive sm:px-6">{children}</p>;
 }
 
 /** Rodapé do diálogo. `lead` (opcional) ocupa o lado esquerdo — resumo, aviso — e os botões ficam à direita. */
 export function DialogFoot({ children, lead, className }: { children: ReactNode; lead?: ReactNode; className?: string }) {
   return (
-    <div className={cn("flex shrink-0 flex-col gap-3 border-t border-border bg-card px-6 py-4 sm:flex-row sm:items-center sm:px-8", className)}>
+    <div className={cn("flex shrink-0 flex-col gap-3 border-t border-border bg-muted/30 px-5 py-3.5 sm:flex-row sm:items-center sm:px-6", className)}>
       {lead && <div className="min-w-0 sm:flex-1">{lead}</div>}
       <div className={cn("vp-foot-actions flex flex-col-reverse gap-2 sm:flex-row", !lead && "sm:flex-1 sm:justify-end")}>{children}</div>
     </div>
   );
 }
 
-/** Cabeçalho de diálogo: ícone em círculo verde, título e apoio. `aside` fica à direita (deixa espaço para o X). */
+/** Cabeçalho de diálogo: ícone num quadrado com fio, título e apoio. `aside` fica à direita (deixa espaço para o X). */
 export function DialogHead({ icon, title, subtitle, aside, className }: { icon: ReactNode; title: ReactNode; subtitle?: ReactNode; aside?: ReactNode; className?: string }) {
   return (
-    <div className={cn("flex items-center gap-4 border-b border-border py-5 pl-6 pr-14 sm:pl-8", className)}>
-      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">{icon}</span>
+    <div className={cn("flex items-center gap-3.5 border-b border-border py-4 pl-5 pr-14 sm:pl-6", className)}>
+      <span className="vzs-glyph" data-tone="primary">{icon}</span>
       <div className="min-w-0 flex-1">
-        <DialogTitle className="line-clamp-2 font-heading text-[19px] font-extrabold leading-[1.15] tracking-[-0.03em] text-foreground sm:text-[21px]">{title}</DialogTitle>
-        <DialogDescription className="mt-0.5 text-[14px] leading-snug text-muted-foreground">{subtitle}</DialogDescription>
+        <DialogTitle className="vzs-dlg-title line-clamp-2">{title}</DialogTitle>
+        <DialogDescription className="vzs-dlg-desc mt-0.5">{subtitle}</DialogDescription>
       </div>
       {aside && <div className="hidden shrink-0 sm:block">{aside}</div>}
     </div>
@@ -57,8 +58,8 @@ export function FormSection({ title, subtitle, children, aside, className }: { t
     <section className={cn("space-y-3.5", className)}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="text-[16px] font-bold tracking-[-0.01em] text-foreground">{title}</h3>
-          {subtitle && <p className="mt-0.5 text-[13.5px] leading-snug text-muted-foreground">{subtitle}</p>}
+          <h3 className="text-[14.5px] font-semibold tracking-[-0.01em] text-foreground">{title}</h3>
+          {subtitle && <p className="mt-0.5 text-[13px] leading-snug text-muted-foreground">{subtitle}</p>}
         </div>
         {aside}
       </div>
@@ -69,18 +70,18 @@ export function FormSection({ title, subtitle, children, aside, className }: { t
 
 /** Caixa que agrupa linhas de opção com divisórias. */
 export function GroupBox({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("divide-y divide-border overflow-hidden rounded-[16px] border border-border bg-card", className)}>{children}</div>;
+  return <div className={cn("vzs-group", className)}>{children}</div>;
 }
 
 /** Linha de opção: ícone, título, descrição e um controle à direita (Switch, campo…). */
 export function ToggleRow({ icon, title, description, children, tone = "accent" }: { icon?: ReactNode; title: string; description?: string; children: ReactNode; tone?: "accent" | "warning" | "muted" }) {
-  const tones = { accent: "bg-accent text-accent-foreground", warning: "bg-warning/15 text-warning", muted: "bg-muted text-muted-foreground" } as const;
+  const tones = { accent: "primary", warning: "warning", muted: undefined } as const;
   return (
-    <div className="flex items-center justify-between gap-4 px-4 py-3.5">
-      <div className="flex min-w-0 items-center gap-3.5">
-        {icon && <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-full", tones[tone])}>{icon}</span>}
+    <div className="flex items-center justify-between gap-4 px-4 py-3">
+      <div className="flex min-w-0 items-center gap-3">
+        {icon && <span className="vzs-glyph" data-size="sm" data-tone={tones[tone]}>{icon}</span>}
         <div className="min-w-0">
-          <p className="text-[14.5px] font-semibold leading-tight text-foreground">{title}</p>
+          <p className="text-[14px] font-medium leading-tight text-foreground">{title}</p>
           {description && <p className="mt-0.5 text-[13px] leading-snug text-muted-foreground">{description}</p>}
         </div>
       </div>
@@ -92,8 +93,8 @@ export function ToggleRow({ icon, title, description, children, tone = "accent" 
 /** Rótulo de campo com apoio opcional. */
 export function FieldLabel({ htmlFor, children, hint, className }: { htmlFor?: string; children: ReactNode; hint?: string; className?: string }) {
   return (
-    <div className={cn("mb-2", className)}>
-      <label htmlFor={htmlFor} className="text-[13.5px] font-semibold text-foreground">{children}</label>
+    <div className={cn("mb-1.5", className)}>
+      <label htmlFor={htmlFor} className="text-[13px] font-medium text-foreground">{children}</label>
       {hint && <p className="mt-0.5 text-[12.5px] leading-snug text-muted-foreground">{hint}</p>}
     </div>
   );
@@ -104,18 +105,18 @@ export function FieldHint({ children, className }: { children: ReactNode; classN
   return <p className={cn("mt-1.5 text-[12.5px] leading-snug text-muted-foreground", className)}>{children}</p>;
 }
 
-/** Pílula de opção selecionável (eventos, tipos, etc.). */
+/** Opção selecionável compacta (eventos, tipos, etc.), canto 8px. */
 export function ChoiceChip({ active, onClick, children, className }: { active: boolean; onClick: () => void; children: ReactNode; className?: string }) {
   return (
-    <button type="button" onClick={onClick} aria-pressed={active} className={cn("vp-pill border border-border", className)}>
+    <button type="button" onClick={onClick} aria-pressed={active} className={cn("vp-pill", className)}>
       {children}
     </button>
   );
 }
 
-/** Abas em pílula para diálogos (Radix Tabs): lista com rolagem horizontal e gatilho verde quando ativo. */
+/** Abas para diálogos (Radix Tabs): lista com rolagem horizontal; a ativa ganha o violeta discreto do `.vp-pill` (vz-shell.css). */
 export const tabListClass = "scrollbar-none flex h-auto w-full justify-start gap-1 overflow-x-auto rounded-none !border-0 bg-transparent p-0";
-export const tabTriggerClass = "vp-pill !h-10 shrink-0 gap-2 !rounded-full border-0 px-4 text-[14px] data-[state=active]:bg-accent data-[state=active]:text-accent-foreground data-[state=active]:shadow-[inset_0_0_0_1px_hsl(var(--primary)/.28)]";
+export const tabTriggerClass = "vp-pill !h-9 shrink-0 gap-2 px-3 text-[13.5px] data-[state=active]:shadow-none";
 
 /**
  * Escolha única em cartões (tipo de chave, tipo de conta…). O estado vai em `box-shadow` e fundo, não em `border-*`:
@@ -137,14 +138,11 @@ export function ChoiceGrid<T extends string>({ value, onChange, options, label, 
         return (
           <button
             key={o.value} type="button" role="radio" aria-checked={active} onClick={() => onChange(o.value)}
-            className={cn(
-              "vp-r16 flex min-w-0 items-center gap-3 px-3.5 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-              active ? "bg-accent shadow-[inset_0_0_0_1.5px_hsl(var(--primary)/.6)]" : "bg-background shadow-[inset_0_0_0_1px_hsl(var(--border))] hover:bg-muted/50",
-            )}
+            className="vzs-choice"
           >
-            {Icon && <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-full", active ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")}><Icon className="h-[18px] w-[18px]" /></span>}
+            {Icon && <span className="vzs-glyph" data-size="sm" data-tone={active ? "primary" : undefined}><Icon /></span>}
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[14px] font-semibold leading-tight text-foreground">{o.label}</span>
+              <span className="block truncate text-[13.5px] font-medium leading-tight text-foreground">{o.label}</span>
               {o.description && <span className="mt-0.5 block truncate text-[12.5px] leading-snug text-muted-foreground">{o.description}</span>}
             </span>
             {active && <Check aria-hidden className="h-4 w-4 shrink-0 text-primary" strokeWidth={3} />}
@@ -168,5 +166,5 @@ export function FormField({ id, label, hint, error, children, className }: { id:
   );
 }
 
-/** Classe do botão-pílula de escolha ativa/inativa (usar com `ChoiceChip`). */
-export const chipTone = (active: boolean) => (active ? "justify-center bg-accent text-accent-foreground !border-primary/50" : "justify-center bg-background");
+/** Classe da escolha ativa/inativa (usar com `ChoiceChip`). O estado visual vem do `aria-pressed` (vz-shell.css). */
+export const chipTone = (active: boolean) => (active ? "justify-center" : "justify-center !border-[hsl(var(--border))] bg-background");

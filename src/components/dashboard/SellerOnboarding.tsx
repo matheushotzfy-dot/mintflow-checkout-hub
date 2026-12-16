@@ -13,7 +13,6 @@ import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { useKycStatus } from "@/hooks/useKycStatus";
 import { ArrowRight, Check, Fingerprint, Landmark, ShieldCheck, Sparkles, UserRound, X } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 type StepState = "done" | "pending";
 
@@ -148,63 +147,27 @@ export function SellerOnboarding() {
       : "Conclua as etapas abaixo para liberar recebimentos, saques e todas as ferramentas da plataforma.";
 
   return (
-    <section
-      className={cn(
-        "dashboard-module relative overflow-hidden rounded-[16px] border bg-card",
-        rejected ? "border-destructive/30" : "border-border/60",
-      )}
-    >
-      <button
-        type="button"
-        onClick={handleDismiss}
-        aria-label="Fechar aviso de ativação"
-        className="absolute right-3 top-3 z-10 flex h-7 w-7 items-center justify-center rounded-full border border-border/60 bg-background/60 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-      >
-        <X className="h-3.5 w-3.5" strokeWidth={2.5} />
-      </button>
-      <div
-        aria-hidden
-        className={cn(
-          "pointer-events-none absolute inset-x-0 top-0 h-[2px]",
-          rejected ? "bg-destructive/60" : "bg-gradient-to-r from-primary/70 via-primary/25 to-transparent",
-        )}
-      />
-
-      <header className="flex flex-col gap-4 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+    <section className="vzs-h-panel relative overflow-hidden" aria-label="Ativação da conta">
+      <header className="flex flex-col gap-3 px-[18px] py-4 pr-12 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:pr-14">
         <div className="flex min-w-0 items-start gap-3">
-          <span
-            className={cn(
-              "flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border",
-              rejected
-                ? "border-destructive/25 bg-destructive/10 text-destructive"
-                : "border-primary/25 bg-primary/10 text-primary",
-            )}
-          >
-            <Sparkles className="h-[18px] w-[18px]" strokeWidth={2} />
+          <span className="vzs-glyph" data-size="sm" data-tone={rejected ? "danger" : "primary"}>
+            {rejected ? <ShieldCheck /> : <Sparkles />}
           </span>
           <div className="min-w-0">
-            <p className="font-display text-[15px] font-bold leading-tight tracking-[-0.02em] text-foreground">
-              {headline}
-            </p>
-            <p className="mt-1 text-[12px] leading-snug text-muted-foreground/80">{sub}</p>
+            <p className="text-[14px] font-semibold leading-tight tracking-[-0.01em] text-foreground">{headline}</p>
+            <p className="mt-1 text-[12.5px] leading-snug text-muted-foreground">{sub}</p>
           </div>
         </div>
 
         <div className="flex items-center gap-3 sm:shrink-0">
           <div className="flex flex-1 items-center gap-2 sm:flex-none">
-            <div className="h-1.5 w-full min-w-[80px] overflow-hidden rounded-full bg-muted sm:w-28">
-              <div
-                className={cn("h-full rounded-full transition-[width] duration-500", rejected ? "bg-destructive" : "bg-primary")}
-                style={{ width: `${pct}%` }}
-              />
-            </div>
-            <span className="font-display text-[12px] font-bold tabular-nums text-foreground">{pct}%</span>
+            <span className="vzs-meter !mt-0 w-full min-w-[80px] sm:w-28" aria-hidden>
+              <span style={{ width: `${pct}%`, background: rejected ? "hsl(var(--destructive))" : undefined }} />
+            </span>
+            <span className="font-mono text-[12px] tabular-nums text-muted-foreground">{doneCount}/{steps.length}</span>
           </div>
           {next && (
-            <Link
-              to={rejected ? "/perfil?tab=identidade&scrollTo=kyc" : next.to}
-              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] bg-primary px-4 text-[12.5px] font-semibold text-primary-foreground transition-transform active:scale-[0.98]"
-            >
+            <Link to={rejected ? "/perfil?tab=identidade&scrollTo=kyc" : next.to} className="vp-cta !h-9 px-3.5 text-[13px]">
               {rejected ? "Reenviar" : "Continuar"}
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
@@ -212,43 +175,26 @@ export function SellerOnboarding() {
         </div>
       </header>
 
-      {/* Mobile: trilha horizontal estilo app. Desktop: grade. */}
-      <div className="flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-5 xl:grid-cols-4">
+      <button type="button" onClick={handleDismiss} aria-label="Fechar aviso de ativação" className="vzs-icon-btn !absolute right-2.5 top-2.5 !h-8 !w-8">
+        <X className="h-4 w-4" />
+      </button>
+
+      <nav aria-label="Etapas da ativação" className="vzs-h-steps">
         {steps.map((s, i) => {
-          const Icon = s.icon;
           const done = s.state === "done";
           return (
-            <Link
-              key={s.id}
-              to={s.to}
-              className={cn(
-                "group flex min-w-[78%] snap-start items-start gap-3 rounded-[12px] border px-3.5 py-3 transition-colors sm:min-w-0",
-                done
-                  ? "border-primary/25 bg-primary/[0.05]"
-                  : "border-border/60 bg-background/40 hover:bg-muted/25",
-              )}
-            >
-              <span
-                className={cn(
-                  "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] border",
-                  done ? "border-primary/30 bg-primary/10 text-primary" : "border-border/70 text-muted-foreground",
-                )}
-              >
-                {done ? <Check className="h-4 w-4" strokeWidth={2.5} /> : <Icon className="h-4 w-4" strokeWidth={2} />}
-              </span>
-              <span className="min-w-0">
-                <span className="flex items-center gap-1.5">
-                  <span className="text-[10px] font-bold tabular-nums text-muted-foreground/50">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <span className="truncate text-[12.5px] font-semibold text-foreground">{s.label}</span>
+              <Link key={s.id} to={s.to} className="vzs-h-step">
+                <span className="vzs-h-check" data-done={done || undefined} aria-hidden>
+                  {done ? <Check className="h-3 w-3" strokeWidth={3} /> : i + 1}
                 </span>
-                <span className="mt-0.5 block text-[11px] leading-snug text-muted-foreground/70">{s.desc}</span>
-              </span>
-            </Link>
+                <span className="min-w-0">
+                  <span className="block truncate text-[13px] font-medium text-foreground">{s.label}<span className="sr-only">{done ? ", concluído" : ", pendente"}</span></span>
+                  <span className="mt-0.5 block text-[12px] leading-snug text-muted-foreground">{s.desc}</span>
+                </span>
+              </Link>
           );
         })}
-      </div>
+      </nav>
     </section>
   );
 }

@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { Bell, Moon, Search, Sun, Wallet } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
+import { Bell, Moon, Search, Sun } from "lucide-react";
 import { useTheme } from "@/hooks/useTheme";
 import { useProfile } from "@/hooks/useProfile";
 import { usePrivacyMode } from "@/hooks/usePrivacyMode";
@@ -16,8 +16,9 @@ import type { KycKey } from "@/components/account/accountMeta";
 import { GlobalSearchDialog } from "./GlobalSearchDialog";
 import { VetzPayLogo } from "@/components/VetzPayLogo";
 import { Money } from "@/components/home/Money";
+import { activeSection } from "@/components/seller-shell/navConfig";
 
-/** Barra superior do celular: marca, saldo, busca, avisos e conta (com o tema dentro do menu). */
+/** Barra superior do celular e tablet (abaixo de 1024 px): marca, seção atual, saldo, busca, avisos e conta (o tema fica no menu). */
 export function MobileRevenueBar() {
   const { theme, toggleTheme } = useTheme();
   const { profile } = useProfile();
@@ -29,35 +30,36 @@ export function MobileRevenueBar() {
   const [notifOpen, setNotifOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
 
+  const { pathname } = useLocation();
+  const here = activeSection(pathname);
+
   return (
     <>
-      <div className="relative z-20 xl:hidden">
-        <div className="flex items-center gap-2 px-3.5 pb-1 pt-2">
-          <Link to="/dashboard" className="-m-1.5 flex shrink-0 items-center gap-2 rounded-[14px] p-1.5" aria-label="Início">
-            <VetzPayLogo size={30} />
-            <span className="hidden font-heading text-[18px] font-extrabold tracking-[-0.04em] text-foreground min-[460px]:inline">vetz<span className="text-primary">pay</span></span>
+      <div className="vzs-mtop relative z-20 lg:hidden">
+        <div className="flex h-14 items-center gap-1.5 px-4">
+          <Link to="/dashboard" className="flex shrink-0 items-center gap-2" aria-label="Início">
+            <VetzPayLogo size={26} />
           </Link>
+          <span aria-hidden className="vzs-mtop-sep" />
+          <span className="min-w-0 truncate text-[14px] font-semibold tracking-[-0.01em] text-foreground">{here?.short ?? here?.label ?? "CoinPag"}</span>
 
           <div className="flex-1" />
 
-          <Link to="/financeiro/saques" aria-label="Saldo disponível" className="hidden h-10 items-center gap-1.5 rounded-full bg-accent pl-1.5 pr-3 text-accent-foreground min-[380px]:flex">
-            <span className="grid h-7 w-7 place-items-center rounded-full bg-primary text-primary-foreground"><Wallet className="h-3.5 w-3.5" strokeWidth={2.3} /></span>
-            <Money value={balance} hidden={hidden} className="text-[13.5px] font-extrabold tracking-[-0.02em]" centsClassName="hidden" />
+          <Link to="/financeiro/saques" aria-label="Saldo disponível" className="vzs-mbal hidden min-[400px]:flex">
+            <Money value={balance} hidden={hidden} className="text-[13px] font-semibold text-foreground" centsClassName="hidden" />
           </Link>
 
-          <button onClick={() => setSearchOpen(true)} className="vp-orb !h-10 !w-10" aria-label="Buscar"><Search className="h-[18px] w-[18px]" /></button>
-          <button onClick={() => setNotifOpen(!notifOpen)} className="vp-orb !h-10 !w-10" aria-label={unreadCount > 0 ? `Notificações, ${unreadCount} novas` : "Notificações"}>
+          <button onClick={() => setSearchOpen(true)} className="vzs-icon-btn" aria-label="Buscar"><Search className="h-[18px] w-[18px]" /></button>
+          <button onClick={() => setNotifOpen(!notifOpen)} className="vzs-icon-btn" aria-label={unreadCount > 0 ? `Notificações, ${unreadCount} novas` : "Notificações"}>
             <Bell className="h-[18px] w-[18px]" />
-            {unreadCount > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-primary px-1 text-[9.5px] font-bold leading-none text-primary-foreground ring-2 ring-background">{unreadCount > 9 ? "9+" : unreadCount}</span>
-            )}
+            {unreadCount > 0 && <span className="vzs-count">{unreadCount > 9 ? "9+" : unreadCount}</span>}
           </button>
 
           <DropdownMenu>
-            <DropdownMenuTrigger className="shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label="Minha conta">
-              <Avatar className="h-10 w-10">
+            <DropdownMenuTrigger className="ml-0.5 shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label="Minha conta">
+              <Avatar className="h-8 w-8">
                 <AvatarImage src={profile?.avatar_url || undefined} className="object-cover" />
-                <AvatarFallback className="bg-accent text-[14px] font-bold text-accent-foreground">{initialOf(profile?.full_name)}</AvatarFallback>
+                <AvatarFallback className="bg-accent text-[13px] font-semibold text-accent-foreground">{initialOf(profile?.full_name)}</AvatarFallback>
               </Avatar>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" sideOffset={8} collisionPadding={12} className={accountMenuPanel}>
@@ -69,7 +71,7 @@ export function MobileRevenueBar() {
                 onSignOut={() => void signOut()}
                 extra={
                   <>
-                    <DropdownMenuItem className="vp-menu-item rounded-[14px]" onSelect={(e) => { e.preventDefault(); toggleTheme(); }}>
+                    <DropdownMenuItem className="vp-menu-item rounded-[8px]" onSelect={(e) => { e.preventDefault(); toggleTheme(); }}>
                       <span className="vp-menu-chip">{theme === "dark" ? <Sun aria-hidden /> : <Moon aria-hidden />}</span>
                       {theme === "dark" ? "Usar tema claro" : "Usar tema escuro"}
                     </DropdownMenuItem>

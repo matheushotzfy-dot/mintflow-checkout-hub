@@ -8,6 +8,7 @@ import { usePrivacyMode } from "@/hooks/usePrivacyMode";
 import { askNotifyPermission, notifyState, type NotifyState } from "@/hooks/useSupportUnread";
 import { Money } from "@/components/home/Money";
 import { friendlyError } from "@/lib/friendlyError";
+import "@/styles/vz-shell.css";
 import { cn } from "@/lib/utils";
 import { useAlertPrefs } from "@/features/notifications/alertPrefs";
 import { NoticeGlyph, TONE } from "@/features/notifications/parts";
@@ -90,8 +91,8 @@ function Panel({ onClose }: { onClose: () => void }) {
         aria-labelledby="vp-notices-title"
         className={cn(
           "fixed z-[110] flex flex-col overflow-hidden border border-border bg-card text-foreground",
-          "inset-x-0 bottom-0 max-h-[88vh] rounded-t-[24px]",
-          "sm:inset-x-auto sm:bottom-auto sm:right-4 sm:top-[72px] sm:max-h-[min(82vh,760px)] sm:w-[440px] sm:rounded-[22px]",
+          "inset-x-0 bottom-0 max-h-[88vh] rounded-t-[14px]",
+          "sm:inset-x-auto sm:bottom-auto sm:right-4 sm:top-[64px] sm:max-h-[min(82vh,720px)] sm:w-[420px] sm:rounded-[14px] lg:top-[108px]",
           "motion-safe:animate-in motion-safe:slide-in-from-bottom-4 motion-safe:fade-in motion-safe:duration-200 sm:motion-safe:slide-in-from-top-2",
         )}
       >
@@ -100,31 +101,31 @@ function Panel({ onClose }: { onClose: () => void }) {
         <header className="shrink-0 px-5 pb-3 pt-3 sm:pt-4">
           <div className="flex items-center gap-3">
             <div className="min-w-0 flex-1">
-              <h2 id="vp-notices-title" className="text-[17px] font-bold leading-tight">Notificações</h2>
+              <h2 id="vp-notices-title" className="text-[15px] font-semibold leading-tight tracking-[-0.01em]">Notificações</h2>
               <p className="mt-0.5 text-[13px] text-muted-foreground">
                 {unread === 0 ? "Tudo lido" : unread === 1 ? "1 não lida" : `${unread.toLocaleString("pt-BR")} não lidas`}
               </p>
             </div>
             {regularUnread > 0 && (
               <button type="button" onClick={() => void markAll()} disabled={marking} aria-label="Marcar como lidas" title="Marcar como lidas"
-                className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-primary transition-colors hover:bg-primary/10 disabled:opacity-60">
+                className="inline-flex h-8 items-center gap-1.5 rounded-[8px] px-2.5 text-[12.5px] font-medium text-primary transition-colors hover:bg-primary/10 disabled:opacity-60">
                 {marking ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCheck className="h-4 w-4" />}<span className="hidden min-[440px]:inline">Marcar como lidas</span>
               </button>
             )}
             <button type="button" onClick={() => setShowPrefs((v) => !v)} aria-expanded={showPrefs} aria-controls="vp-live-prefs" aria-label="Avisos na tela"
               title="Avisos na tela"
-              className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-full transition-colors", showPrefs ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
+              className={cn("vzs-icon-btn", showPrefs && "!bg-primary/10 !text-primary")}>
               <SlidersHorizontal className="h-4 w-4" />
             </button>
             <button ref={closeRef} type="button" onClick={onClose} aria-label="Fechar notificações"
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+              className="vzs-icon-btn">
               <X className="h-4 w-4" />
             </button>
           </div>
           {showPrefs && <LiveAlertsPrefs uid={user?.id} />}
-          <div role="group" aria-label="Mostrar" className="-mx-1 mt-3 flex gap-1 overflow-x-auto">
+          <div role="group" aria-label="Mostrar" className="vzs-seg mt-3">
             {FILTERS.map((f) => (
-              <button key={f.value} type="button" className="vp-pill !h-9 !px-3.5 !text-[13px]" aria-pressed={filter === f.value} onClick={() => setFilter(f.value)}>
+              <button key={f.value} type="button" className="vp-pill" aria-pressed={filter === f.value} onClick={() => setFilter(f.value)}>
                 {f.label}
               </button>
             ))}
@@ -134,7 +135,7 @@ function Panel({ onClose }: { onClose: () => void }) {
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-border/70">
           {showPinned && (
             <section aria-label="Avisos da equipe" className="space-y-2.5 px-4 pb-1 pt-4">
-              <p className="px-1 text-[12.5px] font-semibold text-muted-foreground">Ficam aqui até você confirmar</p>
+              <p className="vzs-mono-label px-1">Ficam aqui até você confirmar</p>
               {pinnedList.map((n) => (
                 <PinnedNotice key={n.id} compact notice={n} busy={ackId === n.id} error={ackError?.id === n.id ? ackError.text : null}
                   onAck={() => void ack(n)} onOpen={(path) => { onClose(); navigate(path); }} />
@@ -152,8 +153,8 @@ function Panel({ onClose }: { onClose: () => void }) {
           ) : items.length === 0 ? (
             !showPinned && (
               <div className="px-8 py-14 text-center">
-                <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-muted text-muted-foreground"><Bell className="h-5 w-5" /></span>
-                <p className="mt-3 text-[14.5px] font-bold">{EMPTY[filter].title}</p>
+                <span className="vzs-glyph mx-auto"><Bell /></span>
+                <p className="mt-3 text-[14px] font-semibold">{EMPTY[filter].title}</p>
                 <p className="mx-auto mt-1 max-w-[300px] text-[13px] leading-relaxed text-muted-foreground">{EMPTY[filter].text}</p>
               </div>
             )
@@ -161,7 +162,7 @@ function Panel({ onClose }: { onClose: () => void }) {
             <div className="pb-2">
               {groups.map((g) => (
                 <section key={g.label} aria-label={g.label}>
-                  <h3 className="sticky top-0 z-[1] bg-card/95 px-5 pb-1.5 pt-4 text-[12.5px] font-semibold text-muted-foreground backdrop-blur-sm">{g.label}</h3>
+                  <h3 className="vzs-mono-label sticky top-0 z-[1] bg-card px-5 pb-1.5 pt-4">{g.label}</h3>
                   <ul>
                     {g.items.map((n) => <NoticeItem key={n.id} n={n} onOpen={() => open(n)} />)}
                   </ul>
@@ -200,12 +201,12 @@ function NoticeItem({ n, onOpen }: { n: NoticeRow; onOpen: () => void }) {
         <NoticeGlyph icon={look.icon} tone={look.tone} size="md" className={cn(n.is_read && "opacity-70")} />
         <span className="min-w-0 flex-1">
           <span className="flex items-start justify-between gap-3">
-            <span className={cn("min-w-0 text-[14px] leading-snug", n.is_read ? "font-semibold text-foreground/80" : "font-bold text-foreground")}>
+            <span className={cn("min-w-0 text-[14px] leading-snug", n.is_read ? "font-medium text-foreground/80" : "font-semibold text-foreground")}>
               {team && <span className={cn("block text-[12px] font-semibold", TONE[look.tone].text)}>{teamLabel(n.type)}</span>}
               {n.title}
             </span>
             {sale?.net != null && (
-              <Money value={sale.net} hidden={hidden} signed className={cn("shrink-0 pt-px text-[14px] font-bold", n.is_read ? "text-foreground/70" : "text-success")} />
+              <Money value={sale.net} hidden={hidden} signed className={cn("shrink-0 pt-px text-[13.5px] font-semibold", n.is_read ? "text-foreground/70" : "text-success")} />
             )}
           </span>
           <span className={cn("mt-0.5 block text-[13px] leading-relaxed", n.is_read ? "text-muted-foreground" : "text-foreground/75", !team && "line-clamp-2")}>
@@ -231,7 +232,7 @@ function LiveAlertsPrefs({ uid }: { uid: string | undefined }) {
     { key: "sound", label: "Som de venda" },
   ];
   return (
-    <div id="vp-live-prefs" className="mt-3 rounded-[16px] bg-muted/50 px-4 py-3">
+    <div id="vp-live-prefs" className="mt-3 rounded-[10px] border border-border bg-muted/40 px-3.5 py-3">
       <p className="text-[13px] font-semibold text-foreground">Avisos na tela</p>
       <p className="mt-0.5 text-[12.5px] text-muted-foreground">Aparecem no canto enquanto o painel está aberto. Vale para este aparelho.</p>
       <div className="mt-2 flex flex-wrap gap-2">
@@ -247,7 +248,7 @@ function LiveAlertsPrefs({ uid }: { uid: string | undefined }) {
               disabled={disabled}
               onClick={() => { set({ [t.key]: !on }); if (t.key === "sound" && !on) playSaleSound(); }}
               className={cn(
-                "inline-flex h-8 items-center gap-2 rounded-full border px-3 text-[12.5px] font-semibold transition-colors disabled:opacity-50",
+                "inline-flex h-8 items-center gap-2 rounded-[8px] border px-2.5 text-[12.5px] font-medium transition-colors disabled:opacity-50",
                 on ? "border-primary/40 bg-primary/10 text-primary" : "border-border bg-card text-muted-foreground hover:text-foreground",
               )}
             >

@@ -17,10 +17,10 @@ export interface ConfirmOptions {
   icon?: ReactNode;
 }
 
-const TONES: Record<ConfirmTone, { chip: string; cta: string }> = {
-  danger: { chip: "bg-destructive/15 text-destructive", cta: "vp-cta vp-cta-danger" },
-  warning: { chip: "bg-warning/15 text-warning", cta: "vp-cta" },
-  default: { chip: "bg-accent text-accent-foreground", cta: "vp-cta" },
+const TONES: Record<ConfirmTone, { chip: "danger" | "warning" | "primary"; cta: string }> = {
+  danger: { chip: "danger", cta: "vp-cta vp-cta-danger" },
+  warning: { chip: "warning", cta: "vp-cta" },
+  default: { chip: "primary", cta: "vp-cta" },
 };
 
 /**
@@ -40,21 +40,21 @@ export function ConfirmDialog({ open, onOpenChange, busy = false, onConfirm, ...
   if (open) held.current = live;
   const { tone = "danger", confirmLabel = "Confirmar", cancelLabel = "Cancelar", icon, title, description, children } = held.current;
   const t = TONES[tone];
-  const glyph = icon ?? (tone === "danger" ? <Trash2 className="h-5 w-5" /> : <AlertTriangle className="h-5 w-5" />);
+  const glyph = icon ?? (tone === "danger" ? <Trash2 /> : <AlertTriangle />);
   return (
     <AlertDialog open={open} onOpenChange={(next) => { if (!next && busy) return; onOpenChange(next); }}>
       <AlertDialogContent className={cn(dialogShell, "w-[calc(100vw-1rem)] max-w-[460px]")}>
-        <div className="flex gap-4 px-6 pb-6 pt-6 sm:px-8 sm:pt-7">
-          <span className={cn("grid h-12 w-12 shrink-0 place-items-center rounded-full", t.chip)}>{glyph}</span>
+        <div className="flex gap-3.5 px-5 pb-5 pt-5 sm:px-6 sm:pt-6">
+          <span className="vzs-glyph" data-tone={t.chip}>{glyph}</span>
           <div className="min-w-0 flex-1">
-            <AlertDialogTitle className="font-heading text-[20px] font-extrabold leading-tight tracking-[-0.03em] text-foreground">{title}</AlertDialogTitle>
-            {description && <AlertDialogDescription asChild><div className="mt-1.5 text-[14.5px] leading-relaxed text-muted-foreground">{description}</div></AlertDialogDescription>}
+            <AlertDialogTitle className="vzs-dlg-title pt-0.5">{title}</AlertDialogTitle>
+            {description && <AlertDialogDescription asChild><div className="vzs-dlg-desc mt-1">{description}</div></AlertDialogDescription>}
             {children}
           </div>
         </div>
         <DialogFoot>
-          <AlertDialogCancel disabled={busy} className="vp-ghost !mt-0 !h-12 justify-center">{cancelLabel}</AlertDialogCancel>
-          <AlertDialogAction className={cn(t.cta, "!h-12 justify-center sm:min-w-[150px]")} disabled={busy} onClick={(e) => { e.preventDefault(); void onConfirm(); }}>
+          <AlertDialogCancel disabled={busy} className="vp-ghost !mt-0 justify-center">{cancelLabel}</AlertDialogCancel>
+          <AlertDialogAction className={cn(t.cta, "justify-center sm:min-w-[132px]")} disabled={busy} onClick={(e) => { e.preventDefault(); void onConfirm(); }}>
             {busy ? <><Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" />Aguarde…</> : confirmLabel}
           </AlertDialogAction>
         </DialogFoot>
@@ -110,7 +110,7 @@ function ReasonDialog({ open, options, onCancel, onSubmit }: { open: boolean; op
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) onCancel(); }}>
       <DialogContent className={dialogBox("md")}>
-        <DialogHead icon={<MessageSquareText className="h-5 w-5" />} title={options.title} subtitle={options.description} />
+        <DialogHead icon={<MessageSquareText />} title={options.title} subtitle={options.description} />
         <form noValidate className="flex min-h-0 flex-1 flex-col" onSubmit={(e) => { e.preventDefault(); setTouched(true); if (!short) onSubmit(clean); }}>
           <DialogBody>
             <div>
@@ -126,8 +126,8 @@ function ReasonDialog({ open, options, onCancel, onSubmit }: { open: boolean; op
             </div>
           </DialogBody>
           <DialogFoot>
-            <button type="button" className="vp-ghost !h-12 justify-center" onClick={onCancel}>Cancelar</button>
-            <button type="submit" className={cn(TONES[tone].cta, "!h-12 justify-center sm:min-w-[150px]")}>{options.confirmLabel ?? "Continuar"}</button>
+            <button type="button" className="vp-ghost justify-center" onClick={onCancel}>Cancelar</button>
+            <button type="submit" className={cn(TONES[tone].cta, "justify-center sm:min-w-[132px]")}>{options.confirmLabel ?? "Continuar"}</button>
           </DialogFoot>
         </form>
       </DialogContent>

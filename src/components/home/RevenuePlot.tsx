@@ -18,31 +18,32 @@ export interface RevenuePlotProps {
 const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const compact = (v: number) => (v >= 1000 ? `${(v / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mil` : String(Math.round(v)));
 const INK = "hsl(var(--muted-foreground))";
+const MONO = "Geist Mono, ui-monospace, monospace";
 
 export default function RevenuePlot(p: RevenuePlotProps) {
   const { empty, reduced, peak, flipLeft } = p;
   return (
     <ResponsiveContainer width="100%" height="100%">
-      <AreaChart data={p.data} margin={{ top: 46, right: 12, left: -8, bottom: 0 }}>
+      <AreaChart data={p.data} margin={{ top: 40, right: 16, left: 6, bottom: 0 }}>
         <defs>
           <linearGradient id="vpAreaFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.24} />
+            <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.16} />
             <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
           </linearGradient>
         </defs>
-        <CartesianGrid vertical={false} stroke="hsl(var(--border))" strokeDasharray="2 6" />
-        <XAxis dataKey="label" tickLine={false} axisLine={false} interval="preserveStartEnd" minTickGap={28} tick={{ fontSize: 12, fill: INK }} dy={10} />
+        <CartesianGrid vertical={false} stroke="hsl(var(--border))" />
+        <XAxis dataKey="label" tickLine={false} axisLine={false} interval="preserveStartEnd" minTickGap={28} tick={{ fontSize: 11, fill: INK, fontFamily: MONO }} dy={10} />
         <YAxis
           tickLine={false} axisLine={false} width={56} allowDecimals={false}
           domain={empty ? [0, 100] : [0, "auto"]} tickCount={5}
-          tick={{ fontSize: 12, fill: INK }} tickFormatter={(v: number) => (p.hidden ? "•" : compact(v))}
+          tick={{ fontSize: 11, fill: INK, fontFamily: MONO }} tickFormatter={(v: number) => (p.hidden ? "•" : compact(v))}
         />
         {/* Sem venda no período não há o que detalhar: o balão de "R$ 0,00" só brigava com o aviso do meio. */}
-        {!empty && <Tooltip cursor={{ stroke: "hsl(var(--primary) / .4)", strokeDasharray: "3 4" }} content={<Tip hidden={p.hidden} />} />}
+        {!empty && <Tooltip cursor={{ stroke: "hsl(var(--foreground) / .25)", strokeWidth: 1 }} content={<Tip hidden={p.hidden} />} />}
         <Area
-          type="monotone" dataKey="revenue" stroke={empty ? "hsl(var(--primary) / .4)" : "hsl(var(--primary))"} strokeWidth={empty ? 2 : 3} fill="url(#vpAreaFill)"
-          isAnimationActive={!reduced} animationDuration={900} animationEasing="ease-out"
-          dot={false} activeDot={empty ? false : { r: 6, fill: "hsl(var(--primary))", stroke: "hsl(var(--card))", strokeWidth: 3 }}
+          type="monotone" dataKey="revenue" stroke={empty ? "hsl(var(--primary) / .4)" : "hsl(var(--primary))"} strokeWidth={empty ? 1.5 : 2} fill="url(#vpAreaFill)"
+          isAnimationActive={!reduced} animationDuration={500} animationEasing="ease-out"
+          dot={false} activeDot={empty ? false : { r: 4, fill: "hsl(var(--primary))", stroke: "hsl(var(--card))", strokeWidth: 2 }}
         />
         {peak && (
           <ReferenceDot
@@ -55,16 +56,15 @@ export default function RevenuePlot(p: RevenuePlotProps) {
   );
 }
 
-/** Marca do melhor ponto do período: bolinha com aro e o valor numa etiqueta. */
+/** Marca do melhor ponto do período: ponto com aro e o valor numa etiqueta reta. */
 function PeakMark({ cx, cy, text, flip }: { cx: number; cy: number; text: string; flip: boolean }) {
-  const w = Math.max(64, text.length * 8 + 22);
-  const x = flip ? cx - w + 14 : cx - 14;
+  const w = Math.max(60, text.length * 7.2 + 18);
+  const x = flip ? cx - w + 10 : cx - 10;
   return (
     <g pointerEvents="none">
-      <rect x={x} y={cy - 40} width={w} height={26} rx={13} fill="hsl(var(--foreground))" />
-      <text x={x + w / 2} y={cy - 23} textAnchor="middle" fontSize={12} fontWeight={700} fill="hsl(var(--background))">{text}</text>
-      <circle cx={cx} cy={cy} r={9} fill="hsl(var(--primary) / .18)" />
-      <circle cx={cx} cy={cy} r={5.5} fill="hsl(var(--primary))" stroke="hsl(var(--card))" strokeWidth={2.5} />
+      <rect x={x} y={cy - 34} width={w} height={22} rx={6} fill="hsl(var(--card))" stroke="hsl(var(--border))" />
+      <text x={x + w / 2} y={cy - 19} textAnchor="middle" fontSize={11} fontWeight={500} fontFamily={MONO} fill="hsl(var(--foreground))">{text}</text>
+      <circle cx={cx} cy={cy} r={4} fill="hsl(var(--primary))" stroke="hsl(var(--card))" strokeWidth={2} />
     </g>
   );
 }
@@ -73,10 +73,10 @@ function Tip({ active, payload, hidden }: { active?: boolean; payload?: Array<{ 
   if (!active || !payload?.length) return null;
   const d = payload[0].payload;
   return (
-    <div className="rounded-2xl border border-border bg-popover px-4 py-3 text-popover-foreground shadow-[0_18px_40px_-18px_hsl(222_47%_11%/.35)]">
-      <p className="text-[12px] font-semibold text-muted-foreground first-letter:uppercase">{d.full}</p>
-      <p className="mt-1 text-[18px] font-extrabold tracking-[-0.03em] vp-num">{hidden ? "R$ ••••" : brl(d.revenue)}</p>
-      <p className="text-[12.5px] text-muted-foreground">{d.orders} {d.orders === 1 ? "pedido pago" : "pedidos pagos"}</p>
+    <div className="rounded-[10px] border border-border bg-popover px-3 py-2.5 text-popover-foreground">
+      <p className="text-[11.5px] font-medium text-muted-foreground first-letter:uppercase">{d.full}</p>
+      <p className="mt-1 text-[15px] font-semibold tracking-[-0.02em] vp-num">{hidden ? "R$ ••••" : brl(d.revenue)}</p>
+      <p className="text-[12px] text-muted-foreground">{d.orders} {d.orders === 1 ? "pedido pago" : "pedidos pagos"}</p>
     </div>
   );
 }

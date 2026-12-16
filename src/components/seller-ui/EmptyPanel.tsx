@@ -1,14 +1,15 @@
 import type { ReactNode } from "react";
 import { VetzPayLogo } from "@/components/VetzPayLogo";
+import "@/styles/vz-shell.css";
 
 /** Estado vazio: aponta o próximo passo, nunca só avisa que não há nada. */
 export function EmptyPanel({ icon, title, text, action }: { icon?: ReactNode; title: string; text: string; action?: ReactNode }) {
   return (
     <div className="grid place-items-center px-6 py-14 text-center">
-      <span className="grid h-16 w-16 place-items-center rounded-full bg-accent text-accent-foreground">{icon ?? <VetzPayLogo size={34} plate={false} />}</span>
-      <p className="mt-5 text-[17px] font-extrabold tracking-[-0.02em] text-foreground">{title}</p>
-      <p className="mt-1 max-w-[380px] text-[14px] leading-relaxed text-muted-foreground">{text}</p>
-      {action && <div className="mt-6">{action}</div>}
+      <span className="vzs-glyph">{icon ?? <VetzPayLogo size={22} plate={false} />}</span>
+      <p className="mt-4 text-[15px] font-semibold tracking-[-0.01em] text-foreground">{title}</p>
+      <p className="mt-1 max-w-[380px] text-[13.5px] leading-relaxed text-muted-foreground">{text}</p>
+      {action && <div className="mt-5">{action}</div>}
     </div>
   );
 }

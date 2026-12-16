@@ -20,10 +20,10 @@ export interface AccountMenuProps {
 }
 
 /** Classe do painel do menu da conta (largura e a aparência comum dos menus do painel). */
-export const accountMenuPanel = "vp-menu w-[332px] max-w-[calc(100vw-24px)] max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto";
+export const accountMenuPanel = "vp-menu w-[300px] max-w-[calc(100vw-24px)] max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto";
 
 /**
- * Conteúdo do menu que abre no avatar. Em cima, um cartão no verde da marca com quem está logado e a situação da
+ * Conteúdo do menu que abre no avatar. Em cima, um bloco plano com quem está logado e a situação da
  * conta (leva a Minha conta); depois os atalhos em grupos (a conta, o dinheiro, a ajuda) e, por último, sair.
  */
 export function AccountMenuContent({ name, email, avatarUrl, kyc, onSignOut, extra }: AccountMenuProps) {
@@ -33,20 +33,20 @@ export function AccountMenuContent({ name, email, avatarUrl, kyc, onSignOut, ext
 
   return (
     <>
-      <DropdownMenuItem asChild className="vp-menu-card rounded-[16px] focus:bg-transparent">
+      <DropdownMenuItem asChild className="vp-menu-card rounded-[9px] focus:bg-transparent">
         <Link to="/perfil" aria-label="Abrir minha conta">
           <span className="flex min-w-0 items-center gap-3">
-            <Avatar className="h-12 w-12 shrink-0 ring-2 ring-white/70">
+            <Avatar className="h-10 w-10 shrink-0">
               <AvatarImage src={avatarUrl || undefined} className="object-cover" />
-              <AvatarFallback className="bg-white text-[17px] font-extrabold text-[hsl(157_100%_21%)]">{initialOf(name)}</AvatarFallback>
+              <AvatarFallback className="bg-accent text-[15px] font-semibold text-accent-foreground">{initialOf(name)}</AvatarFallback>
             </Avatar>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[16px] font-extrabold tracking-[-0.02em]">{name?.trim() || firstNameOf(name)}</span>
-              {email && <span className="mt-0.5 block truncate text-[12.5px] text-white/80">{email}</span>}
+              <span className="block truncate text-[14.5px] font-semibold tracking-[-0.01em]">{name?.trim() || firstNameOf(name)}</span>
+              {email && <span className="mt-0.5 block truncate text-[12.5px] text-muted-foreground">{email}</span>}
             </span>
-            <ChevronRight className="h-4 w-4 shrink-0 text-white/70" aria-hidden />
+            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
           </span>
-          <span className="mt-3.5 block"><span className="vp-menu-state" data-tone={look.tone}><StateIcon aria-hidden />{look.label}</span></span>
+          <span className="mt-3 block"><span className="vp-menu-state" data-tone={look.tone}><StateIcon aria-hidden />{look.label}</span></span>
         </Link>
       </DropdownMenuItem>
 
@@ -56,7 +56,7 @@ export function AccountMenuContent({ name, email, avatarUrl, kyc, onSignOut, ext
           return (
             <Fragment key={l.key}>
               {i > 0 && links[i - 1].group !== l.group && <div role="separator" className="vp-menu-sep" />}
-              <DropdownMenuItem asChild className="vp-menu-item rounded-[14px]">
+              <DropdownMenuItem asChild className="vp-menu-item rounded-[8px]">
                 <Link to={l.to}>
                   <span className="vp-menu-chip"><Icon aria-hidden /></span>
                   <span className="min-w-0 flex-1">
@@ -72,7 +72,7 @@ export function AccountMenuContent({ name, email, avatarUrl, kyc, onSignOut, ext
 
       <div role="separator" className="vp-menu-sep" />
       {extra}
-      <DropdownMenuItem onSelect={onSignOut} data-tone="danger" className="vp-menu-item rounded-[14px]">
+      <DropdownMenuItem onSelect={onSignOut} data-tone="danger" className="vp-menu-item rounded-[8px]">
         <span className="vp-menu-chip"><LogOut aria-hidden /></span>
         Sair da conta
       </DropdownMenuItem>

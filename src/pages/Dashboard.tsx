@@ -77,9 +77,9 @@ export default function Dashboard() {
       <HomeView
         firstName={firstName}
         alert={statsError && (
-          <div role="alert" className="flex items-center justify-between gap-3 rounded-2xl border border-destructive/40 bg-destructive/5 px-4 py-3 text-[13px] text-destructive">
-            <span className="font-semibold">Não foi possível carregar seus números.</span>
-            <button onClick={() => refetch()} className="rounded-full border border-destructive/50 px-3.5 py-1 font-bold transition-colors hover:bg-destructive/10">Tentar novamente</button>
+          <div role="alert" className="vzs-h-alert">
+            <span className="font-medium">Não foi possível carregar seus números.</span>
+            <button type="button" onClick={() => refetch()} className="vp-ghost !h-8 px-3 text-[12.5px]">Tentar novamente</button>
           </div>
         )}
         banner={<SellerOnboarding />}
@@ -90,10 +90,9 @@ export default function Dashboard() {
           trend,
           hidden: privacy.hidden,
           onTogglePrivacy: privacy.toggle,
-          onPix: () => { if (locked) guard("/vendas/link-pagamento"); else setPixOpen(true); },
-          onWithdraw: () => guard("/financeiro/saques"),
-          onMore: () => navigate("/integracoes"),
         }}
+        onPix={() => { if (locked) guard("/vendas/link-pagamento"); else setPixOpen(true); }}
+        onWithdraw={() => guard("/financeiro/saques")}
         today={{
           revenue: Number(todayStats?.current?.revenue ?? 0),
           orders: Number(todayStats?.current?.approved_count ?? 0),
@@ -110,7 +109,7 @@ export default function Dashboard() {
           data: series, bucket, hidden: privacy.hidden, loading: statsLoading,
           action: (
             <PeriodPicker open={pickerOpen} onOpenChange={setPickerOpen} value={period} onChange={setPeriod} align="end" side="bottom"
-              trigger={<button className="vp-chip" aria-label={`Período: ${periodLabel(period)}. Escolher outro`}><CalendarDays className="h-4 w-4 text-muted-foreground" />{periodLabel(period)}<ChevronDown className="h-4 w-4 text-muted-foreground" /></button>} />
+              trigger={<button type="button" className="vp-chip shrink-0" aria-label={`Período: ${periodLabel(period)}. Escolher outro`}><CalendarDays className="h-[15px] w-[15px] text-muted-foreground" />{periodLabel(period)}<ChevronDown className="h-3.5 w-3.5 text-muted-foreground" /></button>} />
           ),
         }}
         performance={{

@@ -30,7 +30,7 @@ describe("celular: barra de baixo e folha Mais do seller", () => {
 
   it("a folha lista as telas em grupos, sem título em maiúsculas, e mostra as respostas novas do suporte", () => {
     const sheet = open();
-    for (const name of ["Minha conta", "Premiações", "Produtos", "Marketing", "Taxas", "Integrações", "Suporte"]) {
+    for (const name of ["Minha conta", "Premiações", "Produtos", "Marketing", "Taxas", "API e integrações", "Suporte"]) {
       expect(within(sheet).getByRole("link", { name: new RegExp(`^${name}`) })).toBeInTheDocument();
     }
     expect(within(sheet).getByLabelText("2 respostas novas")).toBeInTheDocument();
