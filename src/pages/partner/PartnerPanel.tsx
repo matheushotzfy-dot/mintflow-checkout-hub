@@ -12,6 +12,9 @@ import { Label } from "@/components/ui/label";
 import { VetzPayLogo } from "@/components/VetzPayLogo";
 import { FinancialMetricsPanel } from "@/features/admin-finance/FinancialMetricsPanel";
 import { StaffRequestForm } from "@/features/staff/StaffRequestForm";
+import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { ConsoleBrand, ConsoleCrumb, ConsoleIconButton, ConsoleLink, ConsoleMe } from "@/components/admin/ConsoleChrome";
+import "@/styles/vz-admin.css";
 import { validateLoginFields, type LoginFieldErrors } from "@/lib/adminLoginErrors";
 import { cn } from "@/lib/utils";
 
@@ -45,10 +48,9 @@ export default function PartnerPanel() {
   const signOut = async () => { await supabase.auth.signOut(); qc.clear(); };
 
   const themeButton = (
-    <button type="button" onClick={toggleTheme} aria-label={dark ? "Usar tema claro" : "Usar tema escuro"} title={dark ? "Tema claro" : "Tema escuro"}
-      className="inline-flex h-9 w-9 items-center justify-center border af-border af-surface af-text-2 transition-opacity hover:opacity-80">
-      {dark ? <Sun className="h-4 w-4" aria-hidden /> : <Moon className="h-4 w-4" aria-hidden />}
-    </button>
+    <ConsoleIconButton framed onClick={toggleTheme} aria-label={dark ? "Usar tema claro" : "Usar tema escuro"} title={dark ? "Tema claro" : "Tema escuro"}>
+      {dark ? <Sun aria-hidden /> : <Moon aria-hidden />}
+    </ConsoleIconButton>
   );
   const head = (
     <Helmet>
@@ -58,19 +60,20 @@ export default function PartnerPanel() {
   );
 
   if (loading || (user && role === "checking")) {
-    return <div className="admin-frame flex min-h-[100dvh] items-center justify-center af-bg-soft" role="status">{head}<Loader2 className="h-6 w-6 animate-spin af-muted" aria-label="Carregando" /></div>;
+    return <div className="vzad-wait" role="status">{head}<Loader2 className="h-5 w-5 animate-spin text-muted-foreground" aria-label="Carregando" /></div>;
   }
 
   if (!user) return <PartnerLogin head={head} themeButton={themeButton} />;
 
   if (role === "denied" || role === "failed") {
     return (
-      <div className="admin-frame flex min-h-[100dvh] items-center justify-center af-bg-soft px-6">
+      <div className="vzad-wait">
         {head}
-        <div role="alert" className="flex max-w-[380px] flex-col items-center gap-3 text-center">
-          <p className="text-[16px] font-semibold af-text">{role === "failed" ? "Não deu para confirmar seu acesso" : "Esta conta não é de sócio"}</p>
-          <p className="text-[13.5px] af-muted">{role === "failed" ? "Costuma ser a conexão. Tente de novo." : "Entre com a conta de sócio ou fale com o dono."}</p>
-          <Button variant="outline" onClick={() => void signOut()}>Sair</Button>
+        <div role="alert" className="vzad-wait-box">
+          <VetzPayLogo size={36} />
+          <p className="text-[17px] font-semibold tracking-[-0.02em] text-foreground">{role === "failed" ? "Não deu para confirmar seu acesso" : "Esta conta não é de sócio"}</p>
+          <p>{role === "failed" ? "Costuma ser a conexão. Tente de novo." : "Entre com a conta de sócio ou fale com o dono."}</p>
+          <div className="vzad-wait-actions"><button type="button" className="vzad-btn" onClick={() => void signOut()}>Sair</button></div>
         </div>
       </div>
     );
@@ -81,45 +84,56 @@ export default function PartnerPanel() {
     { id: "requests", label: "Pedidos ao dono", icon: Send },
   ];
 
+  const current = tabs.find((t) => t.id === tab) ?? tabs[0];
+
   return (
-    <div className="admin-frame flex min-h-[100dvh] flex-col af-bg-soft af-text">
+    <div className="admin-frame vzad-frame">
       {head}
-      <header className="flex h-[64px] shrink-0 items-center gap-3 px-4 af-surface af-border border-b sm:px-6">
-        <VetzPayLogo size={28} withWordmark className="text-[16px]" />
-        <span aria-hidden className="h-5 w-px af-border border-l" />
-        <span className="text-[13.5px] font-semibold af-muted">Sócio</span>
-        <nav aria-label="Seções" className="ml-4 hidden gap-1 sm:flex">
+      {/* Computador: lista de seções ao lado. Celular: as duas seções numa linha abaixo do topo. */}
+      <aside aria-label="Menu da área do sócio" className="vzad-side hidden xl:flex">
+        <div className="vzad-side-head"><ConsoleBrand tag="sócio" /></div>
+        <nav aria-label="Seções" className="vzad-side-nav">
+          <p className="vzad-group">Área do sócio</p>
+          <ul className="vzad-side-list">
+            {tabs.map((t) => (
+              <li key={t.id}><ConsoleLink icon={t.icon} label={t.label} active={tab === t.id} onClick={() => setTab(t.id)} /></li>
+            ))}
+          </ul>
+          <p className="vzad-side-note">Só leitura das métricas da plataforma. Contas de sellers ficam com a equipe.</p>
+        </nav>
+      </aside>
+      <div className="vzad-col">
+        <header className="vzad-top">
+          <span className="xl:hidden"><VetzPayLogo size={26} /></span>
+          <ConsoleCrumb section="Sócio" page={current.label} />
+          <div className="vzad-top-right">
+            <ConsoleIconButton onClick={toggleTheme} aria-label={dark ? "Usar tema claro" : "Usar tema escuro"} title={dark ? "Tema claro" : "Tema escuro"}>
+              {dark ? <Sun aria-hidden /> : <Moon aria-hidden />}
+            </ConsoleIconButton>
+            <ConsoleMe title="Sócio" subtitle="Métricas e pedidos" />
+            <ConsoleIconButton onClick={() => void signOut()} aria-label="Sair" title="Sair"><LogOut aria-hidden /></ConsoleIconButton>
+          </div>
+        </header>
+        <nav aria-label="Seções" className="vzad-subnav xl:hidden">
           {tabs.map((t) => (
-            <button key={t.id} type="button" onClick={() => setTab(t.id)} aria-current={tab === t.id ? "page" : undefined} data-active={tab === t.id ? "true" : "false"} className="admin-nav-item ax-nav-item !w-auto">
-              <t.icon strokeWidth={2} /><span>{t.label}</span>
+            <button key={t.id} type="button" onClick={() => setTab(t.id)} aria-current={tab === t.id ? "page" : undefined}>
+              <t.icon aria-hidden /><span>{t.label}</span>
             </button>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-2">
-          {themeButton}
-          <button type="button" onClick={() => void signOut()} className="ax-refresh flex"><LogOut className="h-3.5 w-3.5" /><span className="hidden sm:inline">Sair</span></button>
-        </div>
-      </header>
-      <nav aria-label="Seções" className="flex gap-1 px-4 pt-3 sm:hidden">
-        {tabs.map((t) => (
-          <button key={t.id} type="button" onClick={() => setTab(t.id)} aria-current={tab === t.id ? "page" : undefined} data-active={tab === t.id ? "true" : "false"} className={cn("admin-nav-item ax-nav-item flex-1 justify-center")}>
-            <t.icon strokeWidth={2} /><span>{t.label}</span>
-          </button>
-        ))}
-      </nav>
-      <main className="admin-shell flex-1" data-admin-content>
-        <div className="admin-fluid mx-auto max-w-[1400px] p-5 lg:p-8">
-          {tab === "metrics" ? <FinancialMetricsPanel allowSellerFilter={false} /> : (
-            <div className="space-y-5">
-              <div>
-                <h1 className="text-[26px] font-bold af-text">Pedidos ao dono</h1>
-                <p className="mt-1 text-[14px] af-muted">Peça ao dono o que precisa de decisão dele. Você acompanha a resposta aqui.</p>
-              </div>
-              <StaffRequestForm />
+        <main className="admin-shell vzad-main scrollbar-thin" data-admin-content>
+          <div className="vzad-page admin-fluid">
+            <div className="vzad-page-inner">
+              {tab === "metrics" ? <FinancialMetricsPanel allowSellerFilter={false} /> : (
+                <div className="space-y-6">
+                  <AdminPageHeader title="Pedidos ao dono" subtitle="Peça ao dono o que precisa de decisão dele. Você acompanha a resposta aqui." />
+                  <StaffRequestForm />
+                </div>
+              )}
             </div>
-          )}
-        </div>
-      </main>
+          </div>
+        </main>
+      </div>
     </div>
   );
 }
@@ -147,41 +161,41 @@ function PartnerLogin({ head, themeButton }: { head: React.ReactNode; themeButto
   };
 
   return (
-    <div className="admin-frame flex min-h-[100dvh] flex-col">
+    <div className="admin-frame vzad-auth">
       {head}
-      <header className="flex items-center justify-between px-5 py-4 sm:px-8 sm:py-5">
-        <div className="flex items-center gap-3"><VetzPayLogo size={30} withWordmark className="text-[17px]" /><span aria-hidden className="h-5 w-px af-border border-l" /><span className="text-[13.5px] font-semibold af-muted">Sócio</span></div>
+      <header className="vzad-auth-top">
+        <ConsoleBrand tag="sócio" />
         {themeButton}
       </header>
       <main className="flex flex-1 items-start justify-center px-5 pb-16 pt-[clamp(24px,12vh,128px)]">
         <div className="w-full max-w-[420px]">
-          <h1 className="text-[28px] font-extrabold leading-[1.15] af-text">Área do sócio</h1>
-          <p className="mb-6 mt-2 text-[14px] leading-relaxed af-muted">Métricas da plataforma e pedidos ao dono.</p>
-          <div className="rounded-[12px] border af-border af-surface p-6 sm:p-7">
+          <h1 className="text-[26px] font-semibold leading-[1.15] tracking-[-0.025em] text-foreground">Área do sócio</h1>
+          <p className="mb-6 mt-2 text-[14px] leading-relaxed text-muted-foreground">Métricas da plataforma e pedidos ao dono.</p>
+          <div className="vzad-auth-card">
             <form onSubmit={(e) => void submit(e)} noValidate className="space-y-4" aria-busy={busy}>
               {problem && (
-                <div role="alert" className="flex items-start gap-2.5 rounded-md px-3 py-2.5 text-[13px]" style={{ background: "var(--as-danger-bg)", color: "var(--as-danger)", border: "1px solid color-mix(in srgb, var(--as-danger) 35%, transparent)" }}>
+                <div role="alert" className="vzad-alert !mb-0 !justify-start text-[13px]">
                   <AlertCircle className="mt-px h-4 w-4 shrink-0" aria-hidden /><span>{problem}</span>
                 </div>
               )}
               <div className="space-y-1.5">
-                <Label htmlFor="p-email" className="text-[13px] font-semibold af-text-2">E-mail</Label>
+                <Label htmlFor="p-email" className="text-[13px] font-medium text-foreground">E-mail</Label>
                 <input id="p-email" type="email" autoComplete="username" autoCapitalize="none" spellCheck={false} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@empresa.com"
-                  aria-invalid={!!errors.email} className="af-input h-11 w-full rounded-md px-3 text-[14px] focus:outline-none" />
-                {errors.email && <p className="text-[12.5px] font-medium" style={{ color: "var(--as-danger)" }}>{errors.email}</p>}
+                  aria-invalid={!!errors.email} className="vzad-input h-11 w-full px-3 text-[14px]" />
+                {errors.email && <p className="text-[12.5px] font-medium text-destructive">{errors.email}</p>}
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="p-pass" className="text-[13px] font-semibold af-text-2">Senha</Label>
+                <Label htmlFor="p-pass" className="text-[13px] font-medium text-foreground">Senha</Label>
                 <div className="relative">
                   <input id="p-pass" type={show ? "text" : "password"} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Sua senha"
-                    aria-invalid={!!errors.password} className="af-input h-11 w-full rounded-md px-3 pr-11 text-[14px] focus:outline-none" />
-                  <button type="button" onClick={() => setShow((v) => !v)} aria-label={show ? "Ocultar senha" : "Mostrar senha"} aria-pressed={show} className="absolute right-1 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center af-muted">
+                    aria-invalid={!!errors.password} className="vzad-input h-11 w-full px-3 pr-11 text-[14px]" />
+                  <button type="button" onClick={() => setShow((v) => !v)} aria-label={show ? "Ocultar senha" : "Mostrar senha"} aria-pressed={show} className="absolute right-1 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center text-muted-foreground">
                     {show ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
                   </button>
                 </div>
-                {errors.password && <p className="text-[12.5px] font-medium" style={{ color: "var(--as-danger)" }}>{errors.password}</p>}
+                {errors.password && <p className="text-[12.5px] font-medium text-destructive">{errors.password}</p>}
               </div>
-              <Button type="submit" disabled={busy} className="af-accent-bg h-11 w-full rounded-md text-[14px] font-semibold shadow-none">
+              <Button type="submit" disabled={busy} className="h-11 w-full text-[14px] font-semibold shadow-none">
                 {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden /> : <Lock className="mr-2 h-4 w-4" aria-hidden />}{busy ? "Entrando…" : "Entrar"}
               </Button>
             </form>
