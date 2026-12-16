@@ -95,7 +95,7 @@ export default function StatusPage() {
 
   return (
     <PublicShell>
-      <Seo title="Status dos serviços — VetzPay" description="Veja agora se o painel, o login, os pagamentos e os saques da VetzPay estão funcionando." path="/status" />
+      <Seo title="Status dos serviços — CoinPag" description="Veja agora se o painel, o login, os pagamentos e os saques da CoinPag estão funcionando." path="/status" />
       <div className="vzl-wrap vzl-narrow">
         <p className="vzl-label">Status</p>
         <h1 className="vzl-h2 vzl-page-title">Status dos serviços</h1>

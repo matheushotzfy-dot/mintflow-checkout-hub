@@ -16,16 +16,16 @@ export default function DocumentacaoPublica() {
   return (
     <div className="vzl-docs min-h-screen bg-background text-foreground">
       <Seo
-        title="Documentação da API | VetzPay"
-        description="Como receber vendas e saques por webhook assinado com HMAC-SHA256 na VetzPay, e a prévia da API de cobranças Pix."
+        title="Documentação da API | CoinPag"
+        description="Como receber vendas e saques por webhook assinado com HMAC-SHA256 na CoinPag, e a prévia da API de cobranças Pix."
         path="/documentacao"
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "TechArticle",
-          headline: "Documentação da API VetzPay",
+          headline: "Documentação da API CoinPag",
           description: "Webhooks assinados, chaves de API e a prévia da API de cobranças Pix.",
           inLanguage: "pt-BR",
-          publisher: { "@type": "Organization", name: "VetzPay" },
+          publisher: { "@type": "Organization", name: "CoinPag" },
         }}
       />
 
@@ -33,7 +33,7 @@ export default function DocumentacaoPublica() {
         <header className="vzl-nav" data-scrolled="">
           <a href="#conteudo" className="vzl-skip">Pular para o conteúdo</a>
           <div className="vzl-wrap vzl-nav-row">
-            <Link to="/" className="vzl-nav-home" aria-label="VetzPay, página inicial"><Wordmark /></Link>
+            <Link to="/" className="vzl-nav-home" aria-label="CoinPag, página inicial"><Wordmark /></Link>
             <span className="vzl-docs-crumb" aria-hidden="true">/</span>
             <span className="vzl-docs-name">Documentação</span>
             <div className="vzl-nav-end">

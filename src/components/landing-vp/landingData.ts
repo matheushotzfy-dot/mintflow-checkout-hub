@@ -153,7 +153,7 @@ export const FAQ = [
     a: "Webhooks assinados com HMAC-SHA256 para cobranças, pagamentos, reembolsos, chargebacks e saques, com teste e reenvio pelo painel. E os apps UTMify, Z-API, Notazz e Spedy, conectados sem programar.",
   },
   {
-    q: "Como confiro que o webhook veio da VetzPay?",
+    q: "Como confiro que o webhook veio da CoinPag?",
     a: "Cada envio traz o cabeçalho X-VetzPay-Signature com t (a hora em segundos) e v1, o HMAC-SHA256 de \"t.corpo\" feito com o segredo whsec_ do endpoint. Recalcule com o corpo exatamente como chegou, compare em tempo constante e recuse se t tiver mais de 5 minutos.",
   },
   {

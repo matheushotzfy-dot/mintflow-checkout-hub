@@ -78,7 +78,7 @@ export function Emblem() {
   }, []);
 
   return (
-    <div ref={stage} className="vze" role="img" aria-label="Emblema da VetzPay: quatro peças se encaixando num losango">
+    <div ref={stage} className="vze" role="img" aria-label="Emblema da CoinPag: quatro peças se encaixando num losango">
       <div className="vze-grid" aria-hidden="true" />
       <div className="vze-glow" aria-hidden="true" />
       <div className="vze-tilt" aria-hidden="true">

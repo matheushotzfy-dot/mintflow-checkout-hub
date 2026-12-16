@@ -120,7 +120,7 @@ describe("página", () => {
   it("o topo traz o emblema animado, sem imagem para baixar e sem promessa de prazo", () => {
     const { container } = renderPage();
     const hero = container.querySelector(".vzl-hero") as HTMLElement;
-    const emblem = within(hero).getByRole("img", { name: /Emblema da VetzPay/ });
+    const emblem = within(hero).getByRole("img", { name: /Emblema da CoinPag/ });
     expect(emblem.querySelectorAll(".vze-piece")).toHaveLength(4);
     expect(hero.querySelectorAll("img")).toHaveLength(0);
     expect(hero.textContent).not.toMatch(/segundo|na hora|instant/i);

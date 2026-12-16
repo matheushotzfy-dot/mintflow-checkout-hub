@@ -59,7 +59,7 @@ export function SiteFooter({ onPage = false }: { onPage?: boolean }) {
       <div className="vzl-wrap">
         <div className="vzl-foot-grid">
           <div className="vzl-foot-brand">
-            {onPage ? <a href="#topo" aria-label="VetzPay, voltar ao topo"><Wordmark /></a> : <Link to="/" aria-label="VetzPay, página inicial"><Wordmark /></Link>}
+            {onPage ? <a href="#topo" aria-label="CoinPag, voltar ao topo"><Wordmark /></a> : <Link to="/" aria-label="CoinPag, página inicial"><Wordmark /></Link>}
             <p>API Pix, checkout e painel para receber e sacar por Pix.</p>
           </div>
           <nav aria-label="Produto">
@@ -80,7 +80,7 @@ export function SiteFooter({ onPage = false }: { onPage?: boolean }) {
           </nav>
         </div>
         <p className="vzl-foot-legal">
-          <span>© {year} VetzPay.</span>
+          <span>© {year} CoinPag.</span>
           {hasCompany() && <span>{COMPANY.legalName}, CNPJ {COMPANY.cnpj}{COMPANY.city ? `, ${COMPANY.city}` : ""}.</span>}
         </p>
       </div>
@@ -112,7 +112,7 @@ export function PublicShell({ children, aside, wide = false }: { children: React
       <header className="vzl-nav" data-scrolled="">
         <a href="#conteudo" className="vzl-skip">Pular para o conteúdo</a>
         <div className="vzl-wrap vzl-nav-row">
-          <Link to="/" className="vzl-nav-home" aria-label="VetzPay, página inicial"><Wordmark /></Link>
+          <Link to="/" className="vzl-nav-home" aria-label="CoinPag, página inicial"><Wordmark /></Link>
           <nav className="vzl-nav-links vzl-nav-links-always" aria-label="Páginas">
             <Link to="/documentacao">Documentação</Link>
             <Link to="/status">Status</Link>

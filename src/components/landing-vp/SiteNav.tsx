@@ -28,7 +28,7 @@ export function Wordmark() {
   return (
     <span className="vzl-brand">
       <VetzPayLogo size={26} />
-      <span className="vzl-wordmark">vetz<b>pay</b></span>
+      <span className="vzl-wordmark">coin<b>pag</b></span>
     </span>
   );
 }
@@ -73,7 +73,7 @@ export function SiteNav({ onLogin, onSignup }: SiteNavProps) {
     <header className="vzl-nav" data-scrolled={scrolled || open ? "" : undefined}>
       <a href="#conteudo" className="vzl-skip">Pular para o conteúdo</a>
       <div className="vzl-wrap vzl-nav-row">
-        <a href="#topo" className="vzl-nav-home" aria-label="VetzPay, início"><Wordmark /></a>
+        <a href="#topo" className="vzl-nav-home" aria-label="CoinPag, início"><Wordmark /></a>
         <nav className="vzl-nav-links" aria-label="Seções da página">
           {NAV_LINKS.map((l) => (
             <a key={l.href} href={l.href} aria-current={active === l.href.slice(1) ? "location" : undefined}>{l.label}</a>

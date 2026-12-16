@@ -19,7 +19,7 @@ const NotFound = () => {
 
   return (
     <PublicShell>
-      <Seo title="Página não encontrada — VetzPay" description="Este endereço não leva a nenhuma página da VetzPay." path={pathname} noindex />
+      <Seo title="Página não encontrada — CoinPag" description="Este endereço não leva a nenhuma página da CoinPag." path={pathname} noindex />
       <div className="vzl-wrap vzl-nf">
         <div className="vzl-nf-main">
           <p className="vzl-nf-code" aria-hidden="true"><span>GET</span> {shown} <b>404</b></p>

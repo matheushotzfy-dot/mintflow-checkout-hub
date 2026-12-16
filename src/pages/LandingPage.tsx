@@ -1,5 +1,5 @@
 /**
- * LandingPage — página pública da VetzPay, foco em API Pix para quem integra.
+ * LandingPage — página pública da CoinPag, foco em API Pix para quem integra.
  * Sempre escura, independente do tema da conta (tokens próprios em `.vzl`, CSS em `src/styles/vz-landing.css`).
  * Apresentacional: sem consultas ao banco. A API de cobranças aparece como prévia "em breve"; webhooks são reais.
  */
@@ -28,7 +28,7 @@ export default function LandingPage() {
   return (
     <div id="topo" className="vzl vzl-landing min-h-dvh">
       <Seo
-        title="VetzPay: API Pix e gateway de pagamentos"
+        title="CoinPag: API Pix e gateway de pagamentos"
         description="Pix por API, do QR Code ao saque: webhooks assinados com HMAC, checkout pronto e saque por Pix. A API de cobranças está em breve. Sem mensalidade."
         path="/"
         jsonLd={FAQ_JSONLD}
