@@ -93,8 +93,8 @@ const ProductRow = memo(function ProductRow({ product, copied, ...handlers }: It
       <div className="vzv-prod-link"><LinkChip product={product} copied={copied} linkPreview={f.linkPreview} onCopy={handlers.onCopyLink} /></div>
       <div className="vzv-prod-actions">
         <button type="button" onClick={() => handlers.onEditProduct(product)} className="vzv-icon-btn" title="Editar produto" aria-label="Editar produto"><Pencil /></button>
-        <button type="button" onClick={() => navigate(`/vendas/produtos/${product.id}/checkout-builder`, { state: { product } })} className="vzv-icon-btn" title="Checkout builder" aria-label="Checkout builder"><Palette /></button>
-        <button type="button" onClick={() => handlers.onOpenPixels(product)} className="vzv-icon-btn" title="Pixels e rastreamento" aria-label="Pixels e rastreamento"><Crosshair /></button>
+        <button type="button" onClick={() => navigate(`/vendas/produtos/${product.id}/checkout-builder`, { state: { product } })} className="vzv-icon-btn vzv-hide-xs" title="Checkout builder" aria-label="Checkout builder"><Palette /></button>
+        <button type="button" onClick={() => handlers.onOpenPixels(product)} className="vzv-icon-btn vzv-hide-xs" title="Pixels e rastreamento" aria-label="Pixels e rastreamento"><Crosshair /></button>
         <ProductActionsMenu copied={copied} product={product} triggerClassName="vzv-icon-btn" {...handlers} />
       </div>
     </li>

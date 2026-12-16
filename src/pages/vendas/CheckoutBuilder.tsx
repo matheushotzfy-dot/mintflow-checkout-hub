@@ -176,8 +176,8 @@ function BannerSlot({ label, size, hint, preview, inputRef, onFile, onClear }: {
         <div className="relative overflow-hidden rounded-[16px] border border-border">
           <img src={preview} alt={`Banner ${label.toLowerCase()}`} className="h-24 w-full object-cover" />
           <div className="absolute inset-x-2 bottom-2 flex justify-end gap-1.5">
-            <button type="button" onClick={() => inputRef.current?.click()} aria-label={`Trocar banner ${label.toLowerCase()}`} className="vp-orb !h-9 !w-9 shadow-sm"><ImagePlus className="h-4 w-4" /></button>
-            <button type="button" onClick={onClear} aria-label={`Remover banner ${label.toLowerCase()}`} className="vp-orb !h-9 !w-9 text-destructive shadow-sm"><X className="h-4 w-4" /></button>
+            <button type="button" onClick={() => inputRef.current?.click()} aria-label={`Trocar banner ${label.toLowerCase()}`} className="vzv-icon-btn vzv-icon-btn--framed"><ImagePlus className="h-4 w-4" /></button>
+            <button type="button" onClick={onClear} aria-label={`Remover banner ${label.toLowerCase()}`} className="vzv-icon-btn vzv-icon-btn--framed text-destructive"><X className="h-4 w-4" /></button>
           </div>
         </div>
       ) : (
@@ -712,7 +712,7 @@ export default function CheckoutBuilder() {
                                       <p className="text-[13px] text-muted-foreground">Inativo ou excluído: não aparece no checkout. Remova ou reative o produto.</p>
                                     )}
                                   </div>
-                                  <button type="button" onClick={() => removeBump(bump.id)} aria-label={`Remover ${prod?.name || "order bump"}`} className="vp-orb !h-10 !w-10 text-destructive"><X className="h-4 w-4" /></button>
+                                  <button type="button" onClick={() => removeBump(bump.id)} aria-label={`Remover ${prod?.name || "order bump"}`} className="vzv-icon-btn vzv-icon-btn--framed text-destructive"><X className="h-4 w-4" /></button>
                                 </li>
                               );
                             })}
@@ -739,14 +739,14 @@ export default function CheckoutBuilder() {
                                 );
                               })}
                             </div>
-                            <button type="button" onClick={addBump} disabled={!selectedBumpProduct || addingBump} className="vp-cta mt-4 w-full">
+                            <button type="button" onClick={addBump} disabled={!selectedBumpProduct || addingBump} className="vzv-btn vzv-btn--primary vzv-btn--block mt-4">
                               {addingBump ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Plus className="h-4 w-4" />} Adicionar order bump
                             </button>
                             <FieldHint>Só aparecem produtos seus que estão ativos.</FieldHint>
                           </Block>
                         ) : orderBumps.length === 0 ? (
                           <StepEmpty icon={<Package className="h-7 w-7" />} title="Você ainda não tem outro produto ativo"
-                            action={<Link to="/vendas/produtos/novo/editar" className="vp-ghost">Criar outro produto</Link>}>
+                            action={<Link to="/vendas/produtos/novo/editar" className="vzv-btn">Criar outro produto</Link>}>
                             O order bump é um segundo produto seu oferecido junto com este.
                           </StepEmpty>
                         ) : null
@@ -770,7 +770,7 @@ export default function CheckoutBuilder() {
                                 <p className="text-[14.5px] font-semibold text-foreground">{c.title}<span className="sr-only">{c.ok ? ", ligado" : ", desligado"}</span></p>
                                 <p className="text-[13px] leading-snug text-muted-foreground">{c.why}</p>
                               </div>
-                              {!c.ok && <button type="button" onClick={() => setActiveTab(c.tab)} className="vp-ghost !h-9 shrink-0 px-4 text-[13.5px]">Ajustar</button>}
+                              {!c.ok && <button type="button" onClick={() => setActiveTab(c.tab)} className="vzv-btn vzv-btn--sm shrink-0">Ajustar</button>}
                             </li>
                           ))}
                         </ul>
@@ -787,8 +787,8 @@ export default function CheckoutBuilder() {
             {/* Ações rápidas no celular (o cabeçalho esconde o link em telas estreitas) */}
             {checkoutUrl && (
               <div className="flex gap-2 border-t border-border bg-background px-4 py-3 sm:hidden">
-                <button type="button" onClick={copyLink} className="vp-ghost flex-1 justify-center"><Copy className="h-4 w-4" /> Copiar link</button>
-                <button type="button" onClick={() => window.open(checkoutUrl, "_blank", "noopener,noreferrer")} className="vp-ghost flex-1 justify-center"><ExternalLink className="h-4 w-4" /> Abrir</button>
+                <button type="button" onClick={copyLink} className="vzv-btn flex-1"><Copy className="h-4 w-4" /> Copiar link</button>
+                <button type="button" onClick={() => window.open(checkoutUrl, "_blank", "noopener,noreferrer")} className="vzv-btn flex-1"><ExternalLink className="h-4 w-4" /> Abrir</button>
               </div>
             )}
           </aside>
@@ -797,12 +797,12 @@ export default function CheckoutBuilder() {
           <main className={cn("min-h-0 min-w-0 flex-1 flex-col !pb-0 bg-muted/50 lg:flex", mobileView === "preview" ? "flex" : "hidden")}>
             <div className="flex items-center justify-between gap-3 border-b border-border bg-background px-4 py-2.5 sm:px-6">
               <div className="min-w-0">
-                <p className="text-[14.5px] font-bold text-foreground">Prévia</p>
+                <p className="vzv-trail !mb-0.5">Prévia ao vivo</p>
                 <p className="truncate text-[12.5px] text-muted-foreground">A mesma página que o comprador abre, com o que você mudou aqui. Tema: {themeName}.</p>
               </div>
-              <div className="flex shrink-0 items-center gap-1.5" role="group" aria-label="Tamanho da prévia">
-                <button type="button" aria-pressed={previewMode === "desktop"} onClick={() => setPreviewMode("desktop")} className="vp-pill"><Monitor className="h-4 w-4" /><span className="hidden sm:inline">Computador</span></button>
-                <button type="button" aria-pressed={previewMode === "mobile"} onClick={() => setPreviewMode("mobile")} className="vp-pill"><Smartphone className="h-4 w-4" /><span className="hidden sm:inline">Celular</span></button>
+              <div className="vzv-seg vzv-seg--text shrink-0" role="group" aria-label="Tamanho da prévia">
+                <button type="button" aria-pressed={previewMode === "desktop"} onClick={() => setPreviewMode("desktop")}><Monitor /><span className="hidden sm:inline">Computador</span></button>
+                <button type="button" aria-pressed={previewMode === "mobile"} onClick={() => setPreviewMode("mobile")}><Smartphone /><span className="hidden sm:inline">Celular</span></button>
               </div>
             </div>
             <div className="min-h-0 flex-1 overflow-auto px-4 py-6 sm:px-8 sm:py-8">

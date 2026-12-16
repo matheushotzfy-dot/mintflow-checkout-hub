@@ -104,7 +104,7 @@ export function TransactionDetailPanel({ tx, products, onClose, onRefund, varian
                 <Line label="Você recebe" value={money(t.net_amount)} total />
               </ul>
               {(feePercent > 0 || feeFixed > 0 || discount > 0 || refunded > 0 || (retained > 0 && !t.retention_released) || admin) && (
-                <dl className="vzv-kv mt-4">
+                <dl className="vzv-kv vzv-kv--sub">
                   {feePercent > 0 && <><dt>Taxa percentual</dt><dd>{money(feePercent)}</dd></>}
                   {feeFixed > 0 && <><dt>Taxa fixa</dt><dd>{money(feeFixed)}</dd></>}
                   {discount > 0 && <><dt>Desconto do cupom</dt><dd>{`− ${money(discount)}`}</dd></>}
@@ -144,7 +144,7 @@ export function TransactionDetailPanel({ tx, products, onClose, onRefund, varian
               <section className="vzv-dr-sec" aria-label="Origem da venda">
                 <h3 className="vzv-dr-h">Origem da venda</h3>
                 <dl className="vzv-utm">
-                  {tracking.map(([key, value]) => <div key={key}><dt>{key}=</dt><dd>{value}</dd></div>)}
+                  {tracking.map(([key, value]) => <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}
                 </dl>
               </section>
             )}
