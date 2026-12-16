@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Seo } from "@/components/Seo";
 import { CheckoutExperience } from "./CheckoutPage";
 import { CheckoutShell } from "./components/CheckoutShell";
-import { CheckoutSkeleton } from "./components/Screens";
+import { CheckoutSkeleton, StatePanel } from "./components/Screens";
+import { Eye } from "lucide-react";
 import { defaultCheckoutProcessor } from "./processor";
 import { PREVIEW_READY, isTrustedPreviewMessage, readPreviewUpdate, type PreviewData } from "./previewProtocol";
 
@@ -32,10 +33,7 @@ export function CheckoutPreviewFrame() {
     return (
       <CheckoutShell mode="gray">
         <Seo title="Prévia do checkout" description="Prévia do construtor de checkout." path="/checkout-preview" noindex />
-        <main className="ck-state"><div className="ck-state-in">
-          <h1>Prévia do checkout</h1>
-          <p>Esta página só funciona dentro do construtor de checkout, no painel do vendedor.</p>
-        </div></main>
+        <StatePanel icon={<Eye size={22} aria-hidden="true" />} title="Prévia do checkout" text="Esta página só funciona dentro do construtor de checkout, no painel do vendedor." />
       </CheckoutShell>
     );
   }

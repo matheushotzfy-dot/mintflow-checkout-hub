@@ -1,4 +1,5 @@
 import { useEffect, type CSSProperties, type ReactNode } from "react";
+import { Lock, ShieldCheck } from "lucide-react";
 import "../checkout.css";
 import { formatClock } from "../useOfferTimer";
 import { themeVars } from "../theme";
@@ -42,5 +43,35 @@ export function Banner({ desktop, mobile }: { desktop: string | null; mobile: st
       <source media="(min-width: 768px)" srcSet={wide} />
       <img src={narrow} alt="" />
     </picture>
+  );
+}
+
+/** Selo neutro (cadeado). A logo da marca entra aqui quando a troca de marca for feita. */
+function SealMark() {
+  return <ShieldCheck size={14} aria-hidden="true" />;
+}
+
+/** Rodapé de toda tela do checkout: o selo e os links legais. */
+export function CheckoutFoot({ label = "Checkout CoinPag" }: { label?: string }) {
+  return (
+    <footer className="ck-foot">
+      <span className="ck-seal"><SealMark />{label}</span>
+      <span className="ck-foot-links">
+        <a href="/termos-de-uso" target="_blank" rel="noopener noreferrer">Termos</a>
+        <a href="/politica-de-privacidade" target="_blank" rel="noopener noreferrer">Privacidade</a>
+      </span>
+    </footer>
+  );
+}
+
+/** Linha de cima: de quem é a cobrança e o aviso de conexão segura. */
+export function MerchantRow({ name }: { name: string | null }) {
+  const initial = (name ?? "").trim().charAt(0).toUpperCase();
+  return (
+    <div className="ck-merchant">
+      <span className="ck-merchant-mark" aria-hidden="true">{initial || <Lock size={12} />}</span>
+      <span className="ck-merchant-name">{name ? `Vendido por ${name}` : "Pagamento"}</span>
+      <span className="ck-merchant-safe"><Lock size={12} aria-hidden="true" />Conexão segura</span>
+    </div>
   );
 }

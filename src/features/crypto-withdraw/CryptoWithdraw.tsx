@@ -1,22 +1,18 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Bitcoin, Check, Copy, ExternalLink, Eye, EyeOff, Loader2, PauseCircle, RefreshCw, Timer } from "lucide-react";
+import { Bitcoin, Check, Copy, ExternalLink, Loader2, PauseCircle, RefreshCw, Timer } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { usePlatformPauses } from "@/hooks/usePlatformPauses";
 import { usePrivacyMode } from "@/hooks/usePrivacyMode";
-import { Money } from "@/components/home/Money";
 import { ReauthenticationDialog } from "@/components/security/ReauthenticationDialog";
-import { EmptyPanel } from "@/components/seller-ui/EmptyPanel";
-import { PageHead } from "@/components/seller-ui/PageHead";
 import { SectionTabs } from "@/components/seller-ui/SectionTabs";
-import { Notice } from "@/components/seller-ui/studio";
-import { StatusPill } from "@/components/seller-ui/tx";
+import { EyeToggle, FinEmpty, FinHead, FinNote, FinPage, FinStatus, Skel, shown } from "@/components/financeiro/vz";
 import { maskBRL, parseBRL, toMaskedBRL } from "@/components/seller-ui/money";
 import { functionErrorMessage } from "@/lib/functionError";
 import { openExternal } from "@/lib/safeUrl";
-import { cn, formatCurrency } from "@/lib/utils";
+import { formatCurrency } from "@/lib/utils";
 import { CRYPTO_KEY, requestQuote, useAvailableBalance, useCryptoWithdrawals, type CryptoWithdrawalRow } from "./cryptoApi";
 import {
   CRYPTO_STATUS, addressProblem, amountProblem, clock, fmtPct, fmtRate, fmtUsdt, maxAmount, quotePreview, secondsLeft, shortAddress, tronChecksumOk, txUrl,
@@ -133,7 +129,7 @@ export default function CryptoWithdraw({ terms, tabs }: { terms: CryptoTerms; ta
   const rows = historyQ.data ?? [];
 
   return (
-    <div className="space-y-6 pb-10">
+    <FinPage>
       <ReauthenticationDialog
         open={reauthOpen} busy={submitting}
         title="Confirme o saque em USDT"
@@ -141,128 +137,129 @@ export default function CryptoWithdraw({ terms, tabs }: { terms: CryptoTerms; ta
         onOpenChange={setReauthOpen} onConfirm={confirm}
       />
       <SectionTabs section="money" />
-      <PageHead title="Saque em USDT" subtitle="Receba o seu saldo em USDT, na rede TRON (TRC20)." />
+      <FinHead
+        crumb="Financeiro / Saques / USDT"
+        title="Saque em USDT"
+        sub="Receba o seu saldo em USDT, na rede TRON (TRC20)."
+        actions={<EyeToggle hidden={hidden} onToggle={toggle} />}
+      />
       {tabs}
       {paused && (
-        <Notice tone="warn" icon={<PauseCircle className="h-5 w-5" aria-hidden />} title="Os saques estão pausados no momento">
+        <FinNote tone="warn" icon={<PauseCircle aria-hidden />} title="Os saques estão pausados no momento">
           Não dá para pedir novos saques agora. Seu saldo continua seguro e os pedidos que já estão na fila seguem o fluxo normal.
-        </Notice>
+        </FinNote>
       )}
 
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
-        <form onSubmit={onSubmit} noValidate className="vp-sheet p-6 sm:p-8" aria-label="Pedir saque em USDT">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-warning/15 text-warning"><Bitcoin className="h-6 w-6" strokeWidth={2} aria-hidden /></span>
-            <div className="min-w-0 flex-1">
-              <h2 className="text-[17px] font-bold text-foreground">USDT na rede TRON</h2>
-              <p className="text-[13.5px] text-muted-foreground">Taxa de saque de {fmtPct(terms.feePct)}, já mostrada na cotação.</p>
+      <div className="vzf-crypto">
+        <form onSubmit={onSubmit} noValidate className="vzf-panel" aria-label="Pedir saque em USDT">
+          <div className="vzf-panel-head">
+            <div className="vzf-method">
+              <span className="vzf-glyph" data-tone="brand" aria-hidden><Bitcoin /></span>
+              <span><b>USDT na rede TRON</b><small>Taxa de saque de {fmtPct(terms.feePct)}, já mostrada na cotação.</small></span>
             </div>
-            <div className="flex items-center gap-2 text-[14px] text-muted-foreground">
-              <span>Disponível</span>
-              {balance === null
-                ? <span aria-label="Carregando saldo" className="vp-skel block h-6 w-24" />
-                : <Money value={Math.max(balance, 0)} hidden={hidden} className="text-[17px] font-bold text-foreground" centsClassName="text-muted-foreground" />}
-              <button type="button" onClick={toggle} aria-label={hidden ? "Mostrar valores" : "Ocultar valores"} aria-pressed={hidden} className="vp-orb !h-9 !w-9 shrink-0">
-                {hidden ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
+            <div style={{ textAlign: "right" }}>
+              <span className="vzf-label">Disponível</span>
+              <div style={{ marginTop: 4, fontSize: 17, fontWeight: 600 }} className="vzf-num">
+                {balance === null ? <span aria-label="Carregando saldo"><Skel w={96} h={22} /></span> : shown(Math.max(balance, 0), hidden)}
+              </div>
             </div>
           </div>
+          <div className="vzf-rule" />
 
-          <div className="mt-7 grid grid-cols-[minmax(0,1fr)] gap-5">
-            <div>
-              <div className="mb-1.5 flex items-baseline justify-between gap-3">
-                <label htmlFor="cw-amount" className="text-[14px] font-semibold text-foreground">Quanto sacar</label>
+          <div style={{ display: "grid", gap: 20, padding: 20 }}>
+            <div className="vzf-field">
+              <div className="vzf-field-label">
+                <label htmlFor="cw-amount">Quanto sacar</label>
                 {max >= 10 && (
-                  <button type="button" onClick={() => setAmount(toMaskedBRL(max))} className="text-[13px] font-semibold text-primary underline-offset-2 hover:underline" style={{ minHeight: 0, padding: 0 }}>
-                    Usar {fmt(max)}
-                  </button>
+                  <button type="button" onClick={() => setAmount(toMaskedBRL(max))} className="vzf-link">Usar {fmt(max)}</button>
                 )}
               </div>
-              <div className="relative">
-                <span aria-hidden className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-[20px] font-bold text-muted-foreground">R$</span>
-                <input id="cw-amount" type="text" className="vp-field vp-field-lg tabular-nums" inputMode="numeric" autoComplete="off" placeholder="0,00"
+              <div className="vzf-amount" data-invalid={touched && amountError ? "true" : undefined}>
+                <span aria-hidden>R$</span>
+                <input id="cw-amount" type="text" className="vzf-amount-input" inputMode="numeric" autoComplete="off" placeholder="0,00"
                   value={amount} onChange={(e) => setAmount(maskBRL(e.target.value))}
                   aria-invalid={touched && !!amountError} aria-describedby="cw-amount-hint" />
               </div>
-              <p id="cw-amount-hint" role={touched && amountError ? "alert" : undefined} className={cn("mt-1.5 text-[13px]", touched && amountError ? "font-medium text-destructive" : "text-muted-foreground")}>
+              <p id="cw-amount-hint" role={touched && amountError ? "alert" : undefined} className="vzf-hint" data-tone={touched && amountError ? "error" : undefined}>
                 {touched && amountError ? amountError : terms.first ? `No primeiro saque em cripto o limite é ${fmt(terms.firstLimit)}. Depois, ${fmt(terms.dailyLimit)} por dia.` : `Limite de ${fmt(terms.dailyLimit)} por dia em cripto. Hoje você já pediu ${fmt(terms.usedToday)}.`}
               </p>
             </div>
 
-            <div>
-              <label htmlFor="cw-address" className="mb-1.5 block text-[14px] font-semibold text-foreground">Endereço da carteira (TRC20)</label>
-              <input id="cw-address" className="vp-field font-mono !text-[12.5px] sm:!text-[14px]" autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} placeholder="T…" maxLength={40}
+            <div className="vzf-field">
+              <label htmlFor="cw-address" className="vzf-field-label">Endereço da carteira (TRC20)</label>
+              <input id="cw-address" className="vzf-input vzf-mono" autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} placeholder="T…" maxLength={40}
                 value={address} onChange={(e) => { setAddress(e.target.value.replace(/\s/g, "")); setChecksumBad(false); }}
                 aria-invalid={touched && !!addressError} aria-describedby="cw-address-hint" />
-              <p id="cw-address-hint" role={touched && addressError ? "alert" : undefined} className={cn("mt-1.5 text-[13px]", touched && addressError ? "font-medium text-destructive" : "text-muted-foreground")}>
+              <p id="cw-address-hint" role={touched && addressError ? "alert" : undefined} className="vzf-hint" data-tone={touched && addressError ? "error" : undefined}>
                 {touched && addressError ? addressError : "Use o endereço de depósito de USDT na rede TRON da sua carteira ou corretora. Começa com T e tem 34 caracteres."}
               </p>
             </div>
+
+            {formError && <p role="alert" className="vzf-note" data-tone="error" style={{ fontWeight: 500, color: "hsl(var(--destructive))" }}>{formError}</p>}
           </div>
 
-          {quote && (
-            <section aria-label="Cotação" aria-live="polite" className={cn("mt-6 rounded-[20px] border border-border p-5 transition-opacity sm:p-6", expired && "opacity-55")}>
-              <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-2.5 text-[14.5px]">
-                <dt className="text-muted-foreground">Valor do saque</dt><dd className="text-right font-semibold tabular-nums text-foreground">{fmt(value)}</dd>
-                <dt className="text-muted-foreground">Taxa de saque ({fmtPct(quote.feePct)})</dt><dd className="text-right font-semibold tabular-nums text-foreground">{fmt(-preview.fee)}</dd>
-                <dt className="text-muted-foreground">Cotação</dt><dd className="text-right font-semibold tabular-nums text-foreground">{fmtRate(quote.rate)} por USDT</dd>
-              </dl>
-              <div className="mt-4 flex flex-wrap items-end justify-between gap-3 border-t border-border pt-4">
-                <span className="text-[14.5px] font-semibold text-foreground">Você recebe</span>
-                <span className="text-[34px] font-extrabold leading-none tracking-[-0.035em] tabular-nums text-foreground">{fmtUsdt(preview.usdt)} <span className="text-[18px] font-bold text-muted-foreground">USDT</span></span>
-              </div>
-              <p className={cn("mt-4 flex items-center gap-2 text-[13.5px]", expired ? "font-semibold text-foreground" : left <= 15 ? "font-semibold text-warning" : "text-muted-foreground")}>
-                <Timer className="h-4 w-4 shrink-0" aria-hidden />
-                {expired ? "A cotação venceu. Atualize para ver o valor de agora." : `Cotação válida por ${clock(left)}. Confirmando dentro desse tempo, é esse o valor que você recebe.`}
-              </p>
-              {tooSmall && <p role="alert" className="mt-2 text-[13.5px] font-medium text-destructive">{tooSmall}</p>}
-            </section>
-          )}
-
-          {formError && <p role="alert" className="mt-5 rounded-[14px] bg-destructive/10 px-4 py-3 text-[14px] font-medium text-destructive">{formError}</p>}
-
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <button type="submit" disabled={quoting || paused || balance === null} className="vp-cta !h-12 w-full justify-center px-7 sm:w-auto sm:min-w-[220px]">
-              {quoting ? <><Loader2 className="h-[18px] w-[18px] animate-spin" aria-hidden />Buscando a cotação</>
-                : live ? <><Check className="h-[18px] w-[18px]" strokeWidth={2.4} aria-hidden />Confirmar saque</>
-                : quote ? <><RefreshCw className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden />Atualizar cotação</>
-                : "Ver cotação"}
-            </button>
-            {live && (
-              <button type="button" onClick={() => void getQuote()} disabled={quoting} className="vp-ghost !h-12 w-full justify-center px-5 sm:w-auto">
-                <RefreshCw className="h-[17px] w-[17px]" strokeWidth={2.2} aria-hidden />Atualizar cotação
+          <div className="vzf-flow-foot" style={{ borderRadius: "0 0 14px 14px" }}>
+            <span className="vzf-hint">{live ? "Confirmando dentro do prazo, vale a cotação ao lado." : "A cotação vale por pouco tempo depois de pedida."}</span>
+            <div>
+              {live && (
+                <button type="button" onClick={() => void getQuote()} disabled={quoting} className="vzf-btn">
+                  <RefreshCw aria-hidden />Atualizar cotação
+                </button>
+              )}
+              <button type="submit" disabled={quoting || paused || balance === null} className="vzf-btn" data-tone="primary">
+                {quoting ? <><Loader2 className="animate-spin" aria-hidden />Buscando a cotação</>
+                  : live ? <><Check aria-hidden />Confirmar saque</>
+                  : quote ? <><RefreshCw aria-hidden />Atualizar cotação</>
+                  : "Ver cotação"}
               </button>
-            )}
+            </div>
           </div>
         </form>
 
-        <aside className="vp-sheet p-6" aria-label="Como funciona o saque em USDT">
-          <h2 className="text-[15px] font-bold text-foreground">Como funciona</h2>
-          <ol className="mt-4 space-y-4 text-[14px] leading-relaxed text-muted-foreground">
-            <li><span className="font-semibold text-foreground">Cotação travada.</span> A quantidade de USDT é a da cotação que você confirmar, mesmo que o preço mude depois.</li>
-            <li><span className="font-semibold text-foreground">Saldo reservado.</span> O valor sai do seu saldo quando o pedido é aceito. Se a equipe recusar, ele volta inteiro.</li>
-            <li><span className="font-semibold text-foreground">Envio pela equipe.</span> A equipe confere o pedido e envia. Você recebe um aviso e o hash da transação fica aqui.</li>
-            <li><span className="font-semibold text-foreground">Sem volta.</span> Envio em cripto não tem como desfazer. Confira o endereço e a rede antes de confirmar.</li>
-          </ol>
-        </aside>
+        <div className="vzf-stack">
+          {quote ? (
+            <section aria-label="Cotação" aria-live="polite" className="vzf-panel vzf-ticket" data-dim={expired ? "true" : undefined}>
+              <span className="vzf-label">Você recebe</span>
+              <p className="vzf-ticket-big">{fmtUsdt(preview.usdt)} <em>USDT</em></p>
+              <dl className="vzf-calc" style={{ marginTop: 14 }}>
+                <div><dt>Valor do saque</dt><dd>{fmt(value)}</dd></div>
+                <div><dt>Taxa de saque ({fmtPct(quote.feePct)})</dt><dd>{fmt(-preview.fee)}</dd></div>
+                <div><dt>Cotação</dt><dd>{fmtRate(quote.rate)} por USDT</dd></div>
+              </dl>
+              <p className="vzf-clock" data-tone={expired ? "done" : left <= 15 ? "warn" : undefined}>
+                <Timer aria-hidden />
+                {expired ? "A cotação venceu. Atualize para ver o valor de agora." : `Cotação válida por ${clock(left)}. Confirmando dentro desse tempo, é esse o valor que você recebe.`}
+              </p>
+              {tooSmall && <p role="alert" className="vzf-hint" data-tone="error" style={{ marginTop: 8 }}>{tooSmall}</p>}
+            </section>
+          ) : (
+            <section className="vzf-panel vzf-ticket" aria-label="Como funciona o saque em USDT">
+              <span className="vzf-label">Como funciona</span>
+              <ol className="vzf-howto">
+                <li><b>Cotação travada.</b> A quantidade de USDT é a da cotação que você confirmar, mesmo que o preço mude depois.</li>
+                <li><b>Saldo reservado.</b> O valor sai do seu saldo quando o pedido é aceito. Se a equipe recusar, ele volta inteiro.</li>
+                <li><b>Envio pela equipe.</b> A equipe confere o pedido e envia. Você recebe um aviso e o hash da transação fica aqui.</li>
+                <li><b>Sem volta.</b> Envio em cripto não tem como desfazer. Confira o endereço e a rede antes de confirmar.</li>
+              </ol>
+            </section>
+          )}
+        </div>
       </div>
 
-      <section className="vp-sheet overflow-hidden" aria-label="Saques em USDT">
-        <div className="px-6 pb-2 pt-6 sm:px-8"><h2 className="text-[17px] font-bold text-foreground">Seus saques em USDT</h2></div>
+      <section className="vzf-panel" aria-label="Saques em USDT">
+        <div className="vzf-panel-head"><h2 className="vzf-panel-title">Seus saques em USDT</h2></div>
+        <div className="vzf-rule" />
         {historyQ.isError ? (
-          <div className="px-6 pb-6 sm:px-8">
-            <p role="alert" className="text-[14px] text-destructive">Não foi possível carregar os pedidos.</p>
-            <button type="button" onClick={() => void historyQ.refetch()} className="vp-ghost mt-3">Tentar de novo</button>
-          </div>
+          <FinEmpty title="Não foi possível carregar os pedidos." action={<button type="button" onClick={() => void historyQ.refetch()} className="vzf-btn">Tentar de novo</button>} />
         ) : historyQ.isPending ? (
-          <div className="space-y-3 px-6 pb-6 sm:px-8"><span className="vp-skel block h-14 w-full" /><span className="vp-skel block h-14 w-full" /></div>
+          <div style={{ display: "grid", gap: 10, padding: 20 }}><Skel w="100%" h={44} /><Skel w="100%" h={44} /></div>
         ) : rows.length === 0 ? (
-          <div className="px-6 pb-6 sm:px-8"><EmptyPanel icon={<Bitcoin className="h-6 w-6" />} title="Nenhum saque em USDT ainda" text="Os pedidos aparecem aqui, com a situação e o hash da transação quando forem enviados." /></div>
+          <FinEmpty icon={<Bitcoin />} title="Nenhum saque em USDT ainda" text="Os pedidos aparecem aqui, com a situação e o hash da transação quando forem enviados." />
         ) : (
-          <ul className="divide-y divide-border">{rows.map((w) => <HistoryRow key={w.id} w={w} hidden={hidden} />)}</ul>
+          <ul className="vzf-rows">{rows.map((w) => <HistoryRow key={w.id} w={w} hidden={hidden} />)}</ul>
         )}
       </section>
-    </div>
+    </FinPage>
   );
 }
 
@@ -270,31 +267,32 @@ function HistoryRow({ w, hidden }: { w: CryptoWithdrawalRow; hidden: boolean }) 
   const st = CRYPTO_STATUS[w.status] ?? CRYPTO_STATUS.pending;
   const url = txUrl(w.crypto_tx_hash);
   return (
-    <li className="flex flex-col gap-3 px-6 py-4 sm:px-8 lg:flex-row lg:items-center lg:gap-6">
-      <div className="min-w-0 flex-1">
-        <p className="text-[16px] font-bold tabular-nums text-foreground">
+    <li className="vzf-row" style={{ flexWrap: "wrap", padding: "14px 20px" }}>
+      <span className="vzf-glyph" data-tone="brand" aria-hidden><Bitcoin /></span>
+      <div className="vzf-row-main" style={{ minWidth: 200 }}>
+        <b className="vzf-num" style={{ fontSize: 14.5 }}>
           {w.crypto_amount != null ? `${fmtUsdt(Number(w.crypto_amount))} USDT` : "USDT"}
-          <span className="ml-2 text-[13.5px] font-medium text-muted-foreground">{hidden ? "R$ ••••" : fmt(Number(w.amount))}{w.crypto_rate != null ? `, cotação ${fmtRate(Number(w.crypto_rate))}` : ""}</span>
-        </p>
-        <p className="mt-0.5 text-[13px] text-muted-foreground">
-          {day(w.created_at)}{w.crypto_address ? <>, para <span className="font-mono text-[12.5px] text-foreground/80">{shortAddress(w.crypto_address)}</span></> : null}
-        </p>
-        {w.status === "rejected" && w.rejection_reason && <p className="mt-1 text-[13px] text-foreground/80">Motivo: {w.rejection_reason}</p>}
+          <span style={{ marginLeft: 8, fontWeight: 400, fontSize: 13, color: "hsl(var(--muted-foreground))" }}>{hidden ? "R$ ••••" : fmt(Number(w.amount))}{w.crypto_rate != null ? `, cotação ${fmtRate(Number(w.crypto_rate))}` : ""}</span>
+        </b>
+        <small>
+          {day(w.created_at)}{w.crypto_address ? <>, para <span className="vzf-mono" style={{ color: "hsl(var(--foreground))" }}>{shortAddress(w.crypto_address)}</span></> : null}
+        </small>
+        {w.status === "rejected" && w.rejection_reason && <p className="vzf-why">Motivo: {w.rejection_reason}</p>}
       </div>
-      <div className="flex flex-wrap items-center gap-2.5">
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
         {w.crypto_tx_hash && (
           <>
-            <button type="button" onClick={() => copy(w.crypto_tx_hash as string, "Hash")} className="vp-ghost !h-9 gap-1.5 px-3.5 text-[13px]" aria-label="Copiar o hash da transação">
-              <Copy className="h-3.5 w-3.5" aria-hidden /><span className="font-mono">{shortAddress(w.crypto_tx_hash)}</span>
+            <button type="button" onClick={() => copy(w.crypto_tx_hash as string, "Hash")} className="vzf-btn" data-size="sm" aria-label="Copiar o hash da transação">
+              <Copy aria-hidden /><span className="vzf-mono">{shortAddress(w.crypto_tx_hash)}</span>
             </button>
             {url && (
-              <button type="button" onClick={() => openExternal(url)} className="vp-ghost !h-9 gap-1.5 px-3.5 text-[13px]">
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden />Ver na rede
+              <button type="button" onClick={() => openExternal(url)} className="vzf-btn" data-size="sm">
+                <ExternalLink aria-hidden />Ver na rede
               </button>
             )}
           </>
         )}
-        <StatusPill label={st.label} tone={st.tone} />
+        <FinStatus tone={st.tone}>{st.label}</FinStatus>
       </div>
     </li>
   );

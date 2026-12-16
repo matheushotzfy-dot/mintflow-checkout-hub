@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import type { CheckoutThemeMode } from "./types";
 
-export const DEFAULT_ACCENT = "#10b981";
+export const DEFAULT_ACCENT = "#7c5cff";
 
 const HEX_RE = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
 
@@ -48,7 +48,7 @@ export function inkOn(accent: string, surface: string, minimum = 4.5): string {
   return toHex(target);
 }
 
-export const SURFACES: Record<CheckoutThemeMode, string> = { gray: "#ffffff", white: "#ffffff", dark: "#1a1f2b" };
+export const SURFACES: Record<CheckoutThemeMode, string> = { gray: "#ffffff", white: "#ffffff", dark: "#11111b" };
 
 export function resolveThemeMode(value: string | null | undefined): CheckoutThemeMode {
   return value === "dark" ? "dark" : value === "white" ? "white" : "gray";

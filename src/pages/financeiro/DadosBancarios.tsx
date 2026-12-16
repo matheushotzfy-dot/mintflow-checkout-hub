@@ -2,9 +2,9 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useBankAccounts, usePixKeys, useInvalidateAll } from "@/hooks/useQueryData";
-import { Building2, Plus, Trash2, Key, User, Mail, Phone, Hash, Shuffle, Landmark, PiggyBank } from "lucide-react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { ChoiceChip, ChoiceGrid, DialogBody, DialogFoot, DialogHead, FieldLabel, FormField, chipTone, dialogBox } from "@/components/seller-ui/form";
+import { Building2, Plus, Trash2, User, Mail, Phone, Hash, Shuffle, Landmark, LockKeyhole, PiggyBank } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { FinEmpty, FinHead, FinNote, FinPage } from "@/components/financeiro/vz";
 import { ConfirmDialog } from "@/components/seller-ui/confirm";
 import { BankCombobox } from "@/components/ui/bank-combobox";
 import { toast } from "sonner";
@@ -18,11 +18,7 @@ import { friendlyError } from "@/lib/friendlyError";
 import { ReauthenticationDialog } from "@/components/security/ReauthenticationDialog";
 import { detectPixKeyType, displayPixKey, formatPixKey, maskAccount, maskAgency, maskDocument } from "@/lib/financial-input";
 import { getPixKeyMeta } from "@/components/financeiro/WithdrawDestinationPicker";
-import { PageHead } from "@/components/seller-ui/PageHead";
 import { SectionTabs } from "@/components/seller-ui/SectionTabs";
-import { EmptyPanel } from "@/components/seller-ui/EmptyPanel";
-import { Avatar } from "@/components/seller-ui/tx";
-import { cn } from "@/lib/utils";
 
 const MAX_PIX_KEYS = 3;
 
@@ -60,8 +56,6 @@ type BankForm = {
   bank_name: string; bank_code: string; agency: string; account_number: string;
   account_type: "corrente" | "poupanca"; holder_name: string; holder_document: string;
 };
-
-const iconButton = "grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive/40";
 
 export default function DadosBancarios() {
   const { user } = useAuth();
@@ -192,8 +186,10 @@ export default function DadosBancarios() {
 
   const pixFull = pixKeys.length >= MAX_PIX_KEYS;
 
+  const initials = (name: string) => name.replace(/[^\p{L}\p{N} ]/gu, "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "—";
+
   return (
-    <div className="space-y-6 pb-10">
+    <FinPage>
       <ReauthenticationDialog
         open={reauthOpen}
         busy={busy}
@@ -201,131 +197,119 @@ export default function DadosBancarios() {
         onConfirm={confirmSensitiveAction}
       />
       <SectionTabs section="money" />
-      <PageHead
+      <FinHead
+        crumb="Financeiro / Dados bancários"
         title="Dados bancários"
-        subtitle="Chaves Pix e contas para receber seus saques. Qualquer mudança aqui pede a sua senha."
+        sub="As chaves Pix que recebem os seus saques e as contas que você guarda. Qualquer mudança aqui pede a sua senha."
       />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
-        {/* Chaves Pix */}
-        <section className="vp-sheet overflow-hidden" aria-label="Chaves Pix">
-          <div className="flex items-start justify-between gap-4 p-5 sm:p-6">
-            <div className="min-w-0">
-              <h2 className="font-heading text-[20px] font-extrabold tracking-[-0.03em] text-foreground">Chaves Pix</h2>
-              <p className="mt-0.5 text-[14px] text-muted-foreground">
-                {pixKeys.length} de {MAX_PIX_KEYS} cadastradas. Os saques saem por elas.
-              </p>
-              <div className="mt-3 flex gap-1.5" aria-hidden>
-                {Array.from({ length: MAX_PIX_KEYS }, (_, i) => (
-                  <span key={i} className={cn("h-1.5 w-9 rounded-full", i < pixKeys.length ? "bg-primary" : "bg-muted")} />
-                ))}
-              </div>
-            </div>
-            <button type="button" onClick={() => setPixOpen(true)} disabled={pixFull} className="vp-cta h-10 shrink-0 px-4 text-[13.5px]">
-              <Plus className="h-4 w-4" strokeWidth={2.6} />Nova chave
-            </button>
-          </div>
+      {/* Chaves Pix: três vagas fixas, cheias ou livres */}
+      <section className="vzf-section" aria-label="Chaves Pix">
+        <div className="vzf-section-head">
+          <h2>
+            Chaves Pix
+            <span className="vzf-meter" aria-hidden>{Array.from({ length: MAX_PIX_KEYS }, (_, i) => <i key={i} data-on={i < pixKeys.length ? "true" : undefined} />)}</span>
+            <span className="vzf-count">{pixKeys.length} de {MAX_PIX_KEYS}</span>
+          </h2>
+          <button type="button" onClick={() => setPixOpen(true)} disabled={pixFull} className="vzf-btn" data-tone="primary"><Plus aria-hidden />Nova chave</button>
+        </div>
+        <ul className="vzf-slots" style={{ margin: 0, padding: 0, listStyle: "none" }}>
+          {pixKeys.map((pk, i) => {
+            const meta = getPixKeyMeta(pk.key_type);
+            const shownKey = displayPixKey(pk.key_value, pk.key_type, (pk as { key_value_masked?: string | null }).key_value_masked);
+            return (
+              <li key={pk.id} className="vzf-slot">
+                <div className="vzf-slot-top">
+                  <span className="vzf-glyph" data-tone="pix" aria-hidden><meta.icon /></span>
+                  <span className="vzf-label">Chave {String(i + 1).padStart(2, "0")}</span>
+                  <button type="button" aria-label={`Remover chave ${meta.label}`} onClick={() => setToRemove({ kind: "pix", id: pk.id, name: shownKey })} className="vzf-btn" data-tone="quiet" data-icon="" data-size="sm">
+                    <Trash2 aria-hidden />
+                  </button>
+                </div>
+                <div className="vzf-slot-key">
+                  <small>{meta.label}</small>
+                  <b>{shownKey}</b>
+                </div>
+              </li>
+            );
+          })}
+          {Array.from({ length: Math.max(0, MAX_PIX_KEYS - pixKeys.length) }, (_, i) => (
+            <li key={`free-${i}`} style={{ display: "grid" }}>
+              <button type="button" className="vzf-slot-add" onClick={() => setPixOpen(true)}>
+                <span className="vzf-glyph" aria-hidden><Plus /></span>
+                <span><b>{i === 0 ? (pixKeys.length === 0 ? "Cadastrar a primeira chave" : "Adicionar chave") : "Vaga livre"}</b>{i === 0 ? "CPF, CNPJ, e-mail, telefone ou aleatória." : "Cabe mais uma chave aqui."}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        {pixFull && <p className="vzf-hint">Você chegou ao limite de {MAX_PIX_KEYS} chaves. Remova uma para cadastrar outra.</p>}
+      </section>
 
-          {pixKeys.length === 0 ? (
-            <div className="border-t border-border">
-              <EmptyPanel
-                icon={<Key className="h-7 w-7" />}
-                title="Nenhuma chave Pix ainda"
-                text="Cadastre a chave que vai receber seus saques. Você pode ter até 3."
-                action={<button type="button" onClick={() => setPixOpen(true)} className="vp-cta">Cadastrar chave Pix</button>}
-              />
-            </div>
-          ) : (
-            <ul className="divide-y divide-border border-t border-border">
-              {pixKeys.map((pk) => {
-                const meta = getPixKeyMeta(pk.key_type);
-                const shown = displayPixKey(pk.key_value, pk.key_type, (pk as { key_value_masked?: string | null }).key_value_masked);
-                return (
-                  <li key={pk.id} className="flex items-center gap-3.5 px-5 py-4 sm:px-6">
-                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground"><meta.icon className="h-[18px] w-[18px]" /></span>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[13px] font-semibold text-muted-foreground">{meta.label}</p>
-                      <p className="break-all text-[15px] font-bold text-foreground">{shown}</p>
-                    </div>
-                    <button type="button" aria-label={`Remover chave ${meta.label}`} onClick={() => setToRemove({ kind: "pix", id: pk.id, name: shown })} className={iconButton}>
-                      <Trash2 className="h-[18px] w-[18px]" />
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-          {pixFull && <p className="border-t border-border px-5 py-3.5 text-[13.5px] text-muted-foreground sm:px-6">Você chegou ao limite de {MAX_PIX_KEYS} chaves. Remova uma para cadastrar outra.</p>}
-        </section>
-
-        {/* Contas bancárias */}
-        <section className="vp-sheet overflow-hidden" aria-label="Contas bancárias">
-          <div className="flex items-start justify-between gap-4 p-5 sm:p-6">
-            <div className="min-w-0">
-              <h2 className="font-heading text-[20px] font-extrabold tracking-[-0.03em] text-foreground">Contas bancárias</h2>
-              <p className="mt-0.5 text-[14px] text-muted-foreground">
-                {accounts.length === 0 ? "Nenhuma conta cadastrada." : accounts.length === 1 ? "1 conta cadastrada." : `${accounts.length} contas cadastradas.`}
-              </p>
-            </div>
-            <button type="button" onClick={() => setBankOpen(true)} className="vp-cta h-10 shrink-0 px-4 text-[13.5px]">
-              <Plus className="h-4 w-4" strokeWidth={2.6} />Nova conta
-            </button>
-          </div>
-
+      {/* Contas bancárias */}
+      <section className="vzf-section" aria-label="Contas bancárias">
+        <div className="vzf-section-head">
+          <h2>Contas bancárias <span className="vzf-count">{accounts.length}</span></h2>
+          <button type="button" onClick={() => setBankOpen(true)} className="vzf-btn"><Plus aria-hidden />Nova conta</button>
+        </div>
+        <div className="vzf-panel">
           {accounts.length === 0 ? (
-            <div className="border-t border-border">
-              <EmptyPanel
-                icon={<Building2 className="h-7 w-7" />}
-                title="Nenhuma conta bancária ainda"
-                text="Guarde os dados da conta em que você recebe. Os saques continuam saindo por Pix."
-                action={<button type="button" onClick={() => setBankOpen(true)} className="vp-cta">Cadastrar conta</button>}
-              />
-            </div>
+            <FinEmpty icon={<Building2 />} title="Nenhuma conta bancária ainda" text="Guarde os dados da conta em que você recebe. Os saques continuam saindo por Pix."
+              action={<button type="button" onClick={() => setBankOpen(true)} className="vzf-btn">Cadastrar conta</button>} />
           ) : (
-            <ul className="divide-y divide-border border-t border-border">
+            <ul className="vzf-bank-grid" style={{ margin: 0, padding: 0, listStyle: "none" }}>
               {accounts.map((acc) => (
-                <li key={acc.id} className="flex items-center gap-3.5 px-5 py-4 sm:px-6">
-                  <Avatar name={acc.bank_name} ok={!!acc.is_primary} />
-                  <div className="min-w-0 flex-1">
-                    <p className="flex items-center gap-2 text-[15px] font-bold text-foreground">
-                      <span className="truncate">{acc.bank_name}</span>
-                      {acc.is_primary && <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-[12px] font-bold text-accent-foreground">Principal</span>}
-                    </p>
-                    <p className="text-[13.5px] tabular-nums text-muted-foreground">
-                      Agência {acc.agency}, {acc.account_type === "poupanca" ? "poupança" : "conta corrente"} {(acc as { account_number_masked?: string | null }).account_number_masked ?? "••••"}
-                    </p>
-                    <p className="truncate text-[13px] text-muted-foreground">{acc.holder_name}</p>
+                <li key={acc.id} className="vzf-bank">
+                  <span className="vzf-bank-mark" aria-hidden>{initials(acc.bank_name)}</span>
+                  <div className="vzf-bank-cell">
+                    <b>{acc.bank_name}{acc.is_primary && <span className="vzf-tag">Principal</span>}</b>
+                    <small>{acc.account_type === "poupanca" ? "Poupança" : "Conta corrente"}</small>
                   </div>
-                  <button type="button" aria-label={`Remover conta ${acc.bank_name}`} onClick={() => setToRemove({ kind: "bank", id: acc.id, name: acc.bank_name })} className={iconButton}>
-                    <Trash2 className="h-[18px] w-[18px]" />
+                  <div className="vzf-bank-cell" data-wide="">
+                    <small>Agência e conta</small>
+                    <b className="vzf-mono">{acc.agency} · {(acc as { account_number_masked?: string | null }).account_number_masked ?? "••••"}</b>
+                  </div>
+                  <div className="vzf-bank-cell" data-wide="">
+                    <small>Titular</small>
+                    <b>{acc.holder_name}</b>
+                  </div>
+                  <button type="button" aria-label={`Remover conta ${acc.bank_name}`} onClick={() => setToRemove({ kind: "bank", id: acc.id, name: acc.bank_name })} className="vzf-btn" data-tone="quiet" data-icon="" data-size="sm">
+                    <Trash2 aria-hidden />
                   </button>
                 </li>
               ))}
             </ul>
           )}
-        </section>
-      </div>
+        </div>
+      </section>
+
+      <FinNote icon={<LockKeyhole aria-hidden />} title="Os saques saem só por Pix">
+        A conta bancária fica guardada como referência. Para receber, mantenha ao menos uma chave Pix no seu nome ou no da sua empresa.
+      </FinNote>
 
       {/* Nova chave Pix */}
       <Dialog open={pixOpen} onOpenChange={(o) => { setPixOpen(o); if (!o) setPixErrors({}); }}>
-        <DialogContent className={dialogBox("md")}>
-          <DialogHead icon={<Key className="h-5 w-5" />} title="Nova chave Pix" subtitle="Escolha o tipo e digite a chave. Vamos pedir sua senha para salvar." />
+        <DialogContent className="vzf-dialog">
+          <div className="vzf-dialog-head">
+            <DialogTitle asChild><h2>Nova chave Pix</h2></DialogTitle>
+            <DialogDescription>Escolha o tipo e digite a chave. Vamos pedir sua senha para salvar.</DialogDescription>
+          </div>
           <form onSubmit={handleAddPix} noValidate className="flex min-h-0 flex-1 flex-col">
-            <DialogBody>
-              <div>
-                <FieldLabel>Tipo de chave</FieldLabel>
-                <div role="radiogroup" aria-label="Tipo de chave" className="flex flex-wrap gap-2">
+            <div className="vzf-dialog-body">
+              <div className="vzf-field">
+                <span className="vzf-field-label">Tipo de chave</span>
+                <div role="radiogroup" aria-label="Tipo de chave" className="vzf-types">
                   {PIX_TYPES.map((t) => (
-                    <ChoiceChip key={t.value} active={pixForm.key_type === t.value} onClick={() => { setPixForm({ ...pixForm, key_type: t.value }); clearPixError("key_value"); }} className={chipTone(pixForm.key_type === t.value)}>
-                      <t.icon className="h-4 w-4" />{t.label}
-                    </ChoiceChip>
+                    <button key={t.value} type="button" role="radio" aria-checked={pixForm.key_type === t.value} className="vzf-type" onClick={() => { setPixForm({ ...pixForm, key_type: t.value }); clearPixError("key_value"); }}>
+                      <t.icon aria-hidden />{t.label}
+                    </button>
                   ))}
                 </div>
               </div>
-              <FormField id="pix-key-input" label="Chave" error={pixErrors.key_value} hint={PIX_HINT[pixForm.key_type]}>
+              <div className="vzf-field">
+                <label className="vzf-field-label" htmlFor="pix-key-input">Chave</label>
                 <input
                   id="pix-key-input"
-                  className="vp-field"
+                  className="vzf-input vzf-mono"
                   value={pixForm.key_value}
                   autoFocus
                   spellCheck={false}
@@ -344,23 +328,27 @@ export default function DadosBancarios() {
                   aria-invalid={pixErrors.key_value ? true : undefined}
                   aria-describedby="pix-key-input-msg"
                 />
-              </FormField>
-            </DialogBody>
-            <DialogFoot>
-              <button type="button" className="vp-ghost !h-12 justify-center" onClick={() => setPixOpen(false)} disabled={busy}>Cancelar</button>
-              <button type="submit" disabled={busy} className="vp-cta !h-12 justify-center sm:min-w-[190px]">{busy ? "Adicionando…" : "Adicionar chave Pix"}</button>
-            </DialogFoot>
+                <p id="pix-key-input-msg" className="vzf-hint" data-tone={pixErrors.key_value ? "error" : undefined}>{pixErrors.key_value || PIX_HINT[pixForm.key_type]}</p>
+              </div>
+            </div>
+            <div className="vzf-dialog-foot">
+              <button type="button" className="vzf-btn" data-tone="quiet" onClick={() => setPixOpen(false)} disabled={busy}>Cancelar</button>
+              <button type="submit" disabled={busy} className="vzf-btn" data-tone="primary">{busy ? "Adicionando…" : "Adicionar chave Pix"}</button>
+            </div>
           </form>
         </DialogContent>
       </Dialog>
 
       {/* Nova conta bancária */}
       <Dialog open={bankOpen} onOpenChange={(o) => { setBankOpen(o); if (!o) setBankErrors({}); }}>
-        <DialogContent className={dialogBox("lg")}>
-          <DialogHead icon={<Landmark className="h-5 w-5" />} title="Nova conta bancária" subtitle="Use uma conta no seu nome ou da sua empresa. Vamos pedir sua senha para salvar." />
+        <DialogContent className="vzf-dialog" data-size="lg">
+          <div className="vzf-dialog-head">
+            <DialogTitle asChild><h2>Nova conta bancária</h2></DialogTitle>
+            <DialogDescription>Use uma conta no seu nome ou da sua empresa. Vamos pedir sua senha para salvar.</DialogDescription>
+          </div>
           <form onSubmit={handleAddBank} noValidate className="flex min-h-0 flex-1 flex-col">
-            <DialogBody>
-              <FormField id="bank-name" label="Banco" error={bankErrors.bank_name}>
+            <div className="vzf-dialog-body">
+              <BankField id="bank-name" label="Banco" error={bankErrors.bank_name}>
                 <BankCombobox
                   id="bank-name"
                   bankName={bankForm.bank_name}
@@ -376,54 +364,61 @@ export default function DadosBancarios() {
                   }}
                   invalid={!!bankErrors.bank_name}
                 />
-              </FormField>
-              <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3">
-                <FormField id="bank-agency" label="Agência" error={bankErrors.agency}>
+              </BankField>
+              <div className="vzf-two">
+                <BankField id="bank-agency" label="Agência" error={bankErrors.agency}>
                   <input
-                    id="bank-agency" className="vp-field"
+                    id="bank-agency" className="vzf-input vzf-mono"
                     value={bankForm.agency}
                     onChange={(e) => { setBankForm({ ...bankForm, agency: maskAgency(e.target.value) }); clearBankError("agency"); }}
                     placeholder="0001" inputMode="numeric" maxLength={7}
                     aria-invalid={bankErrors.agency ? true : undefined} aria-describedby="bank-agency-msg"
                   />
-                </FormField>
-                <FormField id="bank-account" label="Conta" error={bankErrors.account_number}>
+                </BankField>
+                <BankField id="bank-account" label="Conta" error={bankErrors.account_number}>
                   <input
-                    id="bank-account" className="vp-field"
+                    id="bank-account" className="vzf-input vzf-mono"
                     value={bankForm.account_number}
                     onChange={(e) => { setBankForm({ ...bankForm, account_number: maskAccount(e.target.value) }); clearBankError("account_number"); }}
                     placeholder="12345-6" inputMode="numeric" maxLength={18}
                     aria-invalid={bankErrors.account_number ? true : undefined} aria-describedby="bank-account-msg"
                   />
-                </FormField>
+                </BankField>
               </div>
-              <div>
-                <FieldLabel>Tipo de conta</FieldLabel>
-                <ChoiceGrid label="Tipo de conta" value={bankForm.account_type} onChange={(v) => setBankForm({ ...bankForm, account_type: v })} options={ACCOUNT_TYPES} />
+              <div className="vzf-field">
+                <span className="vzf-field-label">Tipo de conta</span>
+                <div className="vzf-two" role="radiogroup" aria-label="Tipo de conta">
+                  {ACCOUNT_TYPES.map((t) => (
+                    <button key={t.value} type="button" role="radio" aria-checked={bankForm.account_type === t.value} className="vzf-choice" onClick={() => setBankForm({ ...bankForm, account_type: t.value })}>
+                      <span className="vzf-radio" aria-hidden />
+                      <span className="vzf-row-main"><b>{t.label}</b><small>{t.description}</small></span>
+                    </button>
+                  ))}
+                </div>
               </div>
-              <FormField id="bank-holder" label="Nome do titular" error={bankErrors.holder_name}>
+              <BankField id="bank-holder" label="Nome do titular" error={bankErrors.holder_name}>
                 <input
-                  id="bank-holder" className="vp-field"
+                  id="bank-holder" className="vzf-input"
                   value={bankForm.holder_name}
                   onChange={(e) => { setBankForm({ ...bankForm, holder_name: e.target.value }); clearBankError("holder_name"); }}
                   autoComplete="name"
                   aria-invalid={bankErrors.holder_name ? true : undefined} aria-describedby="bank-holder-msg"
                 />
-              </FormField>
-              <FormField id="bank-document" label="CPF ou CNPJ do titular" error={bankErrors.holder_document} hint="Tem que ser o mesmo documento da conta bancária.">
+              </BankField>
+              <BankField id="bank-document" label="CPF ou CNPJ do titular" error={bankErrors.holder_document} hint="Tem que ser o mesmo documento da conta bancária.">
                 <input
-                  id="bank-document" className="vp-field"
+                  id="bank-document" className="vzf-input vzf-mono"
                   value={bankForm.holder_document}
                   onChange={(e) => { setBankForm({ ...bankForm, holder_document: maskDocument(e.target.value) }); clearBankError("holder_document"); }}
                   placeholder="000.000.000-00" inputMode="numeric" maxLength={18}
                   aria-invalid={bankErrors.holder_document ? true : undefined} aria-describedby="bank-document-msg"
                 />
-              </FormField>
-            </DialogBody>
-            <DialogFoot>
-              <button type="button" className="vp-ghost !h-12 justify-center" onClick={() => setBankOpen(false)} disabled={busy}>Cancelar</button>
-              <button type="submit" disabled={busy} className="vp-cta !h-12 justify-center sm:min-w-[190px]">{busy ? "Salvando…" : "Salvar conta bancária"}</button>
-            </DialogFoot>
+              </BankField>
+            </div>
+            <div className="vzf-dialog-foot">
+              <button type="button" className="vzf-btn" data-tone="quiet" onClick={() => setBankOpen(false)} disabled={busy}>Cancelar</button>
+              <button type="submit" disabled={busy} className="vzf-btn" data-tone="primary">{busy ? "Salvando…" : "Salvar conta bancária"}</button>
+            </div>
           </form>
         </DialogContent>
       </Dialog>
@@ -438,8 +433,18 @@ export default function DadosBancarios() {
         cancelLabel="Manter"
         onConfirm={confirmRemove}
       >
-        <p className="mt-3 break-all rounded-[12px] bg-muted px-3.5 py-2.5 text-[14px] font-semibold text-foreground">{toRemove?.name}</p>
+        <p className="vzf-mono mt-3 break-all rounded-[10px] bg-muted px-3.5 py-2.5 text-[13px] text-foreground">{toRemove?.name}</p>
       </ConfirmDialog>
+    </FinPage>
+  );
+}
+
+function BankField({ id, label, error, hint, children }: { id: string; label: string; error?: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <div className="vzf-field">
+      <label className="vzf-field-label" htmlFor={id}>{label}</label>
+      {children}
+      {(error || hint) && <p id={`${id}-msg`} className="vzf-hint" data-tone={error ? "error" : undefined}>{error || hint}</p>}
     </div>
   );
 }

@@ -2,9 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { AlertCircle, Clock, FileQuestion, RefreshCw, Undo2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Seo } from "@/components/Seo";
-import { CheckoutShell } from "./components/CheckoutShell";
+import { CheckoutFoot, CheckoutShell } from "./components/CheckoutShell";
 import { PostPurchaseOffer } from "./components/PostPurchaseOffer";
-import { LoadErrorScreen } from "./components/Screens";
+import { CheckDraw, LoadErrorScreen, StatePanel } from "./components/Screens";
 import { loadThankYou, methodLabel, parseTransactionId, type PurchaseSummary } from "./loadThankYou";
 import { formatBRL } from "./pricing";
 
@@ -28,12 +28,8 @@ function State({ icon, tone, title, text, children }: { icon: React.ReactNode; t
   return (
     <CheckoutShell mode="gray">
       <Seo title={`${title} · CoinPag`} description="Resumo da sua compra." path="/obrigado" noindex />
-      <main className="ck-state"><div className="ck-state-in">
-        <span className="ck-badge-icon" data-tone={tone}>{icon}</span>
-        <h1>{title}</h1>
-        <p>{text}</p>
-        {children}
-      </div></main>
+      <StatePanel icon={icon} tone={tone} title={title} text={text}>{children}</StatePanel>
+      <CheckoutFoot />
     </CheckoutShell>
   );
 }
@@ -52,7 +48,7 @@ export function ThankYouPage({ transactionParam }: { transactionParam: string | 
   });
 
   const notFound = (
-    <State icon={<FileQuestion size={28} aria-hidden="true" />} title="Compra não encontrada" text="Confira o link que você recebeu. O resumo de uma compra fica disponível por 7 dias.">
+    <State icon={<FileQuestion size={22} aria-hidden="true" />} title="Compra não encontrada" text="Confira o link que você recebeu. O resumo de uma compra fica disponível por 7 dias.">
       <div className="ck-actions">{HOME_LINK}</div>
     </State>
   );
@@ -60,7 +56,7 @@ export function ThankYouPage({ transactionParam }: { transactionParam: string | 
   if (query.isPending) {
     return (
       <CheckoutShell mode="gray">
-        <main className="ck-state" role="status" aria-label="Carregando sua compra"><div className="ck-state-in"><div className="ck-skel" style={{ height: 64, width: 64, borderRadius: "50%", margin: "0 auto 18px" }} /><div className="ck-skel" style={{ height: 24, width: "70%", margin: "0 auto 10px" }} /><div className="ck-skel" style={{ height: 14, width: "50%", margin: "0 auto" }} /></div></main>
+        <main className="ck-stage" role="status" aria-label="Carregando sua compra"><div className="ck-state"><div className="ck-skel" style={{ height: 48, width: 48, margin: "0 auto 18px" }} /><div className="ck-skel" style={{ height: 24, width: "70%", margin: "0 auto 10px" }} /><div className="ck-skel" style={{ height: 14, width: "50%", margin: "0 auto" }} /></div></main>
       </CheckoutShell>
     );
   }
@@ -72,7 +68,7 @@ export function ThankYouPage({ transactionParam }: { transactionParam: string | 
   switch (summary.outcome) {
     case "approved":
       return (
-        <State icon={<svg className="ck-draw" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>} tone="ok" title="Compra confirmada" text={`${greeting}seu pagamento foi aprovado.`.replace(/^./, (letter) => letter.toUpperCase())}>
+        <State icon={<CheckDraw />} tone="ok" title="Compra confirmada" text={`${greeting}seu pagamento foi aprovado.`.replace(/^./, (letter) => letter.toUpperCase())}>
           <Summary summary={summary} />
           <PostPurchaseOffer transactionId={transactionId} />
           <div className="ck-actions">
@@ -83,21 +79,21 @@ export function ThankYouPage({ transactionParam }: { transactionParam: string | 
       );
     case "pending":
       return (
-        <State icon={<Clock size={28} aria-hidden="true" />} title="Aguardando o pagamento" text="Assim que o pagamento for confirmado, esta página mostra a sua compra. Você pode deixá-la aberta.">
+        <State icon={<Clock size={22} aria-hidden="true" />} title="Aguardando o pagamento" text="Assim que o pagamento for confirmado, esta página mostra a sua compra. Você pode deixá-la aberta.">
           <Summary summary={summary} />
           <div className="ck-actions"><button type="button" className="ck-btn" data-wide="true" onClick={() => void query.refetch()} disabled={query.isFetching}><RefreshCw size={16} aria-hidden="true" /> Conferir agora</button></div>
         </State>
       );
     case "refunded":
       return (
-        <State icon={<Undo2 size={28} aria-hidden="true" />} title="Compra reembolsada" text="O valor desta compra foi devolvido, então o acesso não está mais liberado.">
+        <State icon={<Undo2 size={22} aria-hidden="true" />} title="Compra reembolsada" text="O valor desta compra foi devolvido, então o acesso não está mais liberado.">
           <Summary summary={summary} />
           <div className="ck-actions">{HOME_LINK}</div>
         </State>
       );
     default:
       return (
-        <State icon={<AlertCircle size={28} aria-hidden="true" />} tone="error" title={summary.outcome === "expired" ? "O prazo do pagamento acabou" : "Pagamento não concluído"} text="Nada foi cobrado. Volte ao link da compra para tentar de novo.">
+        <State icon={<AlertCircle size={22} aria-hidden="true" />} tone="error" title={summary.outcome === "expired" ? "O prazo do pagamento acabou" : "Pagamento não concluído"} text="Nada foi cobrado. Volte ao link da compra para tentar de novo.">
           <Summary summary={summary} />
           <div className="ck-actions">{HOME_LINK}</div>
         </State>

@@ -44,12 +44,10 @@ export function AddressSection({ api, fillAddress }: { api: FieldApi; step: numb
   const cepMessage = errors.cep ? undefined : CEP_MESSAGE[status];
 
   return (
-    <section className="ck-card" aria-labelledby="ck-h-address">
-      <div className="ck-card-head">
-        <div>
-          <h2 id="ck-h-address">Endereço</h2>
-          <p className="ck-card-sub">O vendedor pede o endereço para esta compra.</p>
-        </div>
+    <section className="ck-sec" aria-labelledby="ck-h-address">
+      <div className="ck-sec-head">
+        <h2 id="ck-h-address" className="ck-sec-title">Endereço</h2>
+        <p className="ck-sec-sub">O vendedor pede o endereço para esta compra.</p>
       </div>
       <div className="ck-fields">
         <div className="ck-cols-2">

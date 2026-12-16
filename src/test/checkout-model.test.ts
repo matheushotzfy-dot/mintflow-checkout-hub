@@ -171,7 +171,7 @@ describe("tema do vendedor", () => {
     expect(resolveThemeMode("white")).toBe("white");
     expect(resolveThemeMode("x")).toBe("gray");
     const vars = themeVars("gray", "javascript:alert(1)") as Record<string, string>;
-    expect(vars["--ck-accent"]).toBe("#10b981");
+    expect(vars["--ck-accent"]).toBe("#7c5cff");
   });
 });
 

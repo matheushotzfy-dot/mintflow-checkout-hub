@@ -1,10 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { CalendarX2, ImageIcon, Link2Off, Lock, TicketX, TriangleAlert } from "lucide-react";
+import { CalendarX2, ImageIcon, Link2, Link2Off, Lock, TicketX, TriangleAlert } from "lucide-react";
 import { useEffect } from "react";
 import { Seo } from "@/components/Seo";
 import { supabase } from "@/integrations/supabase/client";
-import { CheckoutShell } from "./components/CheckoutShell";
-import { LoadErrorScreen } from "./components/Screens";
+import { CheckoutFoot, CheckoutShell } from "./components/CheckoutShell";
+import { LoadErrorScreen, StatePanel } from "./components/Screens";
 import { loadPaymentLink, type PublicPaymentLink } from "./loadPaymentLink";
 import { formatBRL } from "./pricing";
 import { safeCheckoutSlug } from "./slug";
@@ -27,11 +27,8 @@ function ClosedState({ icon, title, text }: { icon: "missing" | "expired" | "exh
   const Icon = icon === "expired" ? CalendarX2 : icon === "exhausted" ? TicketX : Link2Off;
   return (
     <CheckoutShell mode="gray">
-      <main className="ck-state"><div className="ck-state-in">
-        <span className="ck-badge-icon"><Icon size={28} aria-hidden="true" /></span>
-        <h1>{title}</h1>
-        <p>{text}</p>
-      </div></main>
+      <StatePanel icon={<Icon size={22} aria-hidden="true" />} title={title} text={text} />
+      <CheckoutFoot label="Pagamento CoinPag" />
     </CheckoutShell>
   );
 }
@@ -39,9 +36,15 @@ function ClosedState({ icon, title, text }: { icon: "missing" | "expired" | "exh
 function Skeleton() {
   return (
     <CheckoutShell mode="gray">
-      <div className="ck-wrap ck-wrap-narrow" role="status" aria-label="Carregando o link de pagamento">
-        <div className="ck-card"><div className="ck-skel" style={{ height: 22, width: "60%", marginBottom: 14 }} /><div className="ck-skel" style={{ height: 14, marginBottom: 8 }} /><div className="ck-skel" style={{ height: 14, width: "80%" }} /></div>
-        <div className="ck-card" style={{ marginTop: 16 }}><div className="ck-skel" style={{ height: 34, width: "50%", marginLeft: "auto" }} /></div>
+      <div className="ck-split" role="status" aria-label="Carregando o link de pagamento">
+        <div className="ck-order"><div className="ck-order-in">
+          <div className="ck-skel" style={{ height: 14, width: "40%", marginBottom: 28 }} />
+          <div className="ck-skel" style={{ height: 22, width: "60%", marginBottom: 14 }} />
+          <div className="ck-skel" style={{ height: 34, width: "45%" }} />
+        </div></div>
+        <div className="ck-formcol"><div className="ck-form">
+          <div className="ck-skel" style={{ height: 64 }} /><div className="ck-skel" style={{ height: 120 }} /><div className="ck-skel" style={{ height: 52 }} />
+        </div></div>
       </div>
     </CheckoutShell>
   );
@@ -59,49 +62,51 @@ function LinkView({ link }: { link: PublicPaymentLink }) {
   return (
     <CheckoutShell mode="gray">
       <Seo title={`${link.title} · Pagar`} description={link.description ?? `Cobrança de ${formatBRL(link.amount)}`} path={`/pl/${link.slug}`} noindex image={/^https:\/\//i.test(link.coverUrl ?? "") ? link.coverUrl : undefined} />
-      <main className="ck-wrap ck-wrap-narrow">
-        <header className="ck-head">
-          <div className="ck-thumb" aria-hidden="true">{link.coverUrl ? <img src={link.coverUrl} alt="" /> : <ImageIcon size={26} />}</div>
-          <div className="ck-head-text">
-            <h1 className="ck-title">{link.title}</h1>
-            <p className="ck-seller">Link de pagamento</p>
-          </div>
-        </header>
-
-        {link.description && <p className="ck-card ck-desc">{link.description}</p>}
-
-        <div className="ck-note" data-tone="warn" role="status" style={{ margin: "16px 0" }}>
-          <TriangleAlert className="ck-note-icon" size={20} aria-hidden="true" />
-          <div><strong>Pagamentos indisponíveis agora</strong><p>Este link ainda não está recebendo pagamentos. Nada será cobrado. Fale com quem enviou o link.</p></div>
-        </div>
-
-        <div className="ck-slip">
-          <div className="ck-receipt">
-            <h2>Resumo da cobrança</h2>
-            <ul className="ck-lines">
-              <li className="ck-line"><span className="ck-line-name">{link.title}</span><span className="ck-leader" aria-hidden="true" /><span className="ck-line-price ck-num">{formatBRL(link.amount)}</span></li>
-            </ul>
-            <div className="ck-cut" aria-hidden="true" />
-            <div className="ck-total">
-              <span className="ck-total-label">Total</span>
-              <span className="ck-total-value ck-num">{formatBRL(link.amount)}</span>
+      <main className="ck-split">
+        <section className="ck-order" aria-label="Cobrança">
+          <div className="ck-order-in">
+            <div className="ck-merchant">
+              <span className="ck-merchant-mark" aria-hidden="true"><Link2 size={12} /></span>
+              <span className="ck-merchant-name">Link de pagamento</span>
+              <span className="ck-merchant-safe"><Lock size={12} aria-hidden="true" />Conexão segura</span>
             </div>
-            <p className="ck-total-sub">{methodsText(link)}{remaining !== null ? ` · ${remaining} ${remaining === 1 ? "vaga" : "vagas"}` : ""}</p>
-            <div style={{ marginTop: 18 }}>
-              <button type="button" className="ck-cta" disabled aria-describedby="pl-cta-help"><Lock size={18} aria-hidden="true" />Pagamento indisponível</button>
+            <header className="ck-head">
+              <div className="ck-thumb" data-empty={link.coverUrl ? undefined : "true"} aria-hidden="true">{link.coverUrl ? <img src={link.coverUrl} alt="" /> : <span>{link.title.trim().charAt(0).toUpperCase() || <ImageIcon size={22} />}</span>}</div>
+              <div className="ck-head-text">
+                <h1 className="ck-title">{link.title}</h1>
+                <p className="ck-head-price ck-num"><strong>{formatBRL(link.amount)}</strong></p>
+              </div>
+            </header>
+            {link.description && <p className="ck-desc">{link.description}</p>}
+          </div>
+        </section>
+
+        <div className="ck-formcol">
+          <div className="ck-form">
+            <div className="ck-note" data-tone="warn" role="status">
+              <TriangleAlert className="ck-note-icon" size={18} aria-hidden="true" />
+              <div><strong>Pagamentos indisponíveis agora</strong><p>Este link ainda não está recebendo pagamentos. Nada será cobrado. Fale com quem enviou o link.</p></div>
+            </div>
+            <div className="ck-receipt" data-open="true" data-static="true">
+              <div className="ck-receipt-body">
+                <h2>Resumo da cobrança</h2>
+                <ul className="ck-lines">
+                  <li className="ck-line"><span className="ck-line-name">{link.title}</span><span className="ck-line-price ck-num">{formatBRL(link.amount)}</span></li>
+                </ul>
+                <div className="ck-total">
+                  <span className="ck-total-label">Total</span>
+                  <span className="ck-total-value ck-num">{formatBRL(link.amount)}</span>
+                </div>
+                <p className="ck-total-sub">{methodsText(link)}{remaining !== null ? ` · ${remaining} ${remaining === 1 ? "vaga" : "vagas"}` : ""}</p>
+              </div>
+            </div>
+            <div className="ck-pay" data-static="true">
+              <button type="button" className="ck-cta" disabled aria-describedby="pl-cta-help"><Lock size={16} aria-hidden="true" />Pagamento indisponível</button>
               <p id="pl-cta-help" className="ck-cta-help">Quando o pagamento estiver ativo, este link passa a funcionar sozinho.</p>
             </div>
-            <p className="ck-secure" style={{ marginTop: 16 }}><Lock size={14} aria-hidden="true" /> Conexão criptografada (HTTPS)</p>
           </div>
         </div>
-
-        <footer className="ck-foot">
-          <span>Pagamento CoinPag</span>
-          <span className="ck-foot-links">
-            <a href="/termos-de-uso" target="_blank" rel="noopener noreferrer">Termos de Uso</a>
-            <a href="/politica-de-privacidade" target="_blank" rel="noopener noreferrer">Política de Privacidade</a>
-          </span>
-        </footer>
+        <CheckoutFoot label="Pagamento CoinPag" />
       </main>
     </CheckoutShell>
   );
