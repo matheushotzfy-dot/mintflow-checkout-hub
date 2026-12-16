@@ -36,7 +36,7 @@ export default function IntegracoesHub() {
 
       <header className="vzi-head">
         <div className="min-w-0">
-          <p className="vzi-crumb" aria-hidden><b>vetzpay</b><i />desenvolvedores</p>
+          <p className="vzi-crumb" aria-hidden><b>coinpag</b><i />desenvolvedores</p>
           <h1 className="vzi-title">Integrações</h1>
           <p className="vzi-sub">Receba cada evento da sua conta por webhook, guarde as chaves da API Pix e conecte as ferramentas que você já usa.</p>
         </div>

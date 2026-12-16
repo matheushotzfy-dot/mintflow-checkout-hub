@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Check, Copy, Loader2, ShieldAlert, Webhook } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Checkbox } from "@/components/ui/checkbox";
-import { DialogHead, FieldHint, FieldLabel, FormSection, GroupBox, dialogShell } from "@/components/seller-ui/form";
+import { DialogHead, FieldHint, FieldLabel, FormSection, dialogShell } from "@/components/seller-ui/form";
 import { copyText } from "@/components/seller-ui/copy";
 import { cn } from "@/lib/utils";
 import "@/styles/vz-integracoes.css";
@@ -53,7 +53,7 @@ export function EndpointDialog({ target, existingUrls, onOpenChange, onSave }: {
 
   return (
     <Dialog open={!!target} onOpenChange={(o) => { if (!busy) onOpenChange(o); }}>
-      <DialogContent className={cn(dialogShell, "flex max-h-[min(92dvh,780px)] w-[calc(100vw-1rem)] max-w-[600px] flex-col")}>
+      <DialogContent className={cn(dialogShell, "vzi-dlg flex max-h-[min(92dvh,780px)] w-[calc(100vw-1rem)] max-w-[600px] flex-col")}>
         <DialogHead icon={<Webhook className="h-5 w-5" />} title={edit ? "Editar endpoint" : "Novo endpoint"} subtitle="Enviamos um POST com os dados do evento para a sua URL." />
         <form onSubmit={(e) => { void submit(e); }} noValidate className="flex min-h-0 flex-1 flex-col">
           <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-6 sm:px-8">
@@ -71,18 +71,18 @@ export function EndpointDialog({ target, existingUrls, onOpenChange, onSave }: {
               <div className="space-y-4">
                 {EVENT_GROUPS.map((g) => (
                   <div key={g.label}>
-                    <p className="mb-2 text-[13px] font-semibold text-muted-foreground">{g.label}</p>
-                    <GroupBox>
+                    <p className="vzi-label mb-2">{g.label}</p>
+                    <div className="vzi-pick">
                       {g.events.map((ev) => (
-                        <label key={ev.key} className="flex cursor-pointer items-center gap-3.5 px-4 py-3 hover:bg-muted/40">
-                          <Checkbox checked={events.includes(ev.key)} onCheckedChange={() => toggle(ev.key)} aria-label={ev.label} />
+                        <label key={ev.key} className="vzi-pick-item" data-on={events.includes(ev.key) || undefined}>
+                          <Checkbox checked={events.includes(ev.key)} onCheckedChange={() => toggle(ev.key)} aria-label={ev.label} className="mt-0.5" />
                           <span className="min-w-0">
-                            <span className="block text-[14.5px] font-semibold leading-tight text-foreground">{ev.label}</span>
-                            <span className="block text-[13px] leading-snug text-muted-foreground">{ev.hint}</span>
+                            <span className="block text-[13.5px] font-medium leading-tight text-foreground">{ev.label}</span>
+                            <span className="vzi-mono mt-1 block text-[11px] text-muted-foreground">{ev.key}</span>
                           </span>
                         </label>
                       ))}
-                    </GroupBox>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -111,7 +111,7 @@ export function WebhookSecretDialog({ value, onClose, onTest }: { value: Reveale
 
   return (
     <Dialog open={!!value} onOpenChange={() => { /* só fecha pelo botão: a chave não aparece de novo */ }}>
-      <DialogContent className={cn(dialogShell, "w-[calc(100vw-1rem)] max-w-[560px] [&>button]:hidden")} onInteractOutside={(e) => e.preventDefault()} onEscapeKeyDown={(e) => e.preventDefault()}>
+      <DialogContent className={cn(dialogShell, "vzi-dlg w-[calc(100vw-1rem)] max-w-[560px] [&>button]:hidden")} onInteractOutside={(e) => e.preventDefault()} onEscapeKeyDown={(e) => e.preventDefault()}>
         <DialogHead icon={<ShieldAlert className="h-5 w-5" />} title={value?.rotated ? "Nova chave de assinatura" : "Endpoint criado"} subtitle={value?.url} />
         <div className="space-y-5 px-6 py-6 sm:px-8">
           <p className="rounded-[16px] bg-warning/15 px-4 py-3 text-[13.5px] font-medium leading-snug text-warning">

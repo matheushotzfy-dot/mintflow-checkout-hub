@@ -19,7 +19,7 @@ export function MarketingHead({ title, text, actions }: { title: string; text: R
     <>
       <header className="vzi-head">
         <div className="min-w-0">
-          <p className="vzi-crumb" aria-hidden><b>vetzpay</b><i />marketing</p>
+          <p className="vzi-crumb" aria-hidden><b>coinpag</b><i />marketing</p>
           <h1 className="vzi-title">{title}</h1>
           <p className="vzi-sub">{text}</p>
         </div>

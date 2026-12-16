@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════
-   VetzPay · Integrações / API + Marketing (prefixo vzi-)
+   CoinPag · Integrações / API + Marketing (prefixo vzi-)
    Área de desenvolvedores: chaves, webhooks, documentação e apps; e as
    telas de marketing (cupons, afiliados, coproduções).
    Regras escritas com `html` na frente para vencer o CSS legado
@@ -42,7 +42,7 @@ html .vzi .vzi-num { font-variant-numeric: tabular-nums; }
 
 /* brilho violeta sutil no topo (o único permitido) */
 html .vzi-aura { position: absolute; inset: -40px 0 auto 0; height: 220px; pointer-events: none; z-index: 0;
-  background: radial-gradient(60% 100% at 18% 0%, hsl(var(--vzi-glow) / .10), transparent 70%) !important; }
+  background: radial-gradient(46% 100% at 50% 0%, hsl(var(--vzi-glow) / .09), transparent 100%) !important; }
 html .vzi > :not(.vzi-aura) { position: relative; z-index: 1; }
 
 /* ── Cabeçalho da área ────────────────────────────────────────── */
@@ -299,11 +299,11 @@ html .vzi-steps li[data-s="now"] > i { background: linear-gradient(90deg, hsl(va
 /* escolha de evento para teste */
 html .vzi-pick { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 @media (min-width: 640px) { html .vzi-pick { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-html .vzi-pick button { display: flex; align-items: flex-start; gap: 10px; padding: 11px 12px; text-align: left; border-radius: 10px !important; border: 1px solid hsl(var(--border)) !important; background: hsl(var(--card)) !important; transition: border-color .15s, background-color .15s; }
-html .vzi-pick button:hover { border-color: hsl(var(--input)) !important; }
-html .vzi-pick button[aria-checked="true"] { border-color: hsl(var(--primary) / .6) !important; background: hsl(var(--primary) / .06) !important; }
-html .vzi-pick button svg { width: 16px; height: 16px; margin-top: 2px; flex: none; color: hsl(var(--muted-foreground)); }
-html .vzi-pick button[aria-checked="true"] svg { color: hsl(var(--primary)); }
+html .vzi-pick > button { display: flex; align-items: flex-start; gap: 10px; padding: 11px 12px; text-align: left; border-radius: 10px !important; border: 1px solid hsl(var(--border)) !important; background: hsl(var(--card)) !important; transition: border-color .15s, background-color .15s; }
+html .vzi-pick > button:hover { border-color: hsl(var(--input)) !important; }
+html .vzi-pick > button[aria-checked="true"] { border-color: hsl(var(--primary) / .6) !important; background: hsl(var(--primary) / .06) !important; }
+html .vzi-pick > button svg { width: 16px; height: 16px; margin-top: 2px; flex: none; color: hsl(var(--muted-foreground)); }
+html .vzi-pick > button[aria-checked="true"] svg { color: hsl(var(--primary)); }
 
 /* linhas de definição (configurações) */
 html .vzi-dl > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding: 14px 20px; border-top: 1px solid hsl(var(--border)); align-items: start; }
@@ -455,3 +455,29 @@ html .vzi-how p { font-size: 13px; line-height: 1.55; color: hsl(var(--muted-for
 html .vzi-how b { color: hsl(var(--foreground)); font-weight: 600; }
 html .vzi-btn.hidden { display: none; }
 @media (min-width: 640px) { html .vzi-btn.sm\:inline-flex { display: inline-flex; } }
+
+/* ── Diálogos desta área (vzi-dlg no DialogContent) ─────────────
+   Mesmo esqueleto do kit (cabeçalho, corpo, rodapé), desenho da área:
+   canto 14px, ícone em quadrado com contorno, título 18/600, botões e
+   campos com canto 10px, rodapé em faixa mais escura. */
+html body .vzi-dlg.vzi-dlg { border-radius: 16px !important; border: 1px solid hsl(var(--border)) !important; }
+html body .vzi-dlg span.rounded-full.bg-primary.h-12 { width: 36px; height: 36px; border-radius: 10px !important; background: hsl(var(--primary) / .12) !important; color: hsl(var(--accent-foreground)) !important; box-shadow: inset 0 0 0 1px hsl(var(--primary) / .3) !important; }
+html body .vzi-dlg span.rounded-full.bg-primary.h-12 svg { width: 17px; height: 17px; }
+html body .vzi-dlg h2 { font-size: 18px !important; font-weight: 600 !important; letter-spacing: -0.02em !important; }
+html body .vzi-dlg h3 { font-weight: 600; }
+html body .vzi-dlg :is(.vp-cta, .vp-ghost, .vp-pill) { height: 38px !important; padding: 0 15px !important; border-radius: 10px !important; font-size: 13.5px !important; font-weight: 500 !important; gap: 7px; }
+html body .vzi-dlg .vp-cta { background: hsl(var(--primary)) !important; color: hsl(var(--primary-foreground)) !important; border: 1px solid transparent !important; font-weight: 600 !important; }
+html body .vzi-dlg .vp-cta:hover { background: hsl(var(--primary) / .88) !important; }
+html body .vzi-dlg .vp-cta.vp-cta-danger { background: hsl(var(--destructive)) !important; }
+html body .vzi-dlg :is(.vp-ghost, .vp-pill) { background: hsl(var(--muted)) !important; color: hsl(var(--foreground)) !important; border: 1px solid hsl(var(--border)) !important; }
+html body .vzi-dlg :is(.vp-ghost, .vp-pill):hover { border-color: hsl(var(--input)) !important; }
+html body .vzi-dlg .vp-field { border-radius: 10px !important; }
+html body .vzi-dlg input.vp-field:not([type="checkbox"]):not([type="radio"]) { height: 40px; }
+html body .vzi-dlg [class*="rounded-[16px]"], html body .vzi-dlg [class*="rounded-[18px]"], html body .vzi-dlg [class*="rounded-[20px]"], html body .vzi-dlg [class*="rounded-[22px]"] { border-radius: 12px !important; }
+html body .vzi-dlg > div.border-t.bg-card:last-child, html body .vzi-dlg form > div.border-t.bg-card:last-child { background: hsl(var(--muted) / .45) !important; }
+html body .vzi-dlg [role="tablist"] button[role="tab"] { border-radius: 8px !important; }
+html .vzi-pick-item { display: flex; align-items: flex-start; gap: 10px; padding: 11px 12px; border-radius: 10px; border: 1px solid hsl(var(--border)); background: hsl(var(--card)); cursor: pointer; transition: border-color .15s, background-color .15s; min-width: 0; }
+html .vzi-pick-item:hover { border-color: hsl(var(--input)); }
+html .vzi-pick-item[data-on] { border-color: hsl(var(--primary) / .55); background: hsl(var(--primary) / .06); }
+html.vp-seller body [role="dialog"].vzi-dlg.vzi-dlg.vzi-dlg, html body [role="dialog"].vzi-dlg.vzi-dlg.vzi-dlg { border-radius: 16px !important; }
+html.vp-seller body .vzi-dlg.vzi-dlg input.vp-field:not([type="checkbox"]):not([type="radio"]) { height: 42px !important; border-radius: 10px !important; }

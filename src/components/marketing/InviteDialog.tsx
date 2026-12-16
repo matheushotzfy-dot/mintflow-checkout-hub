@@ -1,3 +1,4 @@
+import "@/styles/vz-integracoes.css";
 import { useEffect, useMemo, useState } from "react";
 import { Handshake, Loader2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -74,7 +75,7 @@ export function InviteDialog({ target, products, ownEmail, onOpenChange, onSave 
 
   return (
     <Dialog open={!!target} onOpenChange={(o) => { if (!busy) onOpenChange(o); }}>
-      <DialogContent className={cn(dialogShell, "co-dialog flex max-h-[min(92dvh,760px)] w-[calc(100vw-1rem)] max-w-[540px] flex-col")}>
+      <DialogContent className={cn(dialogShell, "vzi-dlg co-dialog flex max-h-[min(92dvh,760px)] w-[calc(100vw-1rem)] max-w-[540px] flex-col")}>
         <div className="co-head">
           <span className="co-head-icon" aria-hidden><Handshake className="h-5 w-5" /></span>
           <div className="min-w-0">

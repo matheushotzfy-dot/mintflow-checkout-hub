@@ -1,3 +1,4 @@
+import "@/styles/vz-integracoes.css";
 import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, ArrowLeft, Check, Eye, EyeOff, Loader2, LockKeyhole } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -161,7 +162,7 @@ export function ConnectDialog({ target, products, siblings, onOpenChange, onSave
 
   return (
     <Dialog open onOpenChange={(o) => { if (!busy) onOpenChange(o); }}>
-      <DialogContent className="kv-dialog cx-dialog">
+      <DialogContent className="kv-dialog cx-dialog vzi-dlg">
         <aside className="kv-rail">
           <div className="flex items-center gap-3.5 pr-12 min-[900px]:block min-[900px]:pr-0">
             <AppLogo app={app} className="h-12 w-16 min-[900px]:h-14 min-[900px]:w-[4.5rem]" />

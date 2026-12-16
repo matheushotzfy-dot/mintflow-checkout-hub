@@ -1,5 +1,5 @@
 /**
- * Peças das telas de Marketing no desenho da VetzPay (prefixo vzi-). Mesmas props das peças do kit do seller
+ * Peças das telas de Marketing no desenho da CoinPag (prefixo vzi-). Mesmas props das peças do kit do seller
  * que elas substituem nestas telas, para que as regras e os textos de cada tela continuem iguais.
  */
 import type { ReactNode } from "react";

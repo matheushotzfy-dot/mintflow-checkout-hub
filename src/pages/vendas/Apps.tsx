@@ -223,7 +223,7 @@ export default function Apps() {
 
       <Bar
         title="Apps"
-        text="Conecte as ferramentas que você já usa. A cada evento marcado, a VetzPay envia os dados da venda para o app, com novas tentativas se ele não responder."
+        text="Conecte as ferramentas que você já usa. A cada evento marcado, a CoinPag envia os dados da venda para o app, com novas tentativas se ele não responder."
       />
 
       {isError ? (

@@ -49,7 +49,7 @@ export function KeyNameDialog({ target, taken = [], onOpenChange, onSave }: {
 
   return (
     <Dialog open={!!target} onOpenChange={(o) => { if (!busy) onOpenChange(o); }}>
-      <DialogContent className={cn(dialogShell, "w-[calc(100vw-1rem)] max-w-[480px]")}>
+      <DialogContent className={cn(dialogShell, "vzi-dlg w-[calc(100vw-1rem)] max-w-[480px]")}>
         <DialogHead icon={head.icon} title={head.title} subtitle={head.subtitle} />
         <form onSubmit={(e) => { void submit(e); }} noValidate>
           <div className="space-y-2 px-6 py-6 sm:px-8">
@@ -110,7 +110,7 @@ export function SecretDialog({ value, onClose }: { value: RevealedKey | null; on
   return (
     <Dialog open={!!value} onOpenChange={() => { /* só fecha pelo botão: a chave não aparece de novo */ }}>
       <DialogContent
-        className={cn(dialogShell, "w-[calc(100vw-1rem)] max-w-[560px] [&>button]:hidden")}
+        className={cn(dialogShell, "vzi-dlg w-[calc(100vw-1rem)] max-w-[560px] [&>button]:hidden")}
         onInteractOutside={(e) => e.preventDefault()}
         onEscapeKeyDown={(e) => e.preventDefault()}
       >

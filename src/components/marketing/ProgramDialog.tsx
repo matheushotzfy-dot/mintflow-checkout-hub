@@ -1,3 +1,4 @@
+import "@/styles/vz-integracoes.css";
 import { useEffect, useState } from "react";
 import { Loader2, Users } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -60,7 +61,7 @@ export function ProgramDialog({ product, onOpenChange, onSave }: {
 
   return (
     <Dialog open={!!product} onOpenChange={(o) => { if (!busy) onOpenChange(o); }}>
-      <DialogContent className={cn(dialogShell, "flex max-h-[min(92dvh,760px)] w-[calc(100vw-1rem)] max-w-[560px] flex-col")}>
+      <DialogContent className={cn(dialogShell, "vzi-dlg flex max-h-[min(92dvh,760px)] w-[calc(100vw-1rem)] max-w-[560px] flex-col")}>
         <DialogHead icon={<Users className="h-5 w-5" />} title="Programa de afiliados" subtitle={product?.name ?? ""} />
         <form onSubmit={(e) => { void submit(e); }} className="flex min-h-0 flex-1 flex-col" noValidate>
           <div className="min-h-0 flex-1 space-y-7 overflow-y-auto px-6 py-6 sm:px-8">

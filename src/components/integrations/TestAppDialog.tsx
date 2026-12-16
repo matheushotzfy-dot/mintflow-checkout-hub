@@ -1,3 +1,4 @@
+import "@/styles/vz-integracoes.css";
 import { useEffect, useState } from "react";
 import { CheckCircle2, FlaskConical, Loader2, XCircle } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -25,7 +26,7 @@ export function TestAppDialog({ target, onClose, onRun }: { target: TestTarget |
 
   return (
     <Dialog open={!!target} onOpenChange={(o) => { if (!o && phase !== "run") onClose(); }}>
-      <DialogContent className={cn(dialogShell, "w-[calc(100vw-1rem)] max-w-[520px]")}>
+      <DialogContent className={cn(dialogShell, "vzi-dlg w-[calc(100vw-1rem)] max-w-[520px]")}>
         <DialogHead icon={<FlaskConical className="h-5 w-5" />} title={blocked ? `Teste do ${target?.app.name ?? ""}` : `Testar ${target?.app.name ?? ""}`} subtitle={target?.productLabel} />
         <div className="space-y-4 px-6 py-6 sm:px-8" aria-live="polite">
           {phase === "ask" && blocked && (
