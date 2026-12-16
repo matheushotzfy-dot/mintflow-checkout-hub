@@ -25,7 +25,7 @@ export function Curriculum({ modules, done, activeId, onSelect }: Props) {
   }
 
   return (
-    <ul className="divide-y divide-white/[0.06]">
+    <ul className="divide-y divide-border">
       {modules.map((mod, i) => {
         const prog = progressOf(mod.lessons, done);
         const isOpen = !!open[mod.id];
@@ -35,11 +35,11 @@ export function Curriculum({ modules, done, activeId, onSelect }: Props) {
               type="button"
               onClick={() => setOpen((o) => ({ ...o, [mod.id]: !o[mod.id] }))}
               aria-expanded={isOpen}
-              className="flex w-full items-center gap-3 px-5 py-4 text-left transition-colors hover:bg-white/[0.03] focus-visible:bg-white/[0.04] focus-visible:outline-none"
+              className="flex w-full items-center gap-3 px-5 py-4 text-left transition-colors hover:bg-muted/60 focus-visible:bg-muted focus-visible:outline-none"
             >
               <span className="min-w-0 flex-1">
-                <span className="block text-[12.5px] font-medium text-muted-foreground">Módulo {i + 1}</span>
-                <span className="mt-0.5 block text-[15px] font-bold leading-snug text-foreground">{mod.title}</span>
+                <span className="block font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground">Módulo {String(i + 1).padStart(2, "0")}</span>
+                <span className="mt-0.5 block text-[14px] font-medium leading-snug text-foreground">{mod.title}</span>
               </span>
               <span className={cn("shrink-0 text-[12.5px] font-semibold tabular-nums", prog.total > 0 && prog.done === prog.total ? "text-primary" : "text-muted-foreground")}>
                 {prog.done}/{prog.total}
@@ -60,25 +60,25 @@ export function Curriculum({ modules, done, activeId, onSelect }: Props) {
                         onClick={() => onSelect(lesson.id)}
                         aria-current={active ? "true" : undefined}
                         className={cn(
-                          "relative flex w-full items-start gap-3 py-3 pl-5 pr-5 text-left transition-colors focus-visible:outline-none focus-visible:bg-white/[0.05]",
-                          active ? "bg-primary/10" : "hover:bg-white/[0.03]",
+                          "relative flex w-full items-start gap-3 py-3 pl-5 pr-5 text-left transition-colors focus-visible:outline-none focus-visible:bg-muted",
+                          active ? "bg-muted" : "hover:bg-muted/60",
                         )}
                       >
-                        {active && <span aria-hidden className="absolute inset-y-0 left-0 w-[3px] bg-primary" />}
+                        {active && <span aria-hidden className="absolute inset-y-2 left-0 w-[2px] rounded-full bg-primary" />}
                         <span
                           aria-hidden
                           className={cn(
-                            "mt-0.5 grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full",
-                            isDone ? "bg-primary text-primary-foreground" : active ? "bg-primary/20 text-primary" : "bg-white/[0.07] text-muted-foreground",
+                            "mt-0.5 grid h-[20px] w-[20px] shrink-0 place-items-center rounded-[6px]",
+                            isDone ? "bg-primary text-primary-foreground" : active ? "bg-primary/20 text-primary" : "bg-muted text-muted-foreground",
                           )}
                         >
                           {isDone ? <Check className="h-3 w-3" strokeWidth={3.5} /> : <Play className="ml-px h-2.5 w-2.5 fill-current" />}
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className={cn("block text-[14.5px] leading-snug", active ? "font-bold text-foreground" : "font-medium text-foreground/85")}>{lesson.title}</span>
+                          <span className={cn("block text-[13.5px] leading-snug", active ? "font-semibold text-foreground" : "font-medium text-foreground/85")}>{lesson.title}</span>
                           {(dur || isDone) && (
                             <span className="mt-0.5 block text-[12.5px] text-muted-foreground">
-                              {isDone ? "Concluída" : ""}{isDone && dur ? " · " : ""}{dur}
+                              {isDone ? "Concluída" : ""}{isDone && dur ? ", " : ""}{dur}
                             </span>
                           )}
                         </span>

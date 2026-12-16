@@ -116,7 +116,7 @@ export function CurriculumPanel(p: CurriculumPanelProps) {
       {p.modules.length === 0 && !p.creatingModule && (
         <div className="vp-sheet grid place-items-center px-6 py-12 text-center">
           <span className="grid h-14 w-14 place-items-center rounded-full bg-accent text-accent-foreground"><Layers className="h-6 w-6" /></span>
-          <p className="mt-4 text-[16px] font-extrabold tracking-[-0.02em] text-foreground">Comece pelo primeiro módulo</p>
+          <p className="mt-4 text-[16px] font-semibold tracking-[-0.02em] text-foreground">Comece pelo primeiro módulo</p>
           <p className="mt-1 max-w-[280px] text-[14px] leading-relaxed text-muted-foreground">Módulos agrupam as aulas. Depois de criar um, adicione as aulas dentro dele.</p>
           <button type="button" onClick={() => p.setCreatingModule(true)} className="vp-cta mt-5"><Plus className="h-[18px] w-[18px]" strokeWidth={2.4} />Criar módulo</button>
         </div>
@@ -151,7 +151,7 @@ export function CurriculumPanel(p: CurriculumPanelProps) {
                 >
                   <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-accent text-[13px] font-bold tabular-nums text-accent-foreground">{mi + 1}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="line-clamp-2 break-words font-heading text-[16px] font-extrabold leading-tight tracking-[-0.02em] text-foreground">{mod.title}</span>
+                    <span className="line-clamp-2 break-words font-heading text-[16px] font-semibold leading-tight tracking-[-0.02em] text-foreground">{mod.title}</span>
                     <span className="mt-0.5 block text-[13px] text-muted-foreground">
                       {mod.lessons.length === 0 ? "Nenhuma aula" : `${mod.lessons.length} ${mod.lessons.length === 1 ? "aula" : "aulas"}, ${withVideo} com vídeo`}
                     </span>

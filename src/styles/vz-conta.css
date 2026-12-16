@@ -537,3 +537,97 @@ html .vzm-mb-search input { flex: 1; min-width: 0; height: 100%; border: 0 !impo
 .vzm-mb-empty strong { font-weight: 600; color: hsl(var(--foreground)); }
 .vzm-mb-account { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 2px 0 8px; padding: 6px 12px; border: 1px solid hsl(var(--border)); border-radius: 8px; font-size: 13px; }
 .vzm-mb-account b { font-family: 'Geist Mono', ui-monospace, monospace; font-weight: 500; color: hsl(var(--foreground)); }
+
+/* ═══ Certificado público ═══ */
+.vzm-cert-page { min-height: 100dvh; padding: 32px 16px; background: hsl(var(--background)); color: hsl(var(--foreground)); }
+.vzm-cert-wrap { max-width: 980px; margin: 0 auto; }
+.vzm-cert-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.vzm-cert-ok { display: inline-flex; align-items: center; gap: 8px; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11.5px; letter-spacing: 0.05em; text-transform: uppercase; color: hsl(var(--success)); }
+.vzm-cert-ok svg { width: 15px; height: 15px; }
+.vzm-cert-print { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 10px !important; border: 1px solid hsl(var(--border)); background: hsl(var(--muted)); font-size: 13px; font-weight: 500; color: hsl(var(--foreground)); }
+.vzm-cert-print:hover { border-color: hsl(var(--muted-foreground) / .45); }
+/* A folha do certificado é sempre papel claro (é o que vai para a impressora). */
+.vzm-cert { display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; border-radius: 14px; background: #FCFCFE; color: #12111C; border: 1px solid #E4E3EE; }
+@media (min-width: 820px) { .vzm-cert { grid-template-columns: minmax(0, 1fr) 260px; min-height: 520px; } }
+.vzm-cert-main { position: relative; display: flex; flex-direction: column; justify-content: center; padding: 40px 32px; background: radial-gradient(600px 260px at 0% 0%, rgba(124, 92, 255, .10), transparent 70%); }
+@media (min-width: 820px) { .vzm-cert-main { padding: 56px 56px; } }
+.vzm-cert-main::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: #6E4BFF; }
+.vzm-cert-kicker { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #5B3BF5; }
+.vzm-cert-name { margin-top: 18px; font-size: clamp(30px, 5vw, 46px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.05; }
+.vzm-cert-text { margin-top: 18px; font-size: 15px; color: #55546A; }
+.vzm-cert-text b { color: #12111C; font-weight: 600; }
+.vzm-cert-course { margin-top: 6px; font-size: clamp(20px, 3vw, 26px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+.vzm-cert-sign { margin-top: 44px; max-width: 320px; }
+.vzm-cert-sign span { display: block; height: 1px; background: #CFCEDC; }
+.vzm-cert-sign p { margin-top: 8px; font-size: 12px; line-height: 1.5; color: #6B6A80; }
+.vzm-cert-side { display: grid; align-content: start; gap: 0; border-top: 1px solid #E4E3EE; background: #F5F4FA; }
+@media (min-width: 820px) { .vzm-cert-side { border-top: 0; border-left: 1px solid #E4E3EE; padding-top: 32px; } }
+.vzm-cert-side > div { padding: 14px 22px; border-bottom: 1px solid #E4E3EE; }
+.vzm-cert-side > div:last-child { border-bottom: 0; }
+.vzm-cert-side dt { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: #77768C; }
+.vzm-cert-side dd { margin-top: 4px; font-size: 14px; font-weight: 500; color: #12111C; overflow-wrap: anywhere; }
+.vzm-cert-code { font-family: 'Geist Mono', ui-monospace, monospace; letter-spacing: 0.04em; }
+.vzm-cert-url { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px !important; color: #55546A !important; }
+.vzm-cert-missing { max-width: 420px; display: grid; justify-items: start; gap: 10px; }
+.vzm-cert-missing h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+.vzm-cert-missing p { font-size: 14px; line-height: 1.6; color: hsl(var(--muted-foreground)); }
+.vzm-cert-missing code { font-family: 'Geist Mono', ui-monospace, monospace; color: hsl(var(--foreground)); }
+@media print { .vzm-cert-page { padding: 0; background: #fff; } .vzm-cert { border: 0; border-radius: 0; } }
+
+/* Telas cheias do construtor e das estatísticas: botões redondos do kit viram quadrados de 10px. */
+html.vp-seller .vzm .vp-orb { width: 36px; height: 36px; border-radius: 10px !important; }
+
+/* ═══ Popup de verificação (KYC) ═══ */
+html [role="dialog"].vzm-kv { display: flex; flex-direction: column; gap: 0; width: min(760px, calc(100vw - 24px)); max-width: none; max-height: min(820px, 94dvh); padding: 0; overflow: hidden; border-radius: 14px !important; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); }
+@media (max-width: 639px) { html [role="dialog"].vzm-kv { width: 100vw; height: 100dvh; max-height: none; left: 0; top: 0; transform: none; border-radius: 0 !important; } }
+.vzm-kv .vp-cta, .vzm-kv .vp-ghost { border-radius: 10px !important; height: 38px; font-size: 13.5px; box-shadow: none; }
+.vzm-kv .vp-ghost { background: hsl(var(--muted)); }
+.vzm-kv-head { flex: none; padding: 20px 20px 0; border-bottom: 1px solid hsl(var(--border)); }
+@media (min-width: 640px) { .vzm-kv-head { padding: 22px 24px 0; } }
+.vzm-kv-icon { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; border-radius: 10px; background: hsl(var(--accent)); color: hsl(var(--accent-foreground)); }
+.vzm-kv-icon svg { width: 18px; height: 18px; }
+.vzm-kv-title { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; color: hsl(var(--foreground)); }
+.vzm-kv-sub { margin-top: 3px; font-size: 13px; color: hsl(var(--muted-foreground)); }
+.vzm-kv-progress { display: flex; align-items: center; gap: 12px; margin-top: 16px; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11.5px; color: hsl(var(--muted-foreground)); }
+.vzm-kv-bar { display: flex; flex: 1; gap: 4px; }
+.vzm-kv-bar i { flex: 1; height: 3px; border-radius: 3px; background: hsl(var(--muted)); transition: background-color .2s ease; }
+.vzm-kv-bar i[data-on] { background: hsl(var(--primary)); }
+.vzm-kv-steps { display: flex; gap: 2px; margin-top: 12px; overflow-x: auto; scrollbar-width: none; }
+.vzm-kv-steps::-webkit-scrollbar { display: none; }
+html .vzm-kv-step { position: relative; display: flex; align-items: center; gap: 10px; flex-shrink: 0; padding: 10px 14px 12px 4px; border-radius: 0 !important; background: transparent; color: hsl(var(--muted-foreground)); }
+.vzm-kv-step[aria-current="step"]::after { content: ""; position: absolute; left: 4px; right: 14px; bottom: -1px; height: 2px; border-radius: 2px; background: hsl(var(--primary)); }
+.vzm-kv-step:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: -2px; }
+.vzm-kv-step-mark { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; border: 1px solid hsl(var(--border)); font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; }
+.vzm-kv-step-mark svg { width: 14px; height: 14px; }
+.vzm-kv-step[data-done] .vzm-kv-step-mark { border-color: transparent; background: hsl(var(--success) / .15); color: hsl(var(--success)); }
+.vzm-kv-step[aria-current="step"] .vzm-kv-step-mark { border-color: hsl(var(--primary)); color: hsl(var(--primary)); }
+.vzm-kv-step-name { display: block; font-size: 13.5px; font-weight: 500; color: hsl(var(--foreground)); }
+.vzm-kv-step-state { display: block; font-size: 11.5px; }
+.vzm-kv-body { flex: 1; min-height: 0; overflow-y: auto; padding: 20px; }
+@media (min-width: 640px) { .vzm-kv-body { padding: 22px 24px; } }
+.vzm-kv-reject { margin-bottom: 16px; padding: 10px 12px; border-radius: 10px; background: hsl(var(--destructive) / .1); color: hsl(var(--destructive)); font-size: 13.5px; line-height: 1.5; }
+.vzm-kv-reject b { font-weight: 600; }
+.vzm-kv-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; animation: vzm-piece .18s ease both; }
+@media (min-width: 680px) { .vzm-kv-stage { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; gap: 20px; } }
+.vzm-kv .vzm-doc { display: flex; flex-direction: column; align-items: stretch; gap: 12px; padding: 0; border: 0; }
+.vzm-kv .vzm-doc-media { width: 100%; aspect-ratio: 4 / 3; grid-row: auto; }
+.vzm-kv .vzm-doc-ph { gap: 8px; font-size: 13px; }
+.vzm-kv .vzm-doc-ph svg { width: 24px; height: 24px; }
+.vzm-kv .vzm-doc-drop-main { font-size: 14px; font-weight: 500; }
+.vzm-kv .vzm-doc-drop-sub { display: block; font-size: 12px; color: hsl(var(--muted-foreground)); }
+.vzm-kv .vzm-doc-acts { justify-content: flex-start; }
+.vzm-kv .kv-guide { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 14px; border-radius: 12px; border: 1px solid hsl(var(--border)); background: hsl(var(--muted) / .35); }
+.vzm-kv .kv-sketch { max-width: 200px; }
+.vzm-kv .kv-rules { font-size: 13px; }
+.vzm-kv .kv-rules svg { color: hsl(var(--success)); }
+.vzm-kv-private { display: flex; align-items: flex-start; gap: 8px; margin-top: 16px; font-size: 12px; line-height: 1.5; color: hsl(var(--muted-foreground)); }
+.vzm-kv-private svg { width: 14px; height: 14px; margin-top: 1px; flex-shrink: 0; }
+.vzm-kv-done { display: grid; justify-items: center; gap: 14px; padding: 24px 8px; text-align: center; }
+.vzm-kv-done-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: hsl(var(--success) / .14); color: hsl(var(--success)); }
+.vzm-kv-done-icon svg { width: 24px; height: 24px; }
+.vzm-kv-done p { max-width: 440px; font-size: 14.5px; line-height: 1.6; color: hsl(var(--foreground)); }
+.vzm-kv-done ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.vzm-kv-done li { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; border-radius: 6px; border: 1px solid hsl(var(--border)); font-size: 12.5px; }
+.vzm-kv-done li svg { width: 13px; height: 13px; color: hsl(var(--success)); }
+.vzm-kv-foot { display: flex; flex: none; align-items: center; gap: 8px; padding: 12px 20px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid hsl(var(--border)); }
+@media (min-width: 640px) { .vzm-kv-foot { padding: 12px 24px; } }

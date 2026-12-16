@@ -40,7 +40,7 @@ export default function StudentPreviewPanel({ course, modules, selectedLessonId,
     <div className={cn("flex min-h-0 flex-1 flex-col", className)}>
       <div className="flex items-center justify-between gap-3 border-b border-border py-4 pl-5 pr-14">
         <div className="min-w-0">
-          <h2 className="font-heading text-[17px] font-extrabold leading-tight tracking-[-0.02em] text-foreground">Prévia do aluno</h2>
+          <h2 className="font-heading text-[17px] font-semibold leading-tight tracking-[-0.02em] text-foreground">Prévia do aluno</h2>
           <p className="text-[13px] text-muted-foreground">{course.is_published ? "Publicada" : "Rascunho, só você vê"}</p>
         </div>
         <div role="group" aria-label="Tamanho da prévia" className="flex shrink-0 items-center gap-1 rounded-full bg-muted p-1">
