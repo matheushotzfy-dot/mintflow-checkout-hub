@@ -5,6 +5,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { DialogHead, FieldHint, FieldLabel, FormSection, GroupBox, dialogShell } from "@/components/seller-ui/form";
 import { copyText } from "@/components/seller-ui/copy";
 import { cn } from "@/lib/utils";
+import "@/styles/vz-integracoes.css";
 import { ALL_EVENTS, EVENT_GROUPS, validateWebhookUrl } from "./webhookMeta";
 import type { SaveResult } from "./KeyDialogs";
 
@@ -118,14 +119,16 @@ export function WebhookSecretDialog({ value, onClose, onTest }: { value: Reveale
               ? "A chave anterior parou de valer agora. Coloque esta no seu servidor antes de receber os próximos eventos."
               : "Copie a chave de assinatura agora. Ela só aparece inteira desta vez e serve para conferir que cada evento veio da VetzPay."}
           </p>
-          <div>
-            <FieldLabel htmlFor="wh-secret">Chave de assinatura</FieldLabel>
-            <div className="flex items-center gap-2">
-              <input id="wh-secret" readOnly className="vp-field min-w-0 flex-1 font-mono !text-[13px]" value={value?.secret ?? ""} onFocus={(e) => e.currentTarget.select()} />
-              <button type="button" className="vp-pill !h-12 shrink-0 bg-accent !px-4 text-accent-foreground hover:!bg-accent" onClick={async () => { if (value && (await copyText(value.secret, "Chave copiada."))) setCopied(true); }}>
-                {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}{copied ? "Copiada" : "Copiar"}
+          <div className="vzi-secret">
+            <div className="vzi-secret-head">
+              <span id="wh-secret-label"><span className="vzi-dot" data-tone="live" aria-hidden />Chave de assinatura</span>
+              <button type="button" className="vzi-copy" onClick={async () => { if (value && (await copyText(value.secret, "Chave copiada."))) setCopied(true); }}>
+                {copied ? <Check /> : <Copy />}{copied ? "Copiada" : "Copiar"}
               </button>
             </div>
+            <p id="wh-secret" aria-labelledby="wh-secret-label" className="vzi-secret-val" onClick={(e) => { const r = document.createRange(); r.selectNodeContents(e.currentTarget); const sel = window.getSelection(); sel?.removeAllRanges(); sel?.addRange(r); }}>
+              <span>whsec_</span>{(value?.secret ?? "").replace(/^whsec_/, "")}
+            </p>
           </div>
         </div>
         <div className="flex flex-col-reverse gap-2 border-t border-border bg-card px-6 py-4 sm:flex-row sm:justify-end sm:px-8">

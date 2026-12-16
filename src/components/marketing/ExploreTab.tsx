@@ -1,11 +1,9 @@
 import { useMemo, useState } from "react";
+import { FilterPills, EmptyPanel, SearchField } from "@/components/marketing/mkKit";
 import { Check, Link2, Loader2, Search, Store } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Money } from "@/components/home/Money";
 import { DELIVERY_LABELS } from "@/components/products/productPresentation";
-import { EmptyPanel } from "@/components/seller-ui/EmptyPanel";
-import { FilterPills } from "@/components/seller-ui/FilterPills";
-import { SearchField } from "@/components/seller-ui/SearchField";
 import { cn } from "@/lib/utils";
 import { COMMISSION_DEFAULT, commissionOf, type AffiliateLink, type CatalogProduct } from "./affiliateMeta";
 
@@ -55,7 +53,7 @@ export function ExploreTab(p: ExploreTabProps) {
   }, [p.products, q, sort, kind]);
 
   if (p.error) {
-    return <section className="vp-sheet"><EmptyPanel title="Não foi possível carregar os produtos" text="Confira sua conexão e tente de novo." action={<button type="button" className="vp-ghost" onClick={p.onRetry}>Tentar de novo</button>} /></section>;
+    return <section className="vzi-panel"><EmptyPanel title="Não foi possível carregar os produtos" text="Confira sua conexão e tente de novo." action={<button type="button" className="vzi-btn" onClick={p.onRetry}>Tentar de novo</button>} /></section>;
   }
 
   return (
@@ -74,14 +72,14 @@ export function ExploreTab(p: ExploreTabProps) {
       </div>}
 
       {p.loading && p.products.length === 0 ? (
-        <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 6 }, (_, i) => <li key={i} className="vp-skel h-[340px] !rounded-[22px]" />)}</ul>
+        <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 6 }, (_, i) => <li key={i} className="vzi-skel h-[340px] !rounded-[14px]" />)}</ul>
       ) : shown.length === 0 ? (
-        <section className="vp-sheet">
+        <section className="vzi-panel">
           <EmptyPanel
             icon={<Store className="h-7 w-7" strokeWidth={1.8} />}
             title={p.products.length === 0 ? "Ainda não há produtos para divulgar" : "Nenhum produto encontrado"}
             text={p.products.length === 0 ? "Quando outros vendedores abrirem o programa de afiliados, os produtos aparecem aqui." : "Tente outro nome ou limpe o filtro."}
-            action={p.products.length > 0 ? <button type="button" className="vp-ghost" onClick={() => { setQ(""); setKind("all"); }}>Limpar filtros</button> : undefined}
+            action={p.products.length > 0 ? <button type="button" className="vzi-btn" onClick={() => { setQ(""); setKind("all"); }}>Limpar filtros</button> : undefined}
           />
         </section>
       ) : (
@@ -90,27 +88,27 @@ export function ExploreTab(p: ExploreTabProps) {
             const link = p.linkByProduct.get(x.id);
             const c = pct(x);
             return (
-              <li key={x.id} className="vp-sheet flex flex-col overflow-hidden">
-                <div className="relative aspect-[16/9] w-full bg-muted">
+              <li key={x.id} className="vzi-panel flex flex-col">
+                <div className="relative aspect-[16/9] w-full border-b border-border bg-muted">
                   {x.image_url ? <img src={x.image_url} alt="" loading="lazy" className="h-full w-full object-cover" /> : (
-                    <span aria-hidden className="grid h-full w-full place-items-center bg-accent text-[40px] font-extrabold tracking-[-0.04em] text-accent-foreground/60">{x.name.slice(0, 2).toUpperCase()}</span>
+                    <span aria-hidden className="vzi-mono grid h-full w-full place-items-center bg-[hsl(var(--primary)/.08)] text-[34px] font-semibold text-accent-foreground/50">{x.name.slice(0, 2).toUpperCase()}</span>
                   )}
-                  <span className="absolute left-3.5 top-3.5 inline-flex h-8 items-center rounded-full bg-card px-3.5 text-[13px] font-extrabold text-accent-foreground shadow-sm ring-1 ring-primary/30">{c}% de comissão</span>
+                  <span className="vzi-badge absolute left-3 top-3 !bg-[hsl(var(--card))] !text-[hsl(var(--accent-foreground))]" data-plain>{c}% de comissão</span>
                 </div>
                 <div className="flex flex-1 flex-col p-5">
-                  <h3 className="line-clamp-2 text-[16.5px] font-extrabold leading-snug tracking-[-0.02em] text-foreground">{x.name}</h3>
+                  <h3 className="line-clamp-2 text-[15px] font-semibold leading-snug text-foreground">{x.name}</h3>
                   <p className="mt-1 truncate text-[13px] text-muted-foreground">{x.display_name ? `Por ${x.display_name}` : "Produtor verificado"}</p>
                   {x.delivery_type && <p className="mt-0.5 text-[12.5px] text-muted-foreground">{DELIVERY_LABELS[x.delivery_type] ?? x.delivery_type}</p>}
                   <dl className="mt-4 grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3">
-                    <div><dt className="text-[12.5px] text-muted-foreground">Preço</dt><dd className="mt-0.5 text-[17px] font-extrabold tracking-[-0.03em] text-foreground"><Money value={x.price} centsClassName="opacity-70" /></dd></div>
-                    <div><dt className="text-[12.5px] text-muted-foreground">Você ganha até</dt><dd className="mt-0.5 text-[17px] font-extrabold tracking-[-0.03em] vp-green-ink"><Money value={commissionOf(x.price, c)} centsClassName="opacity-70" /></dd></div>
+                    <div><dt className="vzi-label">Preço</dt><dd className="mt-0.5 text-[15px] font-semibold text-foreground"><Money value={x.price} centsClassName="opacity-70" /></dd></div>
+                    <div><dt className="vzi-label">Você ganha até</dt><dd className="mt-0.5 text-[15px] font-semibold text-[hsl(var(--accent-foreground))]"><Money value={commissionOf(x.price, c)} centsClassName="opacity-70" /></dd></div>
                   </dl>
                   <p className="mt-1.5 text-[12px] leading-snug text-muted-foreground">Por venda, antes das taxas.</p>
                   <div className="mt-auto pt-5">
                     {link ? (
-                      <button type="button" className="vp-ghost w-full justify-center" onClick={() => p.onSeeLink(x)}><Check className="h-4 w-4" />Copiar meu link</button>
+                      <button type="button" className="vzi-btn w-full justify-center" onClick={() => p.onSeeLink(x)}><Check className="h-4 w-4" />Copiar meu link</button>
                     ) : (
-                      <button type="button" className={cn("vp-cta w-full justify-center")} disabled={p.busyProductId === x.id} onClick={() => p.onAffiliate(x)}>
+                      <button type="button" data-v="primary" className="vzi-btn w-full" disabled={p.busyProductId === x.id} onClick={() => p.onAffiliate(x)}>
                         {p.busyProductId === x.id ? <><Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" />Criando link…</> : <><Link2 className="h-4 w-4" />Quero divulgar</>}
                       </button>
                     )}

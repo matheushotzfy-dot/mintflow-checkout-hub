@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import "@/styles/vz-integracoes.css";
 import { Check, Copy, KeyRound, Loader2, Repeat2, ShieldAlert } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { DialogHead, FieldHint, FieldLabel, dialogShell } from "@/components/seller-ui/form";
@@ -115,15 +116,15 @@ export function SecretDialog({ value, onClose }: { value: RevealedKey | null; on
       >
         <DialogHead icon={<ShieldAlert className="h-5 w-5" />} title="Copie sua chave secreta" subtitle={value?.name} />
         <div className="space-y-5 px-6 py-6 sm:px-8">
-          <div className="overflow-hidden rounded-[18px] bg-[hsl(222_47%_8%)] text-white shadow-[inset_0_0_0_1px_hsl(0_0%_100%/.1)]">
-            <div className="flex items-center justify-between gap-3 px-4 pt-3.5">
-              <span className="text-[12.5px] font-semibold text-white/60">Chave secreta</span>
-              <button type="button" className="vp-r12 inline-flex h-9 items-center gap-2 bg-white/15 px-3 text-[13px] font-semibold text-white hover:bg-white/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white" onClick={() => { void copy("secret"); }}>
-                {copied === "secret" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}{copied === "secret" ? "Copiada" : "Copiar"}
+          <div className="vzi-secret">
+            <div className="vzi-secret-head">
+              <span><span className="vzi-dot" data-tone="live" aria-hidden />Chave secreta</span>
+              <button type="button" className="vzi-copy" onClick={() => { void copy("secret"); }}>
+                {copied === "secret" ? <Check /> : <Copy />}{copied === "secret" ? "Copiada" : "Copiar"}
               </button>
             </div>
-            <p id="secret-key" className="cursor-text break-all px-4 pb-4 pt-2 font-mono text-[12.5px] leading-relaxed" onClick={(e) => selectAll(e.currentTarget)}>
-              <span className="text-white/45">{prefix}</span>{secret.slice(prefix.length)}
+            <p id="secret-key" className="vzi-secret-val" onClick={(e) => selectAll(e.currentTarget)}>
+              <span>{prefix}</span>{secret.slice(prefix.length)}
             </p>
           </div>
 

@@ -17,7 +17,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useInvalidateAll, useWebhooks } from "@/hooks/useQueryData";
 import { Seo } from "@/components/Seo";
-import { EmptyPanel } from "@/components/seller-ui/EmptyPanel";
+import { Bar, Empty, Skel } from "@/components/integrations/vzi";
 import { EndpointDialog, WebhookSecretDialog, type EndpointTarget, type EndpointValues, type RevealedSecret } from "@/components/integrations/EndpointDialog";
 import { EndpointList } from "@/components/integrations/EndpointList";
 import { EndpointDetail, type EndpointTab } from "@/components/integrations/EndpointDetail";
@@ -174,40 +174,40 @@ export default function Webhooks() {
   const canCreate = hooks.length < MAX_ENDPOINTS;
 
   return (
-    <div className="vp-fade space-y-5 pb-6 md:space-y-6">
-      <Seo title="Webhooks | VetzPay" description="Receba pagamentos, reembolsos e saques no seu sistema, em tempo real." path="/integracoes?tab=webhooks" noindex />
+    <div className="vzi vzi-in space-y-5">
+      <Seo title="Webhooks | VetzPay" description="Receba pagamentos, reembolsos e saques no seu sistema." path="/integracoes?tab=webhooks" noindex />
 
-      {!noEndpoints && (
-        <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-          <div className="min-w-0">
-            <h1 className="font-heading text-[26px] font-extrabold leading-tight tracking-[-0.035em] text-foreground md:text-[30px]">Webhooks</h1>
-            <p className="mt-1 max-w-[60ch] text-[14.5px] leading-relaxed text-muted-foreground">A cada venda, reembolso ou saque, avisamos o endereço que você cadastrar. Se ele não responder, tentamos de novo.</p>
-          </div>
-          {canCreate
-            ? <button type="button" className="vp-cta" onClick={() => setTarget({ mode: "create" })}><Plus className="h-[18px] w-[18px]" strokeWidth={2.4} />Novo endpoint</button>
-            : <p className="text-[13px] text-muted-foreground">Limite de {MAX_ENDPOINTS} endpoints atingido.</p>}
-        </header>
-      )}
-      {noEndpoints && <h1 className="sr-only">Webhooks</h1>}
+      <Bar
+        title="Webhooks"
+        text="A cada venda, reembolso ou saque, enviamos um POST assinado para o endereço que você cadastrar. Se ele não responder, tentamos de novo."
+        actions={noEndpoints || configsError ? undefined : canCreate
+          ? <button type="button" className="vzi-btn" data-v="primary" onClick={() => setTarget({ mode: "create" })}><Plus strokeWidth={2.4} />Novo endpoint</button>
+          : <p className="text-[12.5px] text-muted-foreground">Limite de {MAX_ENDPOINTS} endpoints atingido.</p>}
+      />
 
       {configsError ? (
-        <section className="vp-sheet">
-          <EmptyPanel icon={<AlertCircle className="h-7 w-7" strokeWidth={1.8} />} title="Não foi possível carregar os endpoints" text="Confira sua conexão e tente de novo. Seus endpoints continuam salvos." action={<button type="button" className="vp-ghost" onClick={() => { void refetchConfigs(); }}>Tentar de novo</button>} />
+        <section className="vzi-panel">
+          <Empty icon={<AlertCircle aria-hidden />} title="Não foi possível carregar os endpoints" text="Confira sua conexão e tente de novo. Seus endpoints continuam salvos.">
+            <button type="button" className="vzi-btn" onClick={() => { void refetchConfigs(); }}>Tentar de novo</button>
+          </Empty>
         </section>
       ) : loadingConfigs ? (
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-[340px_minmax(0,1fr)]" aria-busy="true">
-          <div className="vp-skel h-[220px] !rounded-[22px]" />
-          <div className="vp-skel h-[420px] !rounded-[22px]" />
-        </div>
+        <div className="vzi-split" aria-busy="true"><Skel h={260} className="!rounded-[14px]" /><Skel h={440} className="!rounded-[14px]" /></div>
       ) : noEndpoints ? (
         <WebhookWelcome onCreate={() => setTarget({ mode: "create" })} />
       ) : (
-        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[340px_minmax(0,1fr)]">
-          <div className={opened ? "hidden xl:block xl:sticky xl:top-4" : "xl:sticky xl:top-4"}>
-            <EndpointList rows={hooks} pulses={pulses.data} selectedId={selected?.id ?? null} onSelect={select} />
+        <div className="vzi-split">
+          <div className={opened ? "vzi-only-xl vzi-split-sticky" : "vzi-split-sticky"}>
+            <section className="vzi-panel">
+              <div className="vzi-panel-head">
+                <h3>Endpoints</h3>
+                <span className="vzi-mono text-[11.5px] text-muted-foreground">{hooks.length}/{MAX_ENDPOINTS}</span>
+              </div>
+              <EndpointList rows={hooks} pulses={pulses.data} selectedId={selected?.id ?? null} onSelect={select} />
+            </section>
           </div>
 
-          <div className={opened ? "min-w-0" : "hidden min-w-0 xl:block"}>
+          <div className={opened ? "min-w-0" : "vzi-only-xl min-w-0"}>
           {selected && (
             <EndpointDetail
               key={selected.id}

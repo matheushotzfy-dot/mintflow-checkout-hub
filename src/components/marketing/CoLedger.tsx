@@ -1,8 +1,8 @@
 import { useState } from "react";
+import { StatusPill } from "@/components/marketing/mkKit";
 import { Check, Copy, MoreHorizontal, Pencil, RotateCcw, Trash2, LogOut, X } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Pager } from "@/components/seller-ui/Pager";
-import { StatusPill } from "@/components/seller-ui/tx";
 import { SellerMenuItem, sellerMenuContent } from "@/components/seller-ui/menu";
 import { cn, formatCurrency } from "@/lib/utils";
 import { STATE_META, coState, type CoDirection, type CoProduction } from "./coproMeta";
@@ -43,9 +43,9 @@ export function CoLedger(p: CoLedgerProps) {
   const shown = p.rows.slice((current - 1) * PAGE, current * PAGE);
 
   return (
-    <section className="vp-sheet overflow-hidden" aria-label="Coproduções">
+    <section className="vzi-panel" aria-label="Coproduções">
       <div role="table" aria-label="Coproduções">
-        <div role="row" className={cn("hidden border-b border-border bg-muted/50 px-7 py-2.5 text-[12.5px] font-semibold text-muted-foreground lg:grid lg:items-center lg:gap-4", COLS)}>
+        <div role="row" className={cn("hidden border-b border-border bg-muted/30 px-7 py-2.5 vzi-mono text-[10.5px] uppercase tracking-[0.06em] text-muted-foreground lg:grid lg:items-center lg:gap-4", COLS)}>
           <span role="columnheader">Parceiro</span><span role="columnheader">Produto</span><span role="columnheader">Sua parte</span><span role="columnheader">Situação</span><span role="columnheader" className="text-right">Ações</span>
         </div>
         <ul>
@@ -58,7 +58,7 @@ export function CoLedger(p: CoLedgerProps) {
             return (
               <li key={r.cp.id} role="row" className={cn("grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 border-t border-border px-5 py-4 first:border-t-0 sm:px-7 lg:gap-4", COLS, busy && "opacity-60")}>
                 <span role="cell" className="col-start-1 row-start-1 flex min-w-0 items-center gap-3.5">
-                  <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent text-[13px] font-extrabold text-accent-foreground">{r.partner.replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase() || "CP"}</span>
+                  <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent text-[13px] font-semibold text-accent-foreground">{r.partner.replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase() || "CP"}</span>
                   <span className="min-w-0">
                     <span className="block truncate text-[14.5px] font-bold text-foreground">{r.partner}</span>
                     <span className="block text-[12.5px] text-muted-foreground">{r.dir === "sent" ? "Enviado" : "Recebido"} em {dayLabel(r.cp.created_at)}</span>
@@ -68,13 +68,13 @@ export function CoLedger(p: CoLedgerProps) {
                 <span role="cell" className="col-start-2 row-start-1 justify-self-end lg:col-start-5 lg:row-start-1">
                   {answer ? (
                     <span className="hidden items-center gap-2 lg:flex">
-                      <button type="button" className="vp-cta !h-10 !px-4" disabled={busy} onClick={() => p.onAccept(r)}><Check className="h-4 w-4" strokeWidth={2.4} />Aceitar</button>
-                      <button type="button" className="vp-ghost !h-10 !px-4" disabled={busy} onClick={() => p.onReject(r)}>Recusar</button>
+                      <button type="button" data-v="primary" data-size="sm" className="vzi-btn" disabled={busy} onClick={() => p.onAccept(r)}><Check className="h-4 w-4" strokeWidth={2.4} />Aceitar</button>
+                      <button type="button" data-size="sm" className="vzi-btn" disabled={busy} onClick={() => p.onReject(r)}>Recusar</button>
                     </span>
                   ) : hasMenu ? (
                     <span className="flex items-center gap-2">
-                      {r.dir === "sent" && r.cp.status === "pending" && <button type="button" className="vp-ghost hidden !h-10 !px-4 sm:inline-flex" disabled={busy} onClick={() => p.onEdit(r)}>Alterar divisão</button>}
-                      {r.dir === "sent" && r.cp.status === "rejected" && <button type="button" className="vp-ghost hidden !h-10 !px-4 sm:inline-flex" disabled={busy} onClick={() => p.onReinvite(r)}>Convidar de novo</button>}
+                      {r.dir === "sent" && r.cp.status === "pending" && <button type="button" data-size="sm" className="vzi-btn hidden sm:inline-flex" disabled={busy} onClick={() => p.onEdit(r)}>Alterar divisão</button>}
+                      {r.dir === "sent" && r.cp.status === "rejected" && <button type="button" data-size="sm" className="vzi-btn hidden sm:inline-flex" disabled={busy} onClick={() => p.onReinvite(r)}>Convidar de novo</button>}
                       <RowMenu r={r} {...p} />
                     </span>
                   ) : null}
@@ -90,7 +90,7 @@ export function CoLedger(p: CoLedgerProps) {
 
                 <span role="cell" className="col-span-2 lg:col-span-1 lg:col-start-3 lg:row-start-1">
                   <span className="flex items-baseline gap-1.5">
-                    <span className="text-[18px] font-extrabold tabular-nums tracking-[-0.03em] text-foreground">{r.mine}%</span>
+                    <span className="text-[18px] font-semibold tabular-nums tracking-[-0.03em] text-foreground">{r.mine}%</span>
                     <span className="text-[12.5px] text-muted-foreground">do valor líquido</span>
                   </span>
                   <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden><span className="block h-full rounded-full bg-primary" style={{ width: `${r.mine}%` }} /></span>
@@ -103,8 +103,8 @@ export function CoLedger(p: CoLedgerProps) {
 
                 {answer && (
                   <span role="cell" className="col-span-2 grid grid-cols-[repeat(2,minmax(0,1fr))] gap-2 lg:hidden">
-                    <button type="button" className="vp-cta justify-center" disabled={busy} onClick={() => p.onAccept(r)}><Check className="h-4 w-4" strokeWidth={2.4} />Aceitar</button>
-                    <button type="button" className="vp-ghost justify-center" disabled={busy} onClick={() => p.onReject(r)}><X className="h-4 w-4" />Recusar</button>
+                    <button type="button" data-v="primary" className="vzi-btn justify-center" disabled={busy} onClick={() => p.onAccept(r)}><Check className="h-4 w-4" strokeWidth={2.4} />Aceitar</button>
+                    <button type="button" className="vzi-btn justify-center" disabled={busy} onClick={() => p.onReject(r)}><X className="h-4 w-4" />Recusar</button>
                   </span>
                 )}
               </li>
@@ -123,7 +123,7 @@ function RowMenu({ r, onEdit, onCancel, onReinvite, onLeave, onCopyEmail }: { r:
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button type="button" className="vp-orb h-10 w-10" aria-label={`Ações da coprodução com ${r.partner}`}><MoreHorizontal className="h-[18px] w-[18px]" /></button>
+        <button type="button" data-v="quiet" data-icon className="vzi-btn" aria-label={`Ações da coprodução com ${r.partner}`}><MoreHorizontal className="h-[18px] w-[18px]" /></button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" collisionPadding={16} className={cn(sellerMenuContent, "w-72")}>
         {sent && status === "pending" && <SellerMenuItem icon={Pencil} label="Alterar divisão" onSelect={() => onEdit(r)} />}

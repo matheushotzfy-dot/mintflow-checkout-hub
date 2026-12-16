@@ -12,10 +12,7 @@ import type { Json } from "@/integrations/supabase/types";
 import { useAuth } from "@/hooks/useAuth";
 import { useAppIntegrations, useInvalidateAll, useProducts } from "@/hooks/useQueryData";
 import { Seo } from "@/components/Seo";
-import { PageHead } from "@/components/seller-ui/PageHead";
-import { FilterPills } from "@/components/seller-ui/FilterPills";
-import { SearchField } from "@/components/seller-ui/SearchField";
-import { EmptyPanel } from "@/components/seller-ui/EmptyPanel";
+import { Bar, Empty, Skel } from "@/components/integrations/vzi";
 import { Pager } from "@/components/seller-ui/Pager";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AppCard } from "@/components/integrations/AppCard";
@@ -214,34 +211,60 @@ export default function Apps() {
 
   const siblings = connectTarget ? connections.filter((c) => c.app_name === connectTarget.app.id && c.is_active && c.id !== connectTarget.connection?.id) : [];
 
+  const views: Array<{ value: View; label: string; count?: number }> = [
+    { value: "catalog", label: "Catálogo", count: APPS.filter((a) => !a.comingSoon).length },
+    { value: "mine", label: "Minhas conexões", count: connections.length },
+    { value: "activity", label: "Atividade" },
+  ];
+
   return (
-    <div className="vp-fade space-y-5 pb-6 md:space-y-6">
+    <div className="vzi vzi-in space-y-5">
       <Seo title="Apps | VetzPay" description="Conecte suas ferramentas e envie cada venda automaticamente." path="/integracoes?tab=apps" noindex />
 
-      {/* Sem cabeçalho grande: a aba "Apps" já está marcada logo acima, e o que interessa aqui são os apps. */}
-      <h1 className="sr-only">Apps</h1>
+      <Bar
+        title="Apps"
+        text="Conecte as ferramentas que você já usa. A cada evento marcado, a VetzPay envia os dados da venda para o app, com novas tentativas se ele não responder."
+      />
 
       {isError ? (
-        <section className="vp-sheet">
-          <EmptyPanel icon={<AlertCircle className="h-7 w-7" strokeWidth={1.8} />} title="Não foi possível carregar suas conexões" text="Confira sua conexão e tente de novo. Suas conexões continuam salvas." action={<button type="button" className="vp-ghost" onClick={() => { void refetch(); }}>Tentar de novo</button>} />
+        <section className="vzi-panel">
+          <Empty icon={<AlertCircle aria-hidden />} title="Não foi possível carregar suas conexões" text="Confira sua conexão e tente de novo. Suas conexões continuam salvas.">
+            <button type="button" className="vzi-btn" onClick={() => { void refetch(); }}>Tentar de novo</button>
+          </Empty>
         </section>
       ) : (
         <>
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <FilterPills<View>
-              label="Visão dos apps" value={view} onChange={(v) => { setView(v); if (v !== "mine" && v !== "catalog") setQ(""); }}
-              options={[{ value: "catalog", label: "Catálogo" }, { value: "mine", label: "Minhas conexões", count: connections.length }, { value: "activity", label: "Atividade" }]}
-            />
-            {view === "catalog" && <SearchField label="Buscar app" value={q} onChange={setQ} placeholder="Buscar por nome ou categoria" className="lg:w-[320px]" />}
+            <div className="vzi-seg" role="group" aria-label="Visão dos apps">
+              {views.map((v) => (
+                <button key={v.value} type="button" aria-pressed={view === v.value} onClick={() => { setView(v.value); if (v.value !== "mine" && v.value !== "catalog") setQ(""); }}>
+                  {v.label}{v.count !== undefined && <span>{v.count}</span>}
+                </button>
+              ))}
+            </div>
+            {(view === "catalog" || (view === "mine" && connections.length > 4)) && (
+              <label className="vzi-search lg:w-[300px]">
+                <Search aria-hidden />
+                <input type="search" aria-label={view === "catalog" ? "Buscar app" : "Buscar conexão"} value={q} onChange={(e) => setQ(e.target.value)} placeholder={view === "catalog" ? "Buscar por nome ou categoria" : "App ou produto"} />
+              </label>
+            )}
           </div>
 
           {view === "catalog" && (
             <>
-              <FilterPills<string> label="Filtrar apps por categoria" value={category} onChange={setCategory} options={[{ value: "all", label: "Todos" }, ...CATEGORIES.map((c) => ({ value: c, label: c }))]} />
+              <div className="vzi-cats" role="group" aria-label="Filtrar apps por categoria">
+                {[{ value: "all", label: "Todos" }, ...CATEGORIES.map((c) => ({ value: c, label: c }))].map((c) => (
+                  <button key={c.value} type="button" aria-pressed={category === c.value} onClick={() => setCategory(c.value)}>{c.label}</button>
+                ))}
+              </div>
               {catalog.length === 0 ? (
-                <section className="vp-sheet"><EmptyPanel icon={<Search className="h-7 w-7" strokeWidth={1.8} />} title="Nenhum app encontrado" text="Tente outro nome ou limpe os filtros." action={<button type="button" className="vp-ghost" onClick={() => { setQ(""); setCategory("all"); }}>Limpar filtros</button>} /></section>
+                <section className="vzi-panel">
+                  <Empty icon={<Search aria-hidden />} title="Nenhum app encontrado" text="Tente outro nome ou limpe os filtros.">
+                    <button type="button" className="vzi-btn" onClick={() => { setQ(""); setCategory("all"); }}>Limpar filtros</button>
+                  </Empty>
+                </section>
               ) : (
-                <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-[repeat(2,minmax(0,1fr))] xl:grid-cols-[repeat(3,minmax(0,1fr))]" aria-label="Apps disponíveis">
+                <ul className="vzi-apps" aria-label="Apps disponíveis">
                   {catalog.map((a) => (
                     <li key={a.id}><AppCard app={a} connected={byApp.get(a.id)?.total ?? 0} active={(byApp.get(a.id)?.active ?? 0) > 0} onConnect={connect} onManage={manage} /></li>
                   ))}
@@ -251,41 +274,48 @@ export default function Apps() {
           )}
 
           {view === "mine" && (
-            isLoading ? <div className="space-y-3" aria-busy="true">{Array.from({ length: 3 }, (_, i) => <div key={i} className="vp-skel h-[84px] !rounded-[22px]" />)}</div>
+            isLoading ? <div className="vzi-panel" aria-busy="true">{Array.from({ length: 3 }, (_, i) => <Skel key={i} h={68} className="!rounded-none" />)}</div>
             : connections.length === 0 ? (
-              <section className="vp-sheet">
-                <EmptyPanel icon={<Plug className="h-7 w-7" strokeWidth={1.8} />} title="Você ainda não conectou nenhum app" text="Escolha uma ferramenta no catálogo, cole a chave dela e marque o que enviar. Leva um minuto." action={<button type="button" className="vp-cta" onClick={() => setView("catalog")}>Ver catálogo</button>} />
+              <section className="vzi-panel">
+                <Empty icon={<Plug aria-hidden />} title="Você ainda não conectou nenhum app" text="Escolha uma ferramenta no catálogo, cole a chave dela e marque o que enviar. Leva um minuto.">
+                  <button type="button" className="vzi-btn" data-v="primary" onClick={() => setView("catalog")}>Ver catálogo</button>
+                </Empty>
+              </section>
+            ) : mineShown.length === 0 ? (
+              <section className="vzi-panel">
+                <Empty title="Nenhuma conexão encontrada" text="Tente outro nome."><button type="button" className="vzi-btn" onClick={() => setQ("")}>Limpar busca</button></Empty>
               </section>
             ) : (
-              <>
-                {connections.length > 4 && <SearchField label="Buscar conexão" value={q} onChange={setQ} placeholder="App ou produto" className="sm:w-[320px]" />}
-                {mineShown.length === 0 ? (
-                  <section className="vp-sheet"><EmptyPanel title="Nenhuma conexão encontrada" text="Tente outro nome." action={<button type="button" className="vp-ghost" onClick={() => setQ("")}>Limpar busca</button>} /></section>
-                ) : (
-                  <ConnectionsList
-                    rows={mineShown} productName={productName} health={health} busyId={busyId}
-                    onTest={(c) => { const app = appById(c.app_name); if (app) setTestTarget({ app, connectionId: c.id, productLabel: productName(c.product_id) }); }}
-                    onEdit={(c) => { const app = appById(c.app_name); if (app) setConnectTarget({ app, connection: c }); }}
-                    onToggle={(c) => void toggle(c)} onActivity={activityOf} onDelete={setConfirmDelete}
-                  />
-                )}
-              </>
+              <ConnectionsList
+                rows={mineShown} productName={productName} health={health} busyId={busyId}
+                onTest={(c) => { const app = appById(c.app_name); if (app) setTestTarget({ app, connectionId: c.id, productLabel: productName(c.product_id) }); }}
+                onEdit={(c) => { const app = appById(c.app_name); if (app) setConnectTarget({ app, connection: c }); }}
+                onToggle={(c) => void toggle(c)} onActivity={activityOf} onDelete={setConfirmDelete}
+              />
             )
           )}
 
           {view === "activity" && (
             deliveriesError ? (
-              <section className="vp-sheet"><EmptyPanel icon={<AlertCircle className="h-7 w-7" strokeWidth={1.8} />} title="Não foi possível carregar a atividade" text="Confira sua conexão e tente de novo." action={<button type="button" className="vp-ghost" onClick={() => { setLoadingDeliveries(true); void loadDeliveries(); }}>Tentar de novo</button>} /></section>
-            ) : loadingDeliveries ? <div className="space-y-3" aria-busy="true">{Array.from({ length: 4 }, (_, i) => <div key={i} className="vp-skel h-[72px] !rounded-[22px]" />)}</div>
+              <section className="vzi-panel">
+                <Empty icon={<AlertCircle aria-hidden />} title="Não foi possível carregar a atividade" text="Confira sua conexão e tente de novo.">
+                  <button type="button" className="vzi-btn" onClick={() => { setLoadingDeliveries(true); void loadDeliveries(); }}>Tentar de novo</button>
+                </Empty>
+              </section>
+            ) : loadingDeliveries ? <div className="vzi-panel" aria-busy="true">{Array.from({ length: 4 }, (_, i) => <Skel key={i} h={56} className="!rounded-none" />)}</div>
             : deliveries.length === 0 ? (
-              <section className="vp-sheet"><EmptyPanel icon={<ListChecks className="h-7 w-7" strokeWidth={1.8} />} title="Nada enviado ainda" text="Assim que uma venda disparar um evento marcado nas suas conexões, cada envio aparece aqui com a resposta do app." /></section>
+              <section className="vzi-panel"><Empty icon={<ListChecks aria-hidden />} title="Nada enviado ainda" text="Assim que uma venda disparar um evento marcado nas suas conexões, cada envio aparece aqui com a resposta do app." /></section>
             ) : (
               <>
-                <div className="flex flex-col gap-3">
-                  <FilterPills<StatusFilter> label="Filtrar envios por situação" value={status} onChange={setStatus} options={[{ value: "all", label: "Todos", count: counts.all }, { value: "success", label: "Entregues", count: counts.success }, { value: "open", label: "Em andamento", count: counts.open }, { value: "failed", label: "Falharam", count: counts.failed }]} />
+                <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                  <div className="vzi-seg" role="group" aria-label="Filtrar envios por situação">
+                    {([{ value: "all", label: "Todos", count: counts.all }, { value: "success", label: "Entregues", count: counts.success }, { value: "open", label: "Em andamento", count: counts.open }, { value: "failed", label: "Falharam", count: counts.failed }] as Array<{ value: StatusFilter; label: string; count: number }>).map((o) => (
+                      <button key={o.value} type="button" aria-pressed={status === o.value} onClick={() => setStatus(o.value)}>{o.label}<span>{o.count}</span></button>
+                    ))}
+                  </div>
                   {connections.length > 1 && (
                     <Select value={connFilter} onValueChange={setConnFilter}>
-                      <SelectTrigger aria-label="Filtrar por conexão" className="vp-r16 h-11 lg:h-[38px] sm:w-[300px]"><SelectValue /></SelectTrigger>
+                      <SelectTrigger aria-label="Filtrar por conexão" className="vp-r10 h-9 sm:w-[300px]"><SelectValue /></SelectTrigger>
                       <SelectContent collisionPadding={16}>
                         <SelectItem value="all">Todas as conexões</SelectItem>
                         {connections.map((c) => <SelectItem key={c.id} value={c.id}>{labelById.get(c.id)}</SelectItem>)}
@@ -294,11 +324,13 @@ export default function Apps() {
                   )}
                 </div>
                 {shown.length === 0 ? (
-                  <section className="vp-sheet"><EmptyPanel title="Nenhum envio encontrado" text="Tente outro filtro." action={<button type="button" className="vp-ghost" onClick={() => { setStatus("all"); setConnFilter("all"); }}>Limpar filtros</button>} /></section>
+                  <section className="vzi-panel">
+                    <Empty title="Nenhum envio encontrado" text="Tente outro filtro."><button type="button" className="vzi-btn" onClick={() => { setStatus("all"); setConnFilter("all"); }}>Limpar filtros</button></Empty>
+                  </section>
                 ) : (
                   <div className="space-y-3">
                     <DeliveryLedger rows={pageRows} hostById={labelById} onOpen={setOpen} targetHeader="Conexão" targetGone="Conexão removida" describe={appDeliveryOutcome} footer={<Pager page={page} pageSize={PAGE_SIZE} total={shown.length} onPage={setPage} />} />
-                    {deliveries.length >= LIST_LIMIT && <p className="px-1 text-[13px] text-muted-foreground">Mostrando os {LIST_LIMIT} envios mais recentes.</p>}
+                    {deliveries.length >= LIST_LIMIT && <p className="px-1 text-[12.5px] text-muted-foreground">Mostrando os {LIST_LIMIT} envios mais recentes.</p>}
                   </div>
                 )}
               </>
