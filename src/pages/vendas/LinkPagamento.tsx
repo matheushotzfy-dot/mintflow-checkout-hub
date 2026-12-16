@@ -4,14 +4,9 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Seo } from "@/components/Seo";
-import { PageHead } from "@/components/seller-ui/PageHead";
-import { StatBand } from "@/components/seller-ui/StatBand";
 import { SectionTabs } from "@/components/seller-ui/SectionTabs";
-import { FilterPills } from "@/components/seller-ui/FilterPills";
-import { SearchField } from "@/components/seller-ui/SearchField";
-import { Pager } from "@/components/seller-ui/Pager";
 import { useConfirm } from "@/components/seller-ui/confirm";
-import { Money } from "@/components/home/Money";
+import { VzvFigures, VzvHead, VzvPager, VzvPanel, VzvSearch, VzvTabs } from "@/components/vendas-ui";
 import { PaymentLinkDialog } from "@/features/payment-links/PaymentLinkDialog";
 import { PaymentLinkList } from "@/features/payment-links/PaymentLinkList";
 import type { PaymentLink, PaymentLinkDraft, PaymentLinkPage, PaymentLinkPermissions, PaymentLinkStatus } from "@/features/payment-links/types";
@@ -114,33 +109,39 @@ export default function LinkPagamento() {
   const clearFilters = () => { setStatus("all"); setSearch(""); setPage(1); };
   const firstLoad = loading && pageData.total === 0;
 
+  const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
   return (
-    <div className="vp-fade space-y-5 pb-6 md:space-y-6">
+    <div className="vzv-page vp-fade">
       <Seo title="Links de Pagamento | VetzPay" description="Crie e gerencie links de pagamento avulsos." path="/vendas/link-pagamento" noindex />
       {confirmDialog}
       <PaymentLinkDialog open={dialogOpen} busy={busy} permissions={permissions} editing={editing} onOpenChange={(open) => { setDialogOpen(open); if (!open) setEditing(null); }} onSubmit={save} />
 
       <SectionTabs section="sales" />
-      <PageHead
+      <VzvHead
+        trail="Vendas / Links"
         title="Links de pagamento"
-        subtitle="Cobre por Pix ou cartão com um endereço só seu e acompanhe cada acesso."
-        actions={<button type="button" className="vp-cta" onClick={openCreate}><Plus className="h-[18px] w-[18px]" strokeWidth={2.4} />Criar link</button>}
+        sub="Um endereço /pl/ com valor fixo para cobrar por Pix ou cartão sem montar produto. Cada link mostra cliques, pagamentos e receita."
+        actions={<button type="button" className="vzv-btn vzv-btn--primary" onClick={openCreate}><Plus />Criar link</button>}
       />
 
-      <StatBand
+      <VzvFigures
         label="Resumo dos links"
-        cells={[
-          { label: "Receita gerada", featured: true, loading: firstLoad, value: <Money value={Number(pageData.revenue)} centsClassName="opacity-70" />, sub: "Aprovada nos seus links" },
-          { label: "Cliques", loading: firstLoad, value: Number(pageData.clicks).toLocaleString("pt-BR"), sub: "Visitas aos links" },
-          { label: "Pagamentos", loading: firstLoad, value: Number(pageData.uses).toLocaleString("pt-BR"), meter: conversion, sub: `${conversion.toFixed(1).replace(".", ",")}% dos cliques pagaram` },
-          { label: "Links ativos", loading: firstLoad, value: `${pageData.active} de ${pageData.total}`, sub: "Prontos para receber" },
+        items={[
+          { label: "Receita nos links", lead: true, loading: firstLoad, value: brl(Number(pageData.revenue)), note: "Aprovada em todos os seus links" },
+          { label: "Cliques", loading: firstLoad, value: Number(pageData.clicks).toLocaleString("pt-BR"), note: "Visitas às páginas dos links" },
+          { label: "Pagamentos", loading: firstLoad, value: Number(pageData.uses).toLocaleString("pt-BR"), meter: conversion, note: pageData.clicks > 0 ? `${conversion.toFixed(1).replace(".", ",")}% dos cliques pagaram` : "Sem cliques ainda" },
+          { label: "Links ativos", loading: firstLoad, value: `${pageData.active} de ${pageData.total}`, note: "Prontos para receber" },
         ]}
       />
 
-      <section className="vp-sheet overflow-hidden" aria-label="Meus links">
-        <div className="flex flex-col gap-3 px-5 pb-4 pt-5 sm:px-7 sm:pt-6 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between lg:gap-x-4">
-          <FilterPills className="lg:shrink-0" label="Filtrar links por situação" value={status} options={filters} onChange={(v) => { setStatus(v); setPage(1); }} />
-          <SearchField label="Buscar links" value={search} onChange={setSearch} placeholder="Título ou endereço do link" className="lg:ml-auto lg:min-w-[260px] lg:max-w-[340px] lg:flex-1" />
+      <VzvPanel label="Meus links">
+        <div className="vzv-panel-bar">
+          <VzvTabs label="Filtrar links por situação" value={status} options={filters} onChange={(v) => { setStatus(v); setPage(1); }} />
+        </div>
+        <div className="vzv-toolbar">
+          <VzvSearch label="Buscar links" value={search} onChange={setSearch} placeholder="Título ou endereço do link" />
+          {pageData.filtered_total > 0 && <span className="vzv-toolbar-count vzv-lg-only">{pageData.filtered_total.toLocaleString("pt-BR")} {pageData.filtered_total === 1 ? "link" : "links"}</span>}
         </div>
         <PaymentLinkList
           links={pageData.items}
@@ -154,8 +155,8 @@ export default function LinkPagamento() {
           onCreate={openCreate}
           onClearFilters={clearFilters}
         />
-        {pageData.filtered_total > PAGE_SIZE && <Pager page={page} pageSize={PAGE_SIZE} total={pageData.filtered_total} onPage={setPage} loading={loading} />}
-      </section>
+        {pageData.filtered_total > PAGE_SIZE && <VzvPager page={page} pageSize={PAGE_SIZE} total={pageData.filtered_total} onPage={setPage} loading={loading} />}
+      </VzvPanel>
     </div>
   );
 }

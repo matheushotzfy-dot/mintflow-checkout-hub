@@ -1,12 +1,9 @@
 import { Archive, Check, Copy, ExternalLink, Link2, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Switch } from "@/components/ui/switch";
-import { Money } from "@/components/home/Money";
-import { EmptyPanel } from "@/components/seller-ui/EmptyPanel";
 import { SellerMenuItem, sellerMenuContent } from "@/components/seller-ui/menu";
-import { StatusPill } from "@/components/seller-ui/tx";
+import { VzvEmpty, VzvMethod, VzvSkeletonRows, VzvStatus } from "@/components/vendas-ui";
 import type { TxTone } from "@/components/seller-ui/txMeta";
-import { cn } from "@/lib/utils";
 import type { PaymentLink } from "./types";
 
 interface PaymentLinkListProps {
@@ -49,111 +46,98 @@ export function expiryNote(link: Pick<PaymentLink, "expires_at">, now = Date.now
 }
 
 const pctText = (v: number) => `${v.toFixed(1).replace(".", ",").replace(",0", "")}%`;
-const COLS = "lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1.15fr)_minmax(110px,auto)_auto]";
+const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 export function PaymentLinkList({ links, loading, hasAny, copiedId, onCopy, onEdit, onToggle, onRemove, onCreate, onClearFilters }: PaymentLinkListProps) {
-  if (loading && links.length === 0) return <div className="space-y-3 border-t border-border px-5 py-5 sm:px-7">{Array.from({ length: 4 }, (_, i) => <div key={i} className="vp-skel h-24" />)}</div>;
+  if (loading && links.length === 0) return <VzvSkeletonRows rows={4} height={64} />;
 
   if (links.length === 0) {
-    return (
-      <div className="border-t border-border">
-        {hasAny ? (
-          <EmptyPanel icon={<Link2 className="h-7 w-7" />} title="Nenhum link encontrado" text="Troque o filtro ou o termo da busca para ver outros links." action={<button type="button" className="vp-ghost" onClick={onClearFilters}>Limpar filtros</button>} />
-        ) : (
-          <EmptyPanel icon={<Link2 className="h-7 w-7" />} title="Cobre sem precisar de loja" text="Crie um link com valor e descrição, envie por WhatsApp ou redes sociais e receba por Pix ou cartão." action={<button type="button" className="vp-cta" onClick={onCreate}>Criar o primeiro link</button>} />
-        )}
-      </div>
+    return hasAny ? (
+      <VzvEmpty icon={<Link2 />} title="Nenhum link encontrado" text="Troque o filtro ou o termo da busca para ver outros links." action={<button type="button" className="vzv-btn" onClick={onClearFilters}>Limpar filtros</button>} />
+    ) : (
+      <VzvEmpty icon={<Link2 />} title="Cobre sem precisar de loja" text="Crie um link com valor e descrição, envie por WhatsApp ou redes sociais e receba por Pix ou cartão." action={<button type="button" className="vzv-btn vzv-btn--primary" onClick={onCreate}>Criar o primeiro link</button>} />
     );
   }
 
   return (
-    <div aria-busy={loading} className={cn(loading && "opacity-70 transition-opacity")}>
-      <div aria-hidden className={cn("hidden border-y border-border bg-muted/50 px-7 py-2.5 text-[12.5px] font-semibold text-muted-foreground lg:grid lg:items-center lg:gap-6", COLS)}>
-        <span>Link</span>
-        <span>Dos cliques aos pagamentos</span>
-        <span className="text-right">Receita</span>
-        <span className="w-[226px]" />
-      </div>
-      <ul className="border-t border-border lg:border-t-0">
-        {links.map((link) => {
-          const status = linkStatus(link);
-          const archived = Boolean(link.archived_at);
-          const locked = link.admin_status === "blocked" || archived;
-          const conv = linkConversion(link);
-          const expiry = status.label === "Ativo" ? expiryNote(link) : null;
-          const copied = copiedId === link.id;
-          const archive = link.current_uses > 0;
-          return (
-            <li key={link.id} className="border-t border-border px-5 py-5 first:border-t-0 sm:px-7">
-              <div className={cn("grid grid-cols-[minmax(0,1fr)] gap-y-4 lg:items-center lg:gap-x-6", COLS)}>
-                <div className="flex min-w-0 items-center gap-4">
-                  {link.cover_url ? (
-                    <img src={link.cover_url} alt="" className="h-14 w-14 shrink-0 rounded-[16px] object-cover" />
-                  ) : (
-                    <span className="grid h-14 w-14 shrink-0 place-items-center rounded-[16px] bg-accent text-accent-foreground"><Link2 className="h-[22px] w-[22px]" /></span>
-                  )}
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                      <h3 className="min-w-0 truncate text-[15.5px] font-extrabold tracking-[-0.02em] text-foreground">{link.title}</h3>
-                      <StatusPill label={status.label} tone={status.tone} className="!h-6 !px-2.5 !text-[12px]" />
-                    </div>
-                    <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-[13px] text-muted-foreground">
-                      <Money value={Number(link.amount)} className="text-[14px] font-bold text-foreground" centsClassName="opacity-70" />
-                      <span className="min-w-0 truncate">/pl/{link.slug}</span>
-                    </p>
-                    {expiry && <p className="mt-0.5 text-[12.5px] font-medium text-warning">{expiry}</p>}
-                  </div>
+    <ul className="vzv-links" aria-busy={loading} style={loading ? { opacity: 0.6 } : undefined}>
+      {links.map((link) => {
+        const status = linkStatus(link);
+        const archived = Boolean(link.archived_at);
+        const locked = link.admin_status === "blocked" || archived;
+        const conv = linkConversion(link);
+        const expiry = status.label === "Ativo" ? expiryNote(link) : null;
+        const copied = copiedId === link.id;
+        const archive = link.current_uses > 0;
+        const revenue = Number(link.total_revenue);
+        return (
+          <li key={link.id} className="vzv-link">
+            <div className="vzv-link-main">
+              <span className="vzv-thumb">{link.cover_url ? <img src={link.cover_url} alt="" /> : <Link2 />}</span>
+              <div className="min-w-0 flex-1">
+                <div className="vzv-link-title">
+                  <h3>{link.title}</h3>
+                  <VzvStatus label={status.label} tone={status.tone} />
                 </div>
-
-                <div className="min-w-0">
-                  <p className="flex items-baseline justify-between gap-3 text-[13.5px] text-foreground">
-                    <span className="tabular-nums">
-                      <b className="font-extrabold">{link.clicks.toLocaleString("pt-BR")}</b> {link.clicks === 1 ? "clique" : "cliques"}, <b className="font-extrabold">{link.current_uses.toLocaleString("pt-BR")}</b>{link.max_uses ? ` de ${link.max_uses.toLocaleString("pt-BR")}` : ""} {link.current_uses === 1 && !link.max_uses ? "pagamento" : "pagamentos"}
-                    </span>
-                    <span className="shrink-0 tabular-nums text-muted-foreground">{conv === null ? "Sem clique ainda" : pctText(conv)}</span>
-                  </p>
-                  <span aria-hidden className="mt-2 block h-1.5 overflow-hidden rounded-full bg-muted">
-                    {conv !== null && conv > 0 && <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.max(2, conv)}%` }} />}
-                  </span>
+                <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted-foreground">
+                  <span className="font-semibold tabular-nums text-foreground">{brl(Number(link.amount))}</span>
+                  {link.accept_pix && <VzvMethod method="pix" />}
+                  {link.accept_card && <VzvMethod method="card" />}
+                  {link.accept_boleto && <VzvMethod method="boleto" />}
                 </div>
-
-                <div className="flex items-baseline justify-between gap-3 lg:block lg:text-right">
-                  <p className="text-[13px] text-muted-foreground lg:hidden">Receita</p>
-                  <Money value={Number(link.total_revenue)} className={cn("text-[17px] font-extrabold tracking-[-0.03em]", Number(link.total_revenue) > 0 ? "vp-green-ink" : "text-muted-foreground")} centsClassName="opacity-70" />
-                </div>
-
-                <div className="flex items-center gap-2 lg:w-[226px] lg:justify-end">
-                  <button type="button" onClick={() => onCopy(link)} className="vp-ghost !h-10 flex-1 !px-4 text-[13.5px] lg:flex-none" aria-label={copied ? `Link de ${link.title} copiado` : `Copiar o link de ${link.title}`}>
-                    {copied ? <Check className="h-4 w-4 text-primary" /> : <Copy className="h-4 w-4" />}
-                    {copied ? "Copiado" : "Copiar link"}
-                  </button>
-                  <span className="grid h-10 place-items-center px-1"><Switch checked={link.is_active} disabled={locked} onCheckedChange={() => onToggle(link)} aria-label={link.is_active ? `Pausar ${link.title}` : `Ativar ${link.title}`} /></span>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <button type="button" aria-label={`Mais ações de ${link.title}`} className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary data-[state=open]:bg-muted data-[state=open]:text-foreground">
-                        <MoreHorizontal className="h-[18px] w-[18px]" />
-                      </button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" collisionPadding={16} className={sellerMenuContent}>
-                      <SellerMenuItem icon={ExternalLink} label="Abrir a página" onSelect={() => window.open(`/pl/${link.slug}`, "_blank", "noopener,noreferrer")} />
-                      <SellerMenuItem icon={Pencil} label="Editar" disabled={archived} onSelect={() => onEdit(link)} />
-                      {!archived && (
-                        <>
-                          <DropdownMenuSeparator className="my-1.5" />
-                          <SellerMenuItem icon={archive ? Archive : Trash2} label={archive ? "Arquivar" : "Remover"} destructive onSelect={() => onRemove(link)} />
-                        </>
-                      )}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
+                <button type="button" onClick={() => onCopy(link)} className="vzv-link-chip" data-done={copied || undefined} aria-label={copied ? `Link de ${link.title} copiado` : `Copiar o link de ${link.title}`}>
+                  {copied ? <Check /> : <Copy />}
+                  <span>{copied ? "Copiado" : `/pl/${link.slug}`}</span>
+                </button>
+                {expiry && <p className="vzv-link-warn">{expiry}</p>}
               </div>
-              {link.admin_status === "blocked" && link.admin_block_reason && (
-                <p role="status" className="mt-4 rounded-[14px] bg-destructive/10 px-4 py-3 text-[13px] font-medium text-destructive">Bloqueado pela equipe. Motivo: {link.admin_block_reason}</p>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </div>
+            </div>
+
+            <div className="vzv-link-stats">
+              <div>
+                <span className="vzv-stat-k">Cliques</span>
+                <span className="vzv-stat-v">{link.clicks.toLocaleString("pt-BR")}</span>
+              </div>
+              <div>
+                <span className="vzv-stat-k">Pagos</span>
+                <span className="vzv-stat-v">
+                  {link.current_uses.toLocaleString("pt-BR")}
+                  {link.max_uses ? <small> de {link.max_uses.toLocaleString("pt-BR")}</small> : null}
+                  {conv !== null && <small> ({pctText(conv)})</small>}
+                </span>
+                <span className="vzv-funnel" aria-hidden>{conv !== null && conv > 0 && <span style={{ width: `${Math.max(2, conv)}%` }} />}</span>
+              </div>
+              <div>
+                <span className="vzv-stat-k">Receita</span>
+                <span className="vzv-stat-v" style={revenue > 0 ? undefined : { color: "hsl(var(--muted-foreground))", fontWeight: 500 }}>{brl(revenue)}</span>
+              </div>
+            </div>
+
+            <div className="vzv-link-actions">
+              <Switch checked={link.is_active} disabled={locked} onCheckedChange={() => onToggle(link)} aria-label={link.is_active ? `Pausar ${link.title}` : `Ativar ${link.title}`} />
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button type="button" aria-label={`Mais ações de ${link.title}`} className="vzv-icon-btn"><MoreHorizontal /></button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" collisionPadding={16} className={sellerMenuContent}>
+                  <SellerMenuItem icon={ExternalLink} label="Abrir a página" onSelect={() => window.open(`/pl/${link.slug}`, "_blank", "noopener,noreferrer")} />
+                  <SellerMenuItem icon={Pencil} label="Editar" disabled={archived} onSelect={() => onEdit(link)} />
+                  {!archived && (
+                    <>
+                      <DropdownMenuSeparator className="my-1.5" />
+                      <SellerMenuItem icon={archive ? Archive : Trash2} label={archive ? "Arquivar" : "Remover"} destructive onSelect={() => onRemove(link)} />
+                    </>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+
+            {link.admin_status === "blocked" && link.admin_block_reason && (
+              <p role="status" className="vzv-link-block">Bloqueado pela equipe. Motivo: {link.admin_block_reason}</p>
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }

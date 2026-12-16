@@ -6,30 +6,24 @@
  */
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, Loader2, Scale, ShieldCheck } from "lucide-react";
+import { AlertCircle, Clock, Loader2, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Seo } from "@/components/Seo";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { PageHead } from "@/components/seller-ui/PageHead";
-import { StatBand } from "@/components/seller-ui/StatBand";
 import { SectionTabs } from "@/components/seller-ui/SectionTabs";
-import { FilterPills } from "@/components/seller-ui/FilterPills";
-import { EmptyPanel } from "@/components/seller-ui/EmptyPanel";
-import { DialogHead, dialogShell } from "@/components/seller-ui/form";
+import { VzvDialogFoot, VzvDialogHead, VzvEmpty, VzvFigures, VzvHead, VzvPanel, VzvSkeletonRows, VzvStatus, VzvTabs, shortId } from "@/components/vendas-ui";
+import type { TxTone } from "@/components/seller-ui/txMeta";
 import { cn } from "@/lib/utils";
 import {
-  MAX_RESPONSE, canRespond, checkResponse, deadlineText, filterDisputes, parseDisputes, respondError, statusInfo, summarize, typeLabel,
+  MAX_RESPONSE, canRespond, isOpen, checkResponse, deadlineText, filterDisputes, parseDisputes, respondError, statusInfo, summarize, typeLabel,
   type DisputeFilter, type SellerDispute, type Tone,
 } from "@/features/seller-disputes/disputesModel";
 
 const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("pt-BR") : "—");
-const TONE: Record<Tone, string> = {
-  warning: "bg-warning/15 text-warning", info: "bg-accent text-accent-foreground", success: "bg-success/15 text-success",
-  danger: "bg-destructive/10 text-destructive", neutral: "bg-muted text-muted-foreground",
-};
+const TONE: Record<Tone, TxTone> = { warning: "wait", info: "info", success: "ok", danger: "alert", neutral: "idle" };
 
 export default function Disputas() {
   const { user } = useAuth();
@@ -51,71 +45,78 @@ export default function Disputas() {
   const shown = useMemo(() => filterDisputes(list, filter), [list, filter]);
 
   return (
-    <div className="vp-fade space-y-5 pb-6 md:space-y-6">
+    <div className="vzv-page vp-fade">
       <Seo title="Disputas | VetzPay" description="Contestações das suas vendas e a sua defesa." path="/vendas/disputas" noindex />
       <SectionTabs section="sales" />
-      <PageHead
+      <VzvHead
+        trail="Vendas / Disputas"
         title="Disputas"
-        subtitle="Quando um comprador contesta uma venda no banco ou no cartão, o valor fica congelado até a análise terminar. Aqui você vê o motivo, o prazo e manda a sua defesa."
+        sub="MED Pix, chargeback e reembolso contestado. Enquanto a análise corre, o valor da venda fica congelado; aqui você vê o motivo, o prazo e manda a sua defesa."
       />
 
       {q.isError ? (
-        <section className="vp-sheet">
-          <EmptyPanel icon={<AlertCircle className="h-7 w-7" strokeWidth={1.8} />} title="Não foi possível carregar as disputas" text="Confira sua conexão e tente de novo."
-            action={<button type="button" className="vp-ghost" onClick={() => void q.refetch()}>Tentar de novo</button>} />
-        </section>
+        <VzvPanel>
+          <VzvEmpty tone="danger" icon={<AlertCircle />} title="Não foi possível carregar as disputas" text="Confira sua conexão e tente de novo."
+            action={<button type="button" className="vzv-btn" onClick={() => void q.refetch()}>Tentar de novo</button>} />
+        </VzvPanel>
       ) : (
         <>
-          <StatBand
+          <VzvFigures
             label="Resumo das disputas"
-            cells={[
-              { label: "Em aberto", featured: true, loading: q.isLoading, value: String(sum.open), sub: sum.waiting > 0 ? `${sum.waiting} ${sum.waiting === 1 ? "espera a sua defesa" : "esperam a sua defesa"}` : sum.open > 0 ? "todas já com defesa enviada" : "nenhuma contestação aberta" },
-              { label: "Valor em disputa", loading: q.isLoading, value: brl(sum.held), sub: sum.open > 0 ? "congelado até a decisão" : "nada congelado" },
-              { label: "Próximo prazo", loading: q.isLoading, value: sum.nextDeadline ? day(sum.nextDeadline) : "—", sub: sum.nextDeadline ? "para mandar a defesa" : "sem defesa pendente" },
-              { label: "Encerradas", loading: q.isLoading, value: String(sum.won + sum.lost), sub: sum.won + sum.lost === 0 ? "nenhuma até agora" : `${sum.won} a seu favor, ${sum.lost} a favor do cliente` },
+            items={[
+              { label: "Em aberto", lead: true, loading: q.isLoading, value: String(sum.open), note: sum.waiting > 0 ? `${sum.waiting} ${sum.waiting === 1 ? "espera a sua defesa" : "esperam a sua defesa"}` : sum.open > 0 ? "Todas já com defesa enviada" : "Nenhuma contestação aberta" },
+              { label: "Valor congelado", loading: q.isLoading, value: brl(sum.held), note: sum.open > 0 ? "Até a decisão" : "Nada congelado" },
+              { label: "Próximo prazo", loading: q.isLoading, value: sum.nextDeadline ? day(sum.nextDeadline) : "—", note: sum.nextDeadline ? "Para mandar a defesa" : "Sem defesa pendente" },
+              { label: "Encerradas", loading: q.isLoading, value: String(sum.won + sum.lost), note: sum.won + sum.lost === 0 ? "Nenhuma até agora" : `${sum.won} a seu favor, ${sum.lost} a favor do cliente` },
             ]}
           />
 
-          <FilterPills<DisputeFilter>
-            label="Filtrar disputas por situação" value={filter} onChange={setFilter}
-            options={[
-              { value: "open", label: "Em aberto", count: sum.open },
-              { value: "won", label: "A seu favor", count: sum.won },
-              { value: "lost", label: "A favor do cliente", count: sum.lost },
-              { value: "all", label: "Todas", count: list.length },
-            ]}
-          />
-
-          <section className="vp-sheet overflow-hidden" aria-label="Disputas">
+          <VzvPanel label="Disputas">
+            <div className="vzv-panel-bar">
+              <VzvTabs<DisputeFilter>
+                label="Filtrar disputas por situação" value={filter} onChange={setFilter}
+                options={[
+                  { value: "open", label: "Em aberto", count: sum.open },
+                  { value: "won", label: "A seu favor", count: sum.won },
+                  { value: "lost", label: "A favor do cliente", count: sum.lost },
+                  { value: "all", label: "Todas", count: list.length },
+                ]}
+              />
+            </div>
             {q.isLoading ? (
-              <p className="flex items-center gap-2 px-6 py-10 text-[14px] text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Carregando as disputas…</p>
+              <VzvSkeletonRows rows={3} height={72} />
             ) : shown.length === 0 ? (
-              <EmptyPanel icon={<ShieldCheck className="h-7 w-7" strokeWidth={1.8} />}
+              <VzvEmpty icon={<ShieldCheck />}
                 title={list.length === 0 ? "Nenhuma disputa até agora" : "Nada nesta lista"}
                 text={list.length === 0 ? "Se um comprador contestar uma venda, ela aparece aqui com o prazo para você responder." : "Troque o filtro para ver as outras disputas."} />
             ) : (
-              <ul>
+              <ul className="vzv-cases">
                 {shown.map((d) => {
                   const st = statusInfo(d); const left = deadlineText(d); const answer = canRespond(d);
                   return (
-                    <li key={d.id} className="grid grid-cols-[minmax(0,1fr)] gap-3 border-t border-border px-5 py-5 first:border-t-0 sm:px-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-6">
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-                          <span className="text-[15px] font-bold text-foreground">{typeLabel(d.type)}</span>
-                          <span className={cn("rounded-full px-2.5 py-0.5 text-[12px] font-semibold", TONE[st.tone])}>{st.label}</span>
+                    <li key={d.id} className="vzv-case">
+                      <div className="vzv-case-body">
+                        <div className="vzv-case-rail">
+                          <span className="vzv-case-type">{typeLabel(d.type)}</span>
+                          <VzvStatus label={st.label} tone={TONE[st.tone]} />
                         </div>
-                        <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted-foreground">
-                          Aberta em {day(d.createdAt)}{d.buyer ? `, comprador ${d.buyer}` : ""}{d.transactionId ? `, venda ${d.transactionId.slice(0, 8)}` : ""}.
-                          {left ? ` ${left.charAt(0).toUpperCase()}${left.slice(1)}${d.deadline ? ` (até ${day(d.deadline)})` : ""}.` : ""}
-                          {d.resolvedAt ? ` Encerrada em ${day(d.resolvedAt)}.` : ""}
+                        <p className="vzv-case-line" style={{ marginTop: 8 }}>
+                          <span>Aberta em <b>{day(d.createdAt)}</b></span>
+                          {d.buyer && <span>Comprador <b>{d.buyer}</b></span>}
+                          {d.transactionId && <span>Venda <b className="vzv-mono">{shortId(d.transactionId)}</b></span>}
+                          {d.deadline && isOpen(d) && <span>Prazo <b>{day(d.deadline)}</b></span>}
+                          {d.resolvedAt && <span>Encerrada em <b>{day(d.resolvedAt)}</b></span>}
                         </p>
-                        {d.reason && <p className="mt-1.5 break-words text-[13.5px] text-foreground"><span className="text-muted-foreground">Motivo informado: </span>{d.reason}</p>}
-                        {d.response && <p className="mt-1.5 line-clamp-2 break-words text-[13.5px] text-foreground"><span className="text-muted-foreground">Sua defesa ({day(d.respondedAt)}): </span>{d.response}</p>}
+                        {d.reason && <p className="vzv-case-text"><span>Motivo informado</span>{d.reason}</p>}
+                        {d.response && <p className="vzv-case-text vzv-case-text--reply"><span>Sua defesa, {day(d.respondedAt)}</span>{d.response}</p>}
                       </div>
-                      <div className="flex items-center justify-between gap-4 lg:flex-col lg:items-end lg:gap-2.5">
-                        <span className="vp-num text-[19px] font-extrabold tracking-[-0.03em] text-foreground">{brl(d.amount)}</span>
+                      <div className="vzv-case-side">
+                        <div className="flex flex-col items-start gap-1.5 lg:items-end">
+                          <span className="vzv-case-amt">{brl(d.amount)}</span>
+                          {left && <span className="vzv-clock"><Clock />{left.charAt(0).toUpperCase()}{left.slice(1)}</span>}
+                        </div>
                         {answer && (
-                          <button type="button" className={d.response ? "vp-ghost !h-10" : "vp-cta !h-10"} onClick={() => setTarget(d)}>
+                          <button type="button" className={d.response ? "vzv-btn" : "vzv-btn vzv-btn--primary"} onClick={() => setTarget(d)}>
                             {d.response ? "Trocar a defesa" : "Responder"}
                           </button>
                         )}
@@ -125,7 +126,7 @@ export default function Disputas() {
                 })}
               </ul>
             )}
-          </section>
+          </VzvPanel>
         </>
       )}
 
@@ -158,32 +159,32 @@ function RespondDialog({ dispute, onClose, onSent }: { dispute: SellerDispute | 
 
   return (
     <Dialog open={!!dispute} onOpenChange={(o) => { if (!o && !busy) onClose(); }}>
-      <DialogContent className={cn(dialogShell, "flex max-h-[min(92dvh,760px)] w-[calc(100vw-1rem)] max-w-[600px] flex-col")}>
-        <DialogHead icon={<Scale className="h-5 w-5" />} title={d?.response ? "Trocar a defesa" : "Responder disputa"}
-          subtitle={d ? `${typeLabel(d.type)} de ${brl(d.amount)}${d.deadline ? `, prazo até ${day(d.deadline)}` : ""}` : ""} />
+      <DialogContent className="vzv-dlg" style={{ maxWidth: 600 }}>
+        <VzvDialogHead title={d?.response ? "Trocar a defesa" : "Responder disputa"}
+          sub={d ? `${typeLabel(d.type)} de ${brl(d.amount)}${d.deadline ? `, prazo até ${day(d.deadline)}` : ""}` : ""} />
         <form onSubmit={(e) => { void submit(e); }} className="flex min-h-0 flex-1 flex-col" noValidate>
-          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-6 sm:px-8">
-            {d?.reason && <p className="rounded-2xl bg-muted px-4 py-3 text-[13.5px] leading-relaxed text-foreground"><span className="font-semibold">Motivo informado: </span>{d.reason}</p>}
-            <div className="space-y-2">
-              <label htmlFor="dispute-response" className="block text-[14px] font-semibold text-foreground">Sua defesa</label>
-              <textarea id="dispute-response" rows={7} maxLength={MAX_RESPONSE} value={text} onChange={(e) => setText(e.target.value)} onBlur={() => setTouched(true)}
+          <div className="vzv-dlg-body">
+            {d?.reason && <p className="vzv-quote"><span>Motivo informado</span>{d.reason}</p>}
+            <div className="vzv-field">
+              <label htmlFor="dispute-response">Sua defesa</label>
+              <textarea id="dispute-response" rows={8} maxLength={MAX_RESPONSE} value={text} onChange={(e) => setText(e.target.value)} onBlur={() => setTouched(true)}
                 aria-invalid={touched && !!problem} aria-describedby="dispute-response-help"
                 placeholder="Conte o que foi vendido, quando e como o comprador recebeu (acesso liberado, entrega, conversa com ele)."
-                className="vp-field !h-auto min-h-[168px] resize-y !py-3 leading-relaxed" />
-              <p id="dispute-response-help" className={cn("flex justify-between gap-3 text-[12.5px]", touched && problem ? "font-medium text-destructive" : "text-muted-foreground")}>
+                className="vzv-input min-h-[180px]" />
+              <p id="dispute-response-help" className={cn("flex justify-between gap-3 text-[12px]", touched && problem ? "font-medium text-destructive" : "text-muted-foreground")}>
                 <span>{touched && problem ? problem : "Para comprovantes, cole os links no texto ou envie os arquivos por um chamado no Suporte."}</span>
-                <span className="shrink-0 tabular-nums">{text.trim().length}/{MAX_RESPONSE}</span>
+                <span className="vzv-mono shrink-0 tabular-nums">{text.trim().length}/{MAX_RESPONSE}</span>
               </p>
             </div>
-            <p className="text-[13px] leading-relaxed text-muted-foreground">Você pode trocar a defesa enquanto a disputa estiver aberta e dentro do prazo. A decisão é da equipe da plataforma.</p>
+            <p className="text-[12.5px] leading-relaxed text-muted-foreground">Você pode trocar a defesa enquanto a disputa estiver aberta e dentro do prazo. A decisão é da equipe da plataforma.</p>
           </div>
-          {failure && <p role="alert" className="border-t border-border bg-destructive/10 px-6 py-3 text-[13.5px] font-medium text-destructive sm:px-8">{failure}</p>}
-          <div className="flex flex-col-reverse gap-2 border-t border-border bg-card px-6 py-4 sm:flex-row sm:justify-end sm:px-8">
-            <button type="button" className="vp-ghost !h-12 justify-center" onClick={onClose} disabled={busy}>Cancelar</button>
-            <button type="submit" className="vp-cta !h-12 justify-center" disabled={busy}>
-              {busy ? <><Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" />Enviando…</> : "Enviar defesa"}
+          {failure && <p role="alert" className="vzv-dlg-err">{failure}</p>}
+          <VzvDialogFoot>
+            <button type="button" className="vzv-btn vzv-btn--quiet" onClick={onClose} disabled={busy}>Cancelar</button>
+            <button type="submit" className="vzv-btn vzv-btn--primary" disabled={busy}>
+              {busy ? <><Loader2 className="animate-spin motion-reduce:animate-none" />Enviando…</> : "Enviar defesa"}
             </button>
-          </div>
+          </VzvDialogFoot>
         </form>
       </DialogContent>
     </Dialog>

@@ -17,7 +17,7 @@ import { useNavigate } from "react-router-dom";
 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { SellerMenuItem } from "@/components/seller-ui/menu";
-import { StatusPill } from "@/components/seller-ui/tx";
+import { VzvStatus } from "@/components/vendas-ui";
 import { cn } from "@/lib/utils";
 
 import type { Product } from "./productPresentation";
@@ -92,14 +92,14 @@ export function ProductActionsMenu({
       <DropdownMenuContent align="end" side="bottom" sideOffset={8} collisionPadding={16} className="vp-menu max-h-[var(--radix-dropdown-menu-content-available-height)] w-[304px] overflow-y-auto">
         {/* De qual produto é o menu, e em que situação ele está. */}
         <div className="flex items-center gap-3 px-2 pb-2.5 pt-1.5">
-          <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-[13px] bg-muted text-muted-foreground">
+          <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-[10px] bg-muted text-muted-foreground">
             {product.image_url ? <img src={product.image_url} alt="" className="h-full w-full object-cover" /> : <Package className="h-5 w-5" aria-hidden />}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[15px] font-extrabold tracking-[-0.02em] text-foreground">{product.name || "Sem nome"}</p>
+            <p className="truncate text-[14px] font-semibold tracking-[-0.01em] text-foreground">{product.name || "Sem nome"}</p>
             <p className="mt-0.5 flex items-center gap-2 text-[13px] text-muted-foreground">
               <span className="tabular-nums">{formatCurrency(Number(product.price))}</span>
-              <StatusPill tone={meta.tone} label={meta.label} />
+              <VzvStatus tone={meta.tone} label={meta.label} />
             </p>
           </div>
         </div>

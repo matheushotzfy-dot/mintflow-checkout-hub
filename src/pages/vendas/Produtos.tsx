@@ -1,18 +1,15 @@
 import { useCallback, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Package, Plus, Trash2 } from "lucide-react";
+import { LayoutGrid, List, Package, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Seo } from "@/components/Seo";
 import PixelSettingsDialog from "@/components/PixelSettingsDialog";
-import { ProductGridView } from "@/components/products/ProductGridView";
+import { ProductGridView, type CatalogView } from "@/components/products/ProductGridView";
 import type { Product } from "@/components/products/productPresentation";
 import { getCheckoutLink, getEffectiveStatus, isCheckoutLive } from "@/components/products/productPresentation";
-import { PageHead } from "@/components/seller-ui/PageHead";
 import { SectionTabs } from "@/components/seller-ui/SectionTabs";
-import { FilterPills } from "@/components/seller-ui/FilterPills";
-import { SearchField } from "@/components/seller-ui/SearchField";
 import { CardZoomControl, useCardZoom } from "@/components/seller-ui/CardZoom";
-import { EmptyPanel } from "@/components/seller-ui/EmptyPanel";
+import { VzvEmpty, VzvHead, VzvPanel, VzvSearch, VzvSkeletonRows, VzvTabs } from "@/components/vendas-ui";
 import { useAuth } from "@/hooks/useAuth";
 import { useProducts } from "@/hooks/useQueryData";
 import { supabase } from "@/integrations/supabase/client";
@@ -30,6 +27,9 @@ export default function Produtos() {
   // A busca global (Ctrl-K) chega aqui com `?q=`; só lê a URL na entrada (mudar a query remonta a página).
   const [params] = useSearchParams();
   const zoom = useCardZoom("products");
+  // Lista ou cartões: a escolha fica neste aparelho.
+  const [view, setView] = useState<CatalogView>(() => { try { return localStorage.getItem("vzv-products-view") === "grid" ? "grid" : "list"; } catch { return "list"; } });
+  const pickView = (v: CatalogView) => { setView(v); try { localStorage.setItem("vzv-products-view", v); } catch { /* sem armazenamento */ } };
   const [search, setSearch] = useState(() => (params.get("q") ?? "").trim().slice(0, 120));
   const [tab, setTab] = useState<FilterTab>("all");
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
@@ -187,83 +187,89 @@ export default function Produtos() {
   const goNew = () => navigate("/vendas/produtos/novo/editar");
 
   return (
-    <div className="vp-fade space-y-5 pb-6 md:space-y-6">
+    <div className="vzv-page vp-fade">
       <Seo title="Produtos | VetzPay" description="Gerencie seu catálogo, checkouts e área de membros." path="/vendas/produtos" noindex />
 
       <SectionTabs section="products" />
-      <PageHead
+      <VzvHead
+        trail="Produtos / Catálogo"
         title="Produtos"
-        subtitle="Tudo o que você vende, com checkout, pixels e área de membros de cada produto."
+        sub="Tudo o que você vende. Cada produto tem o próprio checkout, pixels e área de membros."
         actions={
           <>
             {showClearDraftsBtn && (
-              <button type="button" onClick={() => setClearDraftsOpen(true)} className="vp-ghost">
-                <Trash2 className="h-[18px] w-[18px]" strokeWidth={2} />
+              <button type="button" onClick={() => setClearDraftsOpen(true)} className="vzv-btn">
+                <Trash2 />
                 Limpar rascunhos
-                <span className="rounded-full bg-foreground/[0.07] px-1.5 text-[12px] font-bold tabular-nums">{draftIds.length}</span>
+                <span className="vzv-tab-count">{draftIds.length}</span>
               </button>
             )}
-            <button type="button" onClick={goNew} className="vp-cta">
-              <Plus className="h-[18px] w-[18px]" strokeWidth={2.4} />
+            <button type="button" onClick={goNew} className="vzv-btn vzv-btn--primary">
+              <Plus />
               Novo produto
             </button>
           </>
         }
       />
 
-      {/* Filtros e busca (só aparecem quando já existe catálogo) */}
-      {(products.length > 0 || productsLoading) && (
-        <div className="vp-sheet flex flex-col gap-3 px-5 py-4 sm:px-6 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between lg:gap-x-4">
-          <FilterPills<FilterTab>
-            className="lg:shrink-0"
-            label="Filtrar produtos por situação"
-            value={tab}
-            options={tabs.map((t) => ({ value: t.value, label: t.label, count: t.count > 0 ? t.count : undefined }))}
-            onChange={setTab}
-          />
-          <div className="flex items-center gap-3 lg:ml-auto lg:min-w-[320px] lg:max-w-[420px] lg:flex-1">
-            <SearchField label="Buscar produtos" value={search} onChange={setSearch} placeholder="Nome ou descrição" className="min-w-0 flex-1" />
-            <CardZoomControl zoom={zoom} what="produtos" />
-          </div>
-        </div>
-      )}
-
-      {/* Catálogo */}
-      {productsLoading ? (
-        <div {...zoom.grid} aria-busy="true" aria-label="Carregando produtos">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="vp-sheet overflow-hidden">
-              <div className="vp-skel aspect-[16/10] w-full" />
-              <div className="space-y-3 p-5">
-                <div className="vp-skel h-5 w-3/4 rounded-full" />
-                <div className="vp-skel h-4 w-1/3 rounded-full" />
-                <div className="vp-skel h-8 w-1/2 rounded-full" />
-                <div className="vp-skel h-10 w-full rounded-full" />
+      {(() => {
+        const showFilters = products.length > 0 || productsLoading;
+        const filterBar = showFilters && (
+          <>
+            <div className="vzv-panel-bar">
+              <VzvTabs<FilterTab>
+                label="Filtrar produtos por situação"
+                value={tab}
+                options={tabs.map((t) => ({ value: t.value, label: t.label, count: t.count }))}
+                onChange={setTab}
+              />
+            </div>
+            <div className="vzv-toolbar">
+              <VzvSearch label="Buscar produtos" value={search} onChange={setSearch} placeholder="Nome ou descrição" />
+              <div className="flex items-center gap-2">
+                {view === "grid" && <CardZoomControl zoom={zoom} what="produtos" />}
+                <div className="vzv-seg" role="group" aria-label="Como mostrar os produtos">
+                  <button type="button" aria-pressed={view === "list"} aria-label="Lista" title="Lista" onClick={() => pickView("list")}><List /></button>
+                  <button type="button" aria-pressed={view === "grid"} aria-label="Cartões" title="Cartões" onClick={() => pickView("grid")}><LayoutGrid /></button>
+                </div>
               </div>
             </div>
-          ))}
-        </div>
-      ) : filtered.length === 0 ? (
-        <div className="vp-sheet">
-          {hasFilter ? (
-            <EmptyPanel
-              icon={<Package className="h-7 w-7" />}
+          </>
+        );
+        const body = productsLoading ? (
+          <VzvSkeletonRows rows={6} height={52} />
+        ) : filtered.length === 0 ? (
+          hasFilter ? (
+            <VzvEmpty
+              icon={<Package />}
               title="Nenhum produto encontrado"
               text="Nada bate com esse filtro ou busca. Limpe os filtros para ver o catálogo inteiro."
-              action={<button type="button" className="vp-ghost" onClick={() => { setSearch(""); setTab("all"); }}>Limpar filtros</button>}
+              action={<button type="button" className="vzv-btn" onClick={() => { setSearch(""); setTab("all"); }}>Limpar filtros</button>}
             />
           ) : (
-            <EmptyPanel
-              icon={<Package className="h-7 w-7" />}
+            <VzvEmpty
+              icon={<Package />}
               title="Seu catálogo está vazio"
               text="Crie o primeiro produto, defina preço e entrega e publique o checkout para começar a vender."
-              action={<button type="button" className="vp-cta" onClick={goNew}><Plus className="h-[18px] w-[18px]" strokeWidth={2.4} />Criar primeiro produto</button>}
+              action={<button type="button" className="vzv-btn vzv-btn--primary" onClick={goNew}><Plus />Criar primeiro produto</button>}
             />
-          )}
-        </div>
-      ) : (
-        <ProductGridView copiedId={copiedId} products={filtered} grid={zoom.grid} {...menuHandlers} />
-      )}
+          )
+        ) : null;
+        if (body || view === "list") {
+          return (
+            <VzvPanel label="Produtos">
+              {filterBar}
+              {body ?? <ProductGridView bare copiedId={copiedId} products={filtered} grid={zoom.grid} view="list" {...menuHandlers} />}
+            </VzvPanel>
+          );
+        }
+        return (
+          <>
+            <VzvPanel>{filterBar}</VzvPanel>
+            <ProductGridView copiedId={copiedId} products={filtered} grid={zoom.grid} view="grid" {...menuHandlers} />
+          </>
+        );
+      })()}
 
       {/* Pixels e rastreamento */}
       {pixelProduct && (

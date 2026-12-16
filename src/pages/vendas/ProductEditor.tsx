@@ -1,6 +1,8 @@
 import { MAX_ORDER_BUMPS, orderBumpError, withVersion } from "@/components/products/orderBumps";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import "./productEditor.css";
+import { VzvStatus } from "@/components/vendas-ui";
+import { DEFAULT_ACCENT } from "@/features/public-checkout/theme";
 import { useState, useRef, useEffect, useCallback, type ChangeEvent, type Dispatch, type SetStateAction, type RefObject } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -99,7 +101,9 @@ const ALL_TABS: { key: TabKey; label: string; icon: React.ComponentType<{ classN
 
 const TABS = ALL_TABS.filter(t => !DISABLED_TABS.includes(t.key));
 
-const BUTTON_PRESETS = ["#10b981", "#2563eb", "#f97316", "#8b5cf6", "#e11d48", "#111827"];
+/** Cor do botão para produto novo: o violeta da marca. Produto antigo sem cor segue o padrão do checkout público. */
+const BRAND_VIOLET = "#7c5cff";
+const BUTTON_PRESETS = [BRAND_VIOLET, "#2563eb", "#f97316", "#10b981", "#e11d48", "#111827"];
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 
 /** Lê o preço digitado ("1.997,00", "297", "R$ 10,50") e devolve o número. */
@@ -153,7 +157,7 @@ export default function ProductEditor() {
  const [deliveryType, setDeliveryType] = useState("link");
  const [memberAreaEnabled, setMemberAreaEnabled] = useState(false);
 
- const [buttonColor, setButtonColor] = useState("#10b981");
+ const [buttonColor, setButtonColor] = useState(BRAND_VIOLET);
  const [timerEnabled, setTimerEnabled] = useState(true);
  const [timerMinutes, setTimerMinutes] = useState("15");
  const [socialProof, setSocialProof] = useState(false);
@@ -271,7 +275,7 @@ export default function ProductEditor() {
  setStatus(data.status);
  setPageUrl(data.page_url || "");
  setImagePreview(data.image_url || null);
- setButtonColor(data.checkout_button_color || "#10b981");
+ setButtonColor(data.checkout_button_color || DEFAULT_ACCENT);
  setTimerEnabled(data.checkout_timer_enabled ?? true);
  setTimerMinutes(String(data.checkout_timer_minutes ?? 15));
  setSocialProof(data.checkout_social_proof ?? false);
@@ -371,7 +375,7 @@ export default function ProductEditor() {
     if (!isWebAddress(upsellUrl) || !isWebAddress(downsellUrl)) { toast.error("Os links de upsell e downsell precisam começar com https:// e não podem ter espaços"); setActiveTab(isNew ? "geral" : "upsell"); return; }
     if (!isNew && upsellEnabled && upsellType !== "none" && !upsellUrl.trim()) { toast.error("Informe o link da oferta de upsell, ou escolha Nenhum"); setActiveTab("upsell"); return; }
     if (!isNew && upsellEnabled && downsellEnabled && !downsellUrl.trim()) { toast.error("Informe o link do downsell, ou desligue o downsell"); setActiveTab("upsell"); return; }
-    if (!HEX_COLOR.test(buttonColor.trim())) { toast.error("Use uma cor no formato #10b981 para o botão do checkout"); setActiveTab(isNew ? "geral" : "checkout"); return; }
+    if (!HEX_COLOR.test(buttonColor.trim())) { toast.error("Use uma cor no formato #7C5CFF para o botão do checkout"); setActiveTab(isNew ? "geral" : "checkout"); return; }
      // sincroniza o input para refletir a URL normalizada (caso o usuário salve sem ter prefixo)
      if (normalizedPageUrl !== pageUrl) setPageUrl(normalizedPageUrl);
 
@@ -731,7 +735,7 @@ export default function ProductEditor() {
   if (loading) {
     return (
       <Dialog open onOpenChange={(o) => { if (!o) navigate("/vendas/produtos"); }}>
-      <DialogContent className="pe-dialog pe-dialog-narrow" aria-describedby={undefined}>
+      <DialogContent className="pe-dialog vzv-ed pe-dialog-narrow" aria-describedby={undefined}>
       <DialogTitle className="sr-only">Carregando produto</DialogTitle>
       <div className="vp-seller-shell grid h-full place-items-center">
         <div role="status" className="flex flex-col items-center gap-4 text-center">
@@ -762,42 +766,40 @@ export default function ProductEditor() {
     <MotionConfig reducedMotion="user">
     {/* Popup por cima da lista de produtos. Clique fora não fecha (para não perder o que foi digitado); X e Esc fecham. */}
     <Dialog open onOpenChange={(o) => { if (!o) navigate("/vendas/produtos"); }}>
-    <DialogContent className={cn("pe-dialog", tabsLocked && "pe-dialog-narrow")} aria-describedby={undefined}
+    <DialogContent className={cn("pe-dialog vzv-ed", tabsLocked && "pe-dialog-narrow")} aria-describedby={undefined}
       onInteractOutside={(e) => e.preventDefault()} onOpenAutoFocus={(e) => e.preventDefault()}>
     <div className="vp-seller-shell flex h-full min-h-0 flex-col">
         <header className="pe-head">
-          <div className="flex h-[76px] items-center gap-3 pl-5 pr-[68px] sm:pl-7">
+          <div className="vzv-ed-head">
             <div className="min-w-0 flex-1">
+              <p className="vzv-trail">{isNew ? "Produtos / Novo" : "Produtos / Editar"}</p>
               <div className="flex items-center gap-2.5">
-                <DialogTitle className="truncate font-heading text-[19px] font-extrabold leading-tight tracking-[-0.03em] text-foreground">{name.trim() || "Novo produto"}</DialogTitle>
-                <StatusPill label={statusMeta.label} tone={statusMeta.tone} className="hidden shrink-0 sm:inline-flex" />
+                <DialogTitle className="vzv-ed-title">{name.trim() || "Novo produto"}</DialogTitle>
+                <VzvStatus label={statusMeta.label} tone={statusMeta.tone} className="hidden shrink-0 sm:inline-flex" />
               </div>
-              <p className="hidden truncate text-[13px] text-muted-foreground sm:block">
-                {isNew ? "Comece pelo essencial. Checkout, ofertas e links vêm depois de criar." : "Edite uma etapa por vez e salve quando terminar."}
-              </p>
             </div>
             {!tabsLocked && (
-              <div className="hidden items-center gap-2 md:flex">
-                <button type="button" onClick={handleDuplicate} disabled={duplicating} className="vp-ghost"><Copy className="h-4 w-4" /> Duplicar</button>
-                <button type="button" onClick={() => setDeleteOpen(true)} aria-label="Excluir produto" className="vp-orb text-destructive"><Trash2 className="h-[18px] w-[18px]" /></button>
+              <div className="hidden items-center gap-1 md:flex">
+                <button type="button" onClick={handleDuplicate} disabled={duplicating} className="vzv-btn vzv-btn--quiet"><Copy /> Duplicar</button>
+                <button type="button" onClick={() => setDeleteOpen(true)} aria-label="Excluir produto" title="Excluir produto" className="vzv-icon-btn vzv-icon-btn--framed text-destructive"><Trash2 /></button>
               </div>
             )}
             {!tabsLocked && (
               <div className="md:hidden">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <button type="button" aria-label="Mais ações do produto" className="vp-orb"><MoreHorizontal className="h-[18px] w-[18px]" /></button>
+                    <button type="button" aria-label="Mais ações do produto" className="vzv-icon-btn vzv-icon-btn--framed"><MoreHorizontal /></button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" collisionPadding={16} sideOffset={6} className="w-56 rounded-[22px] border-border bg-popover p-2">
-                    <DropdownMenuItem onSelect={() => { handleDuplicate(); }} className="vp-r16 h-12 cursor-pointer gap-3 px-3 text-[14.5px] font-semibold"><Copy className="h-4 w-4" /> Duplicar produto</DropdownMenuItem>
+                  <DropdownMenuContent align="end" collisionPadding={16} sideOffset={6} className="vp-menu w-56">
+                    <DropdownMenuItem onSelect={() => { handleDuplicate(); }} className="vp-menu-item cursor-pointer gap-3"><Copy className="h-4 w-4" /> Duplicar produto</DropdownMenuItem>
                     <DropdownMenuSeparator className="bg-border" />
-                    <DropdownMenuItem onSelect={() => setDeleteOpen(true)} className="vp-r16 h-12 cursor-pointer gap-3 px-3 text-[14.5px] font-semibold text-destructive focus:text-destructive"><Trash2 className="h-4 w-4" /> Excluir produto</DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => setDeleteOpen(true)} className="vp-menu-item cursor-pointer gap-3 text-destructive focus:text-destructive"><Trash2 className="h-4 w-4" /> Excluir produto</DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
             )}
-            <button type="button" onClick={handleSave} disabled={saving} className="vp-cta shrink-0 px-5 sm:px-6">
-              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : saved ? <Check className="h-4 w-4" /> : <Save className="h-4 w-4" />}
+            <button type="button" onClick={handleSave} disabled={saving} className="vzv-btn vzv-btn--primary shrink-0">
+              {saving ? <Loader2 className="animate-spin" /> : saved ? <Check /> : <Save />}
               {saving ? "Salvando…" : saved ? "Salvo" : isNew ? "Criar produto" : "Salvar"}
             </button>
           </div>
@@ -806,16 +808,16 @@ export default function ProductEditor() {
         {/* Produto novo: só o formulário do essencial. As etapas (checkout, ofertas, links) aparecem depois de criar, numa coluna à esquerda. */}
         <div className={cn("pe-body", !tabsLocked && "pe-body-split")}>
           {!tabsLocked && <aside className="pe-side">
-            <div className="hidden px-1 lg:block">
+            <div className="vzv-ed-progress">
               <div className="flex items-baseline justify-between gap-3">
-                <p className="text-[14px] font-bold text-foreground">{completionPercent}% preenchido</p>
-                {missingItems.length > 0 && <p className="text-[12.5px] text-muted-foreground">{missingItems.length === 1 ? "falta 1 item" : `faltam ${missingItems.length} itens`}</p>}
+                <span className="vzv-stat-k">Preenchido</span>
+                <span className="vzv-mono text-[12px] text-foreground">{completionPercent}%</span>
               </div>
-              <div aria-hidden className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${completionPercent}%` }} /></div>
-              {missingItems.length > 0 && <p className="mt-2 text-[12.5px] leading-snug text-muted-foreground">Falta: {missingItems.slice(0, 3).join(", ")}{missingItems.length > 3 ? ` e mais ${missingItems.length - 3}` : ""}.</p>}
+              <span className="vzv-meter" aria-hidden style={{ maxWidth: "none" }}><span style={{ width: `${completionPercent}%` }} /></span>
+              {missingItems.length > 0 && <p className="mt-2 text-[12px] leading-snug text-muted-foreground">Falta: {missingItems.slice(0, 3).join(", ")}{missingItems.length > 3 ? ` e mais ${missingItems.length - 3}` : ""}.</p>}
             </div>
-            <nav aria-label="Etapas do produto" className="scrollbar-none flex gap-1.5 overflow-x-auto lg:mt-4 lg:flex-col lg:overflow-visible">
-              {TABS.map((tab) => {
+            <nav aria-label="Etapas do produto" className="vzv-ed-steps">
+              {TABS.map((tab, i) => {
                 const isActive = activeTab === tab.key;
                 const completed = tabCompleted(tab.key);
                 const locked = tab.key !== "geral" && tabsLocked;
@@ -826,11 +828,11 @@ export default function ProductEditor() {
                     aria-current={isActive ? "page" : undefined}
                     aria-disabled={locked || undefined}
                     onClick={() => { if (locked) { toast.error("Crie o produto antes de abrir esta etapa."); return; } setActiveTab(tab.key); }}
-                    className="vp-pill lg:!h-11 lg:w-full lg:justify-start"
+                    className="vzv-ed-step"
                   >
-                    {locked ? <Lock className="h-4 w-4" /> : <tab.icon className="h-4 w-4" />}
-                    <span>{tab.label}</span>
-                    {completed && !isActive && !locked && <Check aria-label="Etapa preenchida" className="ml-auto hidden h-4 w-4 text-primary lg:block" />}
+                    <span className="vzv-ed-step-n" aria-hidden>{locked ? <Lock /> : String(i + 1).padStart(2, "0")}</span>
+                    <span className="min-w-0 truncate">{tab.label}</span>
+                    {completed && !isActive && !locked && <Check aria-label="Etapa preenchida" className="vzv-ed-step-ok" />}
                   </button>
                 );
               })}
@@ -888,17 +890,17 @@ export default function ProductEditor() {
               </motion.div>
             </AnimatePresence>
 
-            <div className="mt-8 flex items-center justify-between gap-3 border-t border-border pt-6">
-              <button type="button" onClick={goPrev} disabled={!prevTab || tabsLocked} className={cn("vp-ghost", !prevTab && "invisible")}>
-                <ChevronRight className="h-4 w-4 rotate-180" /> {prevTab ? prevTab.label : "Anterior"}
+            <div className="vzv-ed-foot">
+              <button type="button" onClick={goPrev} disabled={!prevTab || tabsLocked} className={cn("vzv-btn vzv-btn--quiet", !prevTab && "invisible")}>
+                <ChevronRight className="rotate-180" /> {prevTab ? prevTab.label : "Anterior"}
               </button>
               {nextTab ? (
-                <button type="button" onClick={goNext} disabled={saving} className="vp-cta">
-                  {tabsLocked ? "Criar produto e continuar" : `Próxima: ${nextTab.label}`} <ChevronRight className="h-4 w-4" />
+                <button type="button" onClick={goNext} disabled={saving} className="vzv-btn vzv-btn--primary">
+                  {tabsLocked ? "Criar produto e continuar" : `Próxima: ${nextTab.label}`} <ChevronRight />
                 </button>
               ) : (
-                <button type="button" onClick={handleSave} disabled={saving} className="vp-cta">
-                  <Save className="h-4 w-4" /> Salvar alterações
+                <button type="button" onClick={handleSave} disabled={saving} className="vzv-btn vzv-btn--primary">
+                  <Save /> Salvar alterações
                 </button>
               )}
             </div>
@@ -1420,7 +1422,7 @@ function TabCheckout({ isNew, name, price, imagePreview, productId, buttonColor,
   const [previewDevice, setPreviewDevice] = useState<"desktop" | "mobile">("desktop");
   const priceValue = priceToNumber(price);
   const colorValid = HEX_COLOR.test(buttonColor.trim());
-  const shownColor = colorValid ? buttonColor.trim() : "#10b981";
+  const shownColor = colorValid ? buttonColor.trim() : BRAND_VIOLET;
   const banner = previewDevice === "desktop" ? bannerDesktopPreview : bannerMobilePreview;
 
   if (isNew) {
@@ -1464,7 +1466,7 @@ function TabCheckout({ isNew, name, price, imagePreview, productId, buttonColor,
               </div>
               <span className="inline-flex h-12 items-center rounded-full px-7 text-[14.5px] font-bold text-white" style={{ backgroundColor: shownColor }}>Comprar agora</span>
             </div>
-            {!colorValid && <FieldHint className="text-destructive">Use o formato #10b981 (um # e 6 letras ou números).</FieldHint>}
+            {!colorValid && <FieldHint className="text-destructive">Use o formato #7C5CFF (um # e 6 letras ou números).</FieldHint>}
             <div className="mt-5 flex flex-wrap items-center gap-2.5" role="group" aria-label="Cores sugeridas">
               <span className="mr-1 text-[13px] text-muted-foreground">Sugestões</span>
               {BUTTON_PRESETS.map((c) => (

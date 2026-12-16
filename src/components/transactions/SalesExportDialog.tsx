@@ -1,7 +1,7 @@
-import { Download, FileSpreadsheet, FileText, Loader2 } from "lucide-react";
+import { FileSpreadsheet, FileText, Loader2 } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { DialogBody, DialogError, DialogFoot, DialogHead, FormField, dialogBox } from "@/components/seller-ui/form";
+import { VzvDialogFoot, VzvDialogHead } from "@/components/vendas-ui";
 import { EXPORT_STATUS_OPTIONS, exportStatusId } from "./exportMeta";
 import type { SalesExportFilters } from "@/lib/sales-export";
 
@@ -24,53 +24,59 @@ export function SalesExportDialog({ open, onOpenChange, rangeLabel, products, fi
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!exporting) onOpenChange(o); }}>
-      <DialogContent className={dialogBox("lg")}>
-        <DialogHead icon={<Download className="h-5 w-5" />} title="Exportar vendas" subtitle={`Período: ${rangeLabel}. Filtre só se quiser menos linhas.`} />
+      <DialogContent className="vzv-dlg">
+        <VzvDialogHead title="Exportar vendas" sub={<>Período: {rangeLabel}. A planilha traz todas as vendas do período; filtre só se quiser menos linhas.</>} />
         <form className="flex min-h-0 flex-1 flex-col" noValidate onSubmit={(e) => { e.preventDefault(); onXlsx(); }}>
-          <DialogBody>
-            <div className="grid gap-5 sm:grid-cols-2">
-              <FormField id="exp-search" label="Busca geral" hint="Procura em todas as colunas da planilha." className="sm:col-span-2">
-                <input id="exp-search" className="vp-field" value={filters.search ?? ""} onChange={(e) => set({ search: e.target.value })} placeholder="ID, cliente, e-mail ou documento" autoComplete="off" disabled={exporting} />
-              </FormField>
-              <FormField id="exp-status" label="Status">
+          <div className="vzv-dlg-body">
+            <div className="vzv-form vzv-form--2">
+              <div className="vzv-field is-wide">
+                <label htmlFor="exp-search">Busca geral</label>
+                <input id="exp-search" className="vzv-input" value={filters.search ?? ""} onChange={(e) => set({ search: e.target.value })} placeholder="ID, cliente, e-mail ou documento" autoComplete="off" disabled={exporting} />
+                <span className="vzv-field-hint">Procura em todas as colunas da planilha.</span>
+              </div>
+              <div className="vzv-field">
+                <label htmlFor="exp-status">Status</label>
                 <Select value={exportStatusId(filters.statuses)} onValueChange={(id) => set({ statuses: [...(EXPORT_STATUS_OPTIONS.find((o) => o.id === id)?.statuses ?? [])] })} disabled={exporting}>
-                  <SelectTrigger id="exp-status" className="vp-r16 h-12"><SelectValue /></SelectTrigger>
+                  <SelectTrigger id="exp-status" className="vzv-select"><SelectValue /></SelectTrigger>
                   <SelectContent collisionPadding={16}>
                     {EXPORT_STATUS_OPTIONS.map((o) => <SelectItem key={o.id} value={o.id}>{o.label}</SelectItem>)}
                   </SelectContent>
                 </Select>
-              </FormField>
-              <FormField id="exp-product" label="Produto">
+              </div>
+              <div className="vzv-field">
+                <label htmlFor="exp-product">Produto</label>
                 <Select value={filters.productId || "all"} onValueChange={(v) => set({ productId: v === "all" ? "" : v })} disabled={exporting}>
-                  <SelectTrigger id="exp-product" className="vp-r16 h-12"><SelectValue /></SelectTrigger>
+                  <SelectTrigger id="exp-product" className="vzv-select"><SelectValue /></SelectTrigger>
                   <SelectContent collisionPadding={16} className="max-h-72">
                     <SelectItem value="all">Todos os produtos</SelectItem>
                     {products.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
                   </SelectContent>
                 </Select>
-              </FormField>
-              <FormField id="exp-name" label="Nome do cliente">
-                <input id="exp-name" className="vp-field" value={filters.customerName ?? ""} onChange={(e) => set({ customerName: e.target.value })} placeholder="Nome ou parte do nome" autoComplete="off" disabled={exporting} />
-              </FormField>
-              <FormField id="exp-email" label="E-mail do cliente">
-                <input id="exp-email" type="text" inputMode="email" className="vp-field" value={filters.customerEmail ?? ""} onChange={(e) => set({ customerEmail: e.target.value })} placeholder="cliente@email.com" autoComplete="off" disabled={exporting} />
-              </FormField>
+              </div>
+              <div className="vzv-field">
+                <label htmlFor="exp-name">Nome do cliente</label>
+                <input id="exp-name" className="vzv-input" value={filters.customerName ?? ""} onChange={(e) => set({ customerName: e.target.value })} placeholder="Nome ou parte do nome" autoComplete="off" disabled={exporting} />
+              </div>
+              <div className="vzv-field">
+                <label htmlFor="exp-email">E-mail do cliente</label>
+                <input id="exp-email" type="text" inputMode="email" className="vzv-input" value={filters.customerEmail ?? ""} onChange={(e) => set({ customerEmail: e.target.value })} placeholder="cliente@email.com" autoComplete="off" disabled={exporting} />
+              </div>
             </div>
-          </DialogBody>
+          </div>
 
-          {error && <DialogError>{error}</DialogError>}
-          <DialogFoot
+          {error && <p role="alert" className="vzv-dlg-err">{error}</p>}
+          <VzvDialogFoot
             lead={exporting ? (
-              <p role="status" className="flex items-center gap-2 text-[13.5px] font-medium text-muted-foreground">
+              <span role="status" className="flex items-center gap-2">
                 <Loader2 className="h-4 w-4 shrink-0 animate-spin motion-reduce:animate-none" />
                 {progress > 0 ? `Lendo ${progress.toLocaleString("pt-BR")} vendas…` : "Buscando as vendas…"}
-              </p>
-            ) : undefined}
+              </span>
+            ) : <span className="vzv-mono text-[11.5px]">CSV separado por ponto e vírgula</span>}
           >
-            <button type="button" className="vp-ghost !h-12 justify-center" onClick={() => onOpenChange(false)} disabled={exporting}>Cancelar</button>
-            <button type="button" className="vp-ghost !h-12 justify-center" onClick={onCsv} disabled={exporting}><FileText className="h-4 w-4" />Baixar CSV</button>
-            <button type="submit" className="vp-cta !h-12 justify-center" disabled={exporting}><FileSpreadsheet className="h-4 w-4" />Baixar Excel</button>
-          </DialogFoot>
+            <button type="button" className="vzv-btn vzv-btn--quiet" onClick={() => onOpenChange(false)} disabled={exporting}>Cancelar</button>
+            <button type="button" className="vzv-btn" onClick={onCsv} disabled={exporting}><FileText />Baixar CSV</button>
+            <button type="submit" className="vzv-btn vzv-btn--primary" disabled={exporting}><FileSpreadsheet />Baixar Excel</button>
+          </VzvDialogFoot>
         </form>
       </DialogContent>
     </Dialog>

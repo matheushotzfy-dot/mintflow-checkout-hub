@@ -5,6 +5,8 @@
  */
 
 import { PREVIEW_UPDATE, type PreviewUpdate } from "@/features/public-checkout/previewProtocol";
+import { DEFAULT_ACCENT } from "@/features/public-checkout/theme";
+import "@/styles/vz-vendas.css";
 import { CheckoutLivePreview } from "@/components/products/CheckoutLivePreview";
 import { defaultCheckoutProcessor } from "@/features/public-checkout/processor";
 import { MAX_ORDER_BUMPS, orderBumpError, withVersion } from "@/components/products/orderBumps";
@@ -50,10 +52,10 @@ const ALLOWED_BANNER = ["image/jpeg", "image/png", "image/webp"];
 const SAVE_DELAY = 1200;
 
 const PRESET_COLORS = [
+  { name: "Violeta", hex: "#7c5cff" },
   { name: "Esmeralda", hex: "#10b981" },
   { name: "Laranja", hex: "#f97316" },
   { name: "Royal", hex: "#3b82f6" },
-  { name: "Roxo", hex: "#8b5cf6" },
   { name: "Rosa", hex: "#ec4899" },
   { name: "Vermelho", hex: "#ef4444" },
   { name: "Dourado", hex: "#eab308" },
@@ -82,7 +84,7 @@ type Settings = {
 type Allowed = { pix: boolean; boleto: boolean; card: boolean };
 
 const fromProduct = (p: Tables<"products">): Settings => ({
-  buttonColor: p.checkout_button_color || "#10b981",
+  buttonColor: p.checkout_button_color || DEFAULT_ACCENT,
   theme: getCheckoutTheme(p),
   timerEnabled: p.checkout_timer_enabled ?? true,
   timerMinutes: String(p.checkout_timer_minutes ?? 15),
@@ -174,8 +176,8 @@ function BannerSlot({ label, size, hint, preview, inputRef, onFile, onClear }: {
         <div className="relative overflow-hidden rounded-[16px] border border-border">
           <img src={preview} alt={`Banner ${label.toLowerCase()}`} className="h-24 w-full object-cover" />
           <div className="absolute inset-x-2 bottom-2 flex justify-end gap-1.5">
-            <button type="button" onClick={() => inputRef.current?.click()} aria-label={`Trocar banner ${label.toLowerCase()}`} className="vp-orb !h-9 !w-9 shadow-sm"><ImagePlus className="h-4 w-4" /></button>
-            <button type="button" onClick={onClear} aria-label={`Remover banner ${label.toLowerCase()}`} className="vp-orb !h-9 !w-9 text-destructive shadow-sm"><X className="h-4 w-4" /></button>
+            <button type="button" onClick={() => inputRef.current?.click()} aria-label={`Trocar banner ${label.toLowerCase()}`} className="vzv-icon-btn vzv-icon-btn--framed"><ImagePlus className="h-4 w-4" /></button>
+            <button type="button" onClick={onClear} aria-label={`Remover banner ${label.toLowerCase()}`} className="vzv-icon-btn vzv-icon-btn--framed text-destructive"><X className="h-4 w-4" /></button>
           </div>
         </div>
       ) : (
@@ -208,7 +210,7 @@ export default function CheckoutBuilder() {
   const [loaded, setLoaded] = useState(false);
 
   const initial = useMemo(() => (initialProduct ? fromProduct(initialProduct) : null), [initialProduct]);
-  const [buttonColor, setButtonColor] = useState(initial?.buttonColor ?? "#10b981");
+  const [buttonColor, setButtonColor] = useState(initial?.buttonColor ?? DEFAULT_ACCENT);
   const [theme, setTheme] = useState<Theme>(initial?.theme ?? "gray");
   const [timerEnabled, setTimerEnabled] = useState(initial?.timerEnabled ?? true);
   const [timerMinutes, setTimerMinutes] = useState(initial?.timerMinutes ?? "15");
@@ -286,7 +288,7 @@ export default function CheckoutBuilder() {
   const save = useCallback(async (manual = false): Promise<boolean> => {
     if (!user?.id || !productId || savingRef.current) return false;
     const { current: s } = latest.current;
-    if (!HEX_COLOR.test(s.buttonColor.trim())) { if (manual) toast.error("Use uma cor no formato #10b981"); return false; }
+    if (!HEX_COLOR.test(s.buttonColor.trim())) { if (manual) toast.error("Use uma cor no formato #7C5CFF"); return false; }
     if (!timerValid(s)) { if (manual) toast.error("O timer vai de 1 a 60 minutos"); return false; }
 
     savingRef.current = true;
@@ -491,30 +493,34 @@ export default function CheckoutBuilder() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="vp-seller-shell vp-stage flex h-[100dvh] flex-col overflow-hidden">
+      <div className="vp-seller-shell vp-stage vzv-cb flex h-[100dvh] flex-col overflow-hidden">
         {/* ─── Cabeçalho ─── */}
-        <header className="z-30 border-b border-border bg-background">
-          <div className="flex items-center gap-3 px-4 py-3 sm:px-6">
-            <button type="button" onClick={handleBack} aria-label="Voltar para Produtos" className="vp-orb shrink-0"><ArrowLeft className="h-[18px] w-[18px]" /></button>
+        <header className="vzv-cb-head">
+          <div className="flex items-center gap-3 px-4 py-3 sm:px-5">
+            <button type="button" onClick={handleBack} aria-label="Voltar para Produtos" className="vzv-icon-btn vzv-icon-btn--framed shrink-0"><ArrowLeft /></button>
             <div className="min-w-0 flex-1">
-              <h1 className="truncate font-heading text-[18px] font-extrabold leading-tight tracking-[-0.02em] text-foreground">{product.name}</h1>
-              <p className="truncate text-[13px] text-muted-foreground" aria-live="polite">{statusNode}</p>
+              <p className="vzv-trail !mb-1">Checkout / Construtor</p>
+              <h1 className="truncate text-[17px] font-semibold leading-tight tracking-[-0.015em] text-foreground">{product.name}</h1>
             </div>
+            <p className="vzv-cb-save hidden md:block" aria-live="polite">{statusNode}</p>
             {checkoutUrl && (
-              <div className="hidden items-center gap-2 sm:flex">
-                <button type="button" onClick={copyLink} className="vp-ghost"><Copy className="h-4 w-4" /> Copiar link</button>
-                <button type="button" onClick={() => window.open(checkoutUrl, "_blank", "noopener,noreferrer")} aria-label="Abrir o checkout em uma nova aba" className="vp-orb"><ExternalLink className="h-[18px] w-[18px]" /></button>
+              <div className="hidden items-center gap-1.5 sm:flex">
+                <button type="button" onClick={copyLink} className="vzv-btn"><Copy /> Copiar link</button>
+                <button type="button" onClick={() => window.open(checkoutUrl, "_blank", "noopener,noreferrer")} aria-label="Abrir o checkout em uma nova aba" className="vzv-icon-btn vzv-icon-btn--framed"><ExternalLink /></button>
               </div>
             )}
-            <button type="button" onClick={() => void save(true)} disabled={saveState === "saving"} className="vp-cta shrink-0 px-5 sm:px-6">
-              {saveState === "saving" ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Check className="h-4 w-4" />}
+            <button type="button" onClick={() => void save(true)} disabled={saveState === "saving"} className="vzv-btn vzv-btn--primary shrink-0">
+              {saveState === "saving" ? <Loader2 className="animate-spin motion-reduce:animate-none" /> : <Check />}
               {saveState === "saving" ? "Salvando…" : "Salvar"}
             </button>
           </div>
+          <p className="vzv-cb-save px-4 pb-2 md:hidden" aria-live="polite">{statusNode}</p>
           {/* Editar / Prévia (só no celular) */}
-          <div className="flex gap-1.5 px-4 pb-3 lg:hidden" role="group" aria-label="Alternar entre edição e prévia">
-            <button type="button" aria-pressed={mobileView === "edit"} onClick={() => setMobileView("edit")} className="vp-pill flex-1 justify-center"><SlidersHorizontal className="h-4 w-4" /> Editar</button>
-            <button type="button" aria-pressed={mobileView === "preview"} onClick={() => setMobileView("preview")} className="vp-pill flex-1 justify-center"><Eye className="h-4 w-4" /> Prévia</button>
+          <div className="px-4 pb-3 lg:hidden">
+            <div className="vzv-seg vzv-seg--wide" role="group" aria-label="Alternar entre edição e prévia">
+              <button type="button" aria-pressed={mobileView === "edit"} onClick={() => setMobileView("edit")}><SlidersHorizontal /> Editar</button>
+              <button type="button" aria-pressed={mobileView === "preview"} onClick={() => setMobileView("preview")}><Eye /> Prévia</button>
+            </div>
           </div>
         </header>
 
@@ -532,7 +538,7 @@ export default function CheckoutBuilder() {
                 setActiveTab(TABS[next].id);
                 requestAnimationFrame(() => document.getElementById(`tab-${TABS[next].id}`)?.focus());
               }}
-              className="scrollbar-none flex shrink-0 gap-1.5 overflow-x-auto !border-0 px-4 py-3 lg:flex-wrap lg:overflow-visible lg:px-6">
+              className="vzv-tabs vzv-cb-tabs">
               {TABS.map((tab) => {
                 const active = activeTab === tab.id;
                 return (
@@ -546,7 +552,7 @@ export default function CheckoutBuilder() {
                     tabIndex={active ? 0 : -1}
                     aria-current={active ? "page" : undefined}
                     onClick={() => setActiveTab(tab.id)}
-                    className="vp-pill shrink-0"
+                    className="vzv-tab"
                   >
                     <tab.icon className="h-4 w-4" />
                     <span>{tab.label}</span>
@@ -580,14 +586,14 @@ export default function CheckoutBuilder() {
                         <div className="flex flex-wrap items-center gap-3">
                           <label className="relative h-12 w-12 shrink-0 cursor-pointer overflow-hidden rounded-full border border-border" title="Escolher cor">
                             <span className="sr-only">Escolher a cor do botão</span>
-                            <input type="color" value={colorValid ? buttonColor.trim() : "#10b981"} onChange={(e) => setButtonColor(e.target.value)} className="absolute -inset-2 h-[calc(100%+16px)] w-[calc(100%+16px)] cursor-pointer border-0 bg-transparent p-0" />
+                            <input type="color" value={colorValid ? buttonColor.trim() : "#7C5CFF"} onChange={(e) => setButtonColor(e.target.value)} className="absolute -inset-2 h-[calc(100%+16px)] w-[calc(100%+16px)] cursor-pointer border-0 bg-transparent p-0" />
                           </label>
                           <div className="w-[140px]">
                             <Input value={buttonColor} onChange={(e) => setButtonColor(e.target.value)} aria-label="Código da cor" aria-invalid={!colorValid} maxLength={7} spellCheck={false} className={cn(inputClass, "font-mono uppercase")} />
                           </div>
-                          <span className="inline-flex h-12 items-center rounded-full px-6 text-[14.5px] font-bold text-white" style={{ backgroundColor: colorValid ? buttonColor.trim() : "#10b981" }}>Comprar agora</span>
+                          <span className="inline-flex h-12 items-center rounded-full px-6 text-[14.5px] font-bold text-white" style={{ backgroundColor: colorValid ? buttonColor.trim() : "#7C5CFF" }}>Comprar agora</span>
                         </div>
-                        {!colorValid && <FieldHint className="text-destructive">Use o formato #10b981 (um # e 6 letras ou números).</FieldHint>}
+                        {!colorValid && <FieldHint className="text-destructive">Use o formato #7C5CFF (um # e 6 letras ou números).</FieldHint>}
                         <div className="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label="Cores sugeridas">
                           {PRESET_COLORS.map((c) => {
                             const on = buttonColor.trim().toLowerCase() === c.hex;
@@ -706,7 +712,7 @@ export default function CheckoutBuilder() {
                                       <p className="text-[13px] text-muted-foreground">Inativo ou excluído: não aparece no checkout. Remova ou reative o produto.</p>
                                     )}
                                   </div>
-                                  <button type="button" onClick={() => removeBump(bump.id)} aria-label={`Remover ${prod?.name || "order bump"}`} className="vp-orb !h-10 !w-10 text-destructive"><X className="h-4 w-4" /></button>
+                                  <button type="button" onClick={() => removeBump(bump.id)} aria-label={`Remover ${prod?.name || "order bump"}`} className="vzv-icon-btn vzv-icon-btn--framed text-destructive"><X className="h-4 w-4" /></button>
                                 </li>
                               );
                             })}
@@ -733,14 +739,14 @@ export default function CheckoutBuilder() {
                                 );
                               })}
                             </div>
-                            <button type="button" onClick={addBump} disabled={!selectedBumpProduct || addingBump} className="vp-cta mt-4 w-full">
+                            <button type="button" onClick={addBump} disabled={!selectedBumpProduct || addingBump} className="vzv-btn vzv-btn--primary vzv-btn--block mt-4">
                               {addingBump ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Plus className="h-4 w-4" />} Adicionar order bump
                             </button>
                             <FieldHint>Só aparecem produtos seus que estão ativos.</FieldHint>
                           </Block>
                         ) : orderBumps.length === 0 ? (
                           <StepEmpty icon={<Package className="h-7 w-7" />} title="Você ainda não tem outro produto ativo"
-                            action={<Link to="/vendas/produtos/novo/editar" className="vp-ghost">Criar outro produto</Link>}>
+                            action={<Link to="/vendas/produtos/novo/editar" className="vzv-btn">Criar outro produto</Link>}>
                             O order bump é um segundo produto seu oferecido junto com este.
                           </StepEmpty>
                         ) : null
@@ -764,7 +770,7 @@ export default function CheckoutBuilder() {
                                 <p className="text-[14.5px] font-semibold text-foreground">{c.title}<span className="sr-only">{c.ok ? ", ligado" : ", desligado"}</span></p>
                                 <p className="text-[13px] leading-snug text-muted-foreground">{c.why}</p>
                               </div>
-                              {!c.ok && <button type="button" onClick={() => setActiveTab(c.tab)} className="vp-ghost !h-9 shrink-0 px-4 text-[13.5px]">Ajustar</button>}
+                              {!c.ok && <button type="button" onClick={() => setActiveTab(c.tab)} className="vzv-btn vzv-btn--sm shrink-0">Ajustar</button>}
                             </li>
                           ))}
                         </ul>
@@ -781,8 +787,8 @@ export default function CheckoutBuilder() {
             {/* Ações rápidas no celular (o cabeçalho esconde o link em telas estreitas) */}
             {checkoutUrl && (
               <div className="flex gap-2 border-t border-border bg-background px-4 py-3 sm:hidden">
-                <button type="button" onClick={copyLink} className="vp-ghost flex-1 justify-center"><Copy className="h-4 w-4" /> Copiar link</button>
-                <button type="button" onClick={() => window.open(checkoutUrl, "_blank", "noopener,noreferrer")} className="vp-ghost flex-1 justify-center"><ExternalLink className="h-4 w-4" /> Abrir</button>
+                <button type="button" onClick={copyLink} className="vzv-btn flex-1"><Copy className="h-4 w-4" /> Copiar link</button>
+                <button type="button" onClick={() => window.open(checkoutUrl, "_blank", "noopener,noreferrer")} className="vzv-btn flex-1"><ExternalLink className="h-4 w-4" /> Abrir</button>
               </div>
             )}
           </aside>
@@ -791,12 +797,12 @@ export default function CheckoutBuilder() {
           <main className={cn("min-h-0 min-w-0 flex-1 flex-col !pb-0 bg-muted/50 lg:flex", mobileView === "preview" ? "flex" : "hidden")}>
             <div className="flex items-center justify-between gap-3 border-b border-border bg-background px-4 py-2.5 sm:px-6">
               <div className="min-w-0">
-                <p className="text-[14.5px] font-bold text-foreground">Prévia</p>
+                <p className="vzv-trail !mb-0.5">Prévia ao vivo</p>
                 <p className="truncate text-[12.5px] text-muted-foreground">A mesma página que o comprador abre, com o que você mudou aqui. Tema: {themeName}.</p>
               </div>
-              <div className="flex shrink-0 items-center gap-1.5" role="group" aria-label="Tamanho da prévia">
-                <button type="button" aria-pressed={previewMode === "desktop"} onClick={() => setPreviewMode("desktop")} className="vp-pill"><Monitor className="h-4 w-4" /><span className="hidden sm:inline">Computador</span></button>
-                <button type="button" aria-pressed={previewMode === "mobile"} onClick={() => setPreviewMode("mobile")} className="vp-pill"><Smartphone className="h-4 w-4" /><span className="hidden sm:inline">Celular</span></button>
+              <div className="vzv-seg vzv-seg--text shrink-0" role="group" aria-label="Tamanho da prévia">
+                <button type="button" aria-pressed={previewMode === "desktop"} onClick={() => setPreviewMode("desktop")}><Monitor /><span className="hidden sm:inline">Computador</span></button>
+                <button type="button" aria-pressed={previewMode === "mobile"} onClick={() => setPreviewMode("mobile")}><Smartphone /><span className="hidden sm:inline">Celular</span></button>
               </div>
             </div>
             <div className="min-h-0 flex-1 overflow-auto px-4 py-6 sm:px-8 sm:py-8">

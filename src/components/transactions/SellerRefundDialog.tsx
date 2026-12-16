@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Loader2, Undo2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { DialogBody, DialogError, DialogFoot, DialogHead, FormField, dialogBox } from "@/components/seller-ui/form";
+import { FormField } from "@/components/seller-ui/form";
+import { VzvDialogFoot, VzvDialogHead } from "@/components/vendas-ui";
 import { maskBRL, parseBRL, toMaskedBRL } from "@/components/seller-ui/money";
 import { supabase } from "@/integrations/supabase/client";
 import { formatCurrency } from "@/lib/utils";
@@ -99,18 +100,18 @@ export function SellerRefundDialog({ tx, onClose, onDone }: SellerRefundDialogPr
 
   return (
     <Dialog open={!!tx} onOpenChange={(o) => { if (!o && !busy) onClose(); }}>
-      <DialogContent className={dialogBox("md")}>
-        <DialogHead icon={<Undo2 className="h-5 w-5" />} title="Reembolsar cliente" subtitle={keepsFee ? "O valor inteiro sai do seu saldo na hora. A taxa da venda não é devolvida." : "O valor sai do seu saldo na hora."} />
+      <DialogContent className="vzv-dlg" style={{ maxWidth: 500 }}>
+        <VzvDialogHead title="Reembolsar cliente" sub={keepsFee ? "O valor inteiro sai do seu saldo na hora. A taxa da venda não é devolvida." : "O valor sai do seu saldo na hora."} />
         <form noValidate onSubmit={(e) => { void submit(e); }} className="flex min-h-0 flex-1 flex-col">
-          <DialogBody>
-            <div className="flex items-center justify-between gap-4 rounded-[16px] bg-muted/60 px-5 py-4">
+          <div className="vzv-dlg-body">
+            <div className="vzv-refund-box">
               <div className="min-w-0">
-                <p className="text-[13px] font-semibold text-muted-foreground">Disponível para reembolso</p>
+                <p className="vzv-stat-k">Disponível para reembolso</p>
                 {shown && Number(shown.refunded_amount ?? 0) > 0 && (
                   <p className="mt-0.5 text-[12.5px] text-muted-foreground">Já devolvido: {formatCurrency(Number(shown.refunded_amount))}</p>
                 )}
               </div>
-              <p className="shrink-0 text-[24px] font-extrabold tabular-nums tracking-[-0.03em] text-foreground">{formatCurrency(remaining)}</p>
+              <p className="shrink-0 text-[22px] font-semibold tabular-nums tracking-[-0.025em] text-foreground">{formatCurrency(remaining)}</p>
             </div>
 
             <FormField
@@ -130,7 +131,7 @@ export function SellerRefundDialog({ tx, onClose, onDone }: SellerRefundDialogPr
               <button
                 type="button" disabled={remaining <= 0 || amount === ""}
                 onClick={() => setAmount("")}
-                className="vp-pill mt-2.5 border border-border bg-background disabled:pointer-events-none disabled:opacity-40"
+                className="vzv-btn vzv-btn--sm mt-2.5"
               >
                 Devolver tudo ({formatCurrency(remaining)})
               </button>
@@ -149,15 +150,14 @@ export function SellerRefundDialog({ tx, onClose, onDone }: SellerRefundDialogPr
               />
             </FormField>
 
-            <p className="text-[13px] leading-relaxed text-muted-foreground">Esta ação não pode ser desfeita.</p>
-          </DialogBody>
-          {error && <DialogError>{error}</DialogError>}
-          <DialogFoot>
-            <button type="button" className="vp-ghost !h-12 justify-center" onClick={onClose} disabled={busy}>Cancelar</button>
-            <button type="submit" className="vp-cta vp-cta-danger !h-12 justify-center sm:min-w-[210px]" disabled={busy || remaining <= 0}>
+          </div>
+          {error && <p role="alert" className="vzv-dlg-err">{error}</p>}
+          <VzvDialogFoot lead={<span>Esta ação não pode ser desfeita.</span>}>
+            <button type="button" className="vzv-btn vzv-btn--quiet" onClick={onClose} disabled={busy}>Cancelar</button>
+            <button type="submit" className="vzv-btn vzv-btn--danger" disabled={busy || remaining <= 0}>
               {busy ? <><Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" />Processando…</> : amountError ? "Reembolsar" : `Reembolsar ${formatCurrency(value)}`}
             </button>
-          </DialogFoot>
+          </VzvDialogFoot>
         </form>
       </DialogContent>
       {reauth.dialog}

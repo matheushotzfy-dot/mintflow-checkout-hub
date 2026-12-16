@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link2, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { DialogBody, DialogFoot, DialogHead, dialogBox } from "@/components/seller-ui/form";
+import { VzvDialogFoot, VzvDialogHead } from "@/components/vendas-ui";
 import { parseBRL } from "@/components/seller-ui/money";
 import { flattenZodErrors, paymentLinkFormSchema, type FieldErrors } from "@/lib/validation";
 import { formatCurrency } from "@/lib/utils";
@@ -86,20 +86,13 @@ export function PaymentLinkDialog({ open, busy, permissions, editing, onOpenChan
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={dialogBox("wide")}>
-        <DialogHead
-          icon={<Link2 className="h-5 w-5" />}
+      <DialogContent className="vzv-dlg" style={{ maxWidth: 820 }}>
+        <VzvDialogHead
           title={editing ? "Editar link de pagamento" : "Novo link de pagamento"}
-          subtitle={editing ? "Ajuste o valor, os métodos ou a validade do link." : "Defina o valor, escolha como receber e publique."}
-          aside={
-            <div className="vp-r16 max-w-[240px] bg-muted px-4 py-2">
-              <p className="text-[12px] font-semibold text-muted-foreground">Endereço</p>
-              <p className="truncate font-mono text-[13px] font-semibold text-foreground">/pl/{publicSlug}</p>
-            </div>
-          }
+          sub={<>{editing ? "Ajuste o valor, os métodos ou a validade do link." : "Defina o valor, escolha como receber e publique."} <span className="vzv-mono text-foreground">/pl/{publicSlug}</span></>}
         />
         <form onSubmit={(event) => { void submit(event); }} noValidate className="flex min-h-0 flex-1 flex-col">
-          <DialogBody className="!space-y-0">
+          <div className="vzv-dlg-body">
             <div ref={bodyRef}>
               <PaymentLinkFields
                 draft={draft} permissions={permissions} errors={errors} publicSlug={publicSlug}
@@ -107,12 +100,12 @@ export function PaymentLinkDialog({ open, busy, permissions, editing, onOpenChan
                 onClearCover={() => { setCoverFile(null); setCoverPreview(null); if (fileInputRef.current) fileInputRef.current.value = ""; }}
               />
             </div>
-          </DialogBody>
-          {failure && <p role="alert" className="border-t border-border bg-destructive/10 px-6 py-3 text-[13.5px] font-medium text-destructive sm:px-8">{failure}</p>}
-          <DialogFoot
+          </div>
+          {failure && <p role="alert" className="vzv-dlg-err">{failure}</p>}
+          <VzvDialogFoot
             lead={
               <>
-                <p className="truncate text-[15px] font-bold text-foreground">
+                <p className="truncate text-[14px] font-semibold text-foreground">
                   {amount > 0 ? formatCurrency(amount) : "Defina o valor"}
                   <span className="font-medium text-muted-foreground">{methods ? `, recebendo por ${methods}` : ", nenhum método escolhido"}</span>
                 </p>
@@ -120,11 +113,11 @@ export function PaymentLinkDialog({ open, busy, permissions, editing, onOpenChan
               </>
             }
           >
-            <button type="button" className="vp-ghost !h-12 justify-center" onClick={() => onOpenChange(false)} disabled={busy}>Cancelar</button>
-            <button type="submit" disabled={busy} className="vp-cta !h-12 justify-center sm:min-w-[190px]">
+            <button type="button" className="vzv-btn vzv-btn--quiet" onClick={() => onOpenChange(false)} disabled={busy}>Cancelar</button>
+            <button type="submit" disabled={busy} className="vzv-btn vzv-btn--primary">
               {busy ? <><Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" />Salvando…</> : editing ? "Salvar alterações" : "Publicar link"}
             </button>
-          </DialogFoot>
+          </VzvDialogFoot>
         </form>
       </DialogContent>
     </Dialog>
