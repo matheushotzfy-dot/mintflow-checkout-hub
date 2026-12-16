@@ -9,9 +9,7 @@ import type { Tables } from "@/integrations/supabase/types";
 import { deriveTransactionStatus } from "@/lib/utils";
 import { format, differenceInDays } from "date-fns";
 import type { DateRange } from "react-day-picker";
-import { PageHead } from "@/components/seller-ui/PageHead";
-import { StatBand } from "@/components/seller-ui/StatBand";
-import { Money } from "@/components/home/Money";
+import { VzvFigures, VzvHead, VzvNote } from "@/components/vendas-ui";
 import { approvalByMethod, approvalRate, deltaText, pctText } from "@/components/sales/salesSummary";
 import { SectionTabs } from "@/components/seller-ui/SectionTabs";
 import { SalesLedger } from "@/components/sales/SalesLedger";
@@ -274,49 +272,49 @@ export default function Vendas() {
   const rangeLabel = periodLabel(periodValue);
 
   return (
-    <div className="vp-fade space-y-5 pb-6 md:space-y-6">
+    <div className="vzv-page vp-fade">
       <Seo title="Vendas | VetzPay" description="Histórico completo de transações, filtros avançados e exportação de relatórios." path="/vendas" noindex />
 
       <SectionTabs section="sales" />
-      <PageHead
-        title="Todas as vendas"
-        subtitle="Acompanhe cada pagamento, filtre por status e exporte quando precisar."
+      <VzvHead
+        trail="Vendas / Transações"
+        title="Transações"
+        sub="Cada cobrança da conta, de Pix gerado a venda paga. Clique numa linha para ver taxas, cliente e histórico."
         actions={
           <>
             <PeriodPicker
               value={periodValue}
               onChange={applyPeriod}
               trigger={
-                <button className="vp-ghost" aria-label="Selecionar período">
-                  <CalendarDays className="h-[18px] w-[18px] text-primary" />
+                <button type="button" className="vzv-btn" aria-label="Selecionar período">
+                  <CalendarDays className="text-muted-foreground" />
                   <span>{rangeLabel}</span>
-                  <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                  <ChevronDown className="text-muted-foreground" />
                 </button>
               }
             />
-            <button onClick={togglePrivacy} className="vp-ghost !px-0 w-11" aria-label={privacyHidden ? "Mostrar valores" : "Ocultar valores"} aria-pressed={privacyHidden}>
-              {privacyHidden ? <EyeOff className="h-[18px] w-[18px]" /> : <Eye className="h-[18px] w-[18px]" />}
+            <button type="button" onClick={togglePrivacy} className="vzv-icon-btn vzv-icon-btn--framed" aria-label={privacyHidden ? "Mostrar valores" : "Ocultar valores"} aria-pressed={privacyHidden}>
+              {privacyHidden ? <EyeOff /> : <Eye />}
             </button>
-            <button disabled={exporting || totalRows === 0} onClick={() => setExportOpen(true)} className="vp-ghost">
-              <Download className="h-[18px] w-[18px]" /> Exportar
+            <button type="button" disabled={exporting || totalRows === 0} onClick={() => setExportOpen(true)} className="vzv-btn">
+              <Download /> Exportar
             </button>
           </>
         }
       />
 
       {statsError && !cur ? (
-        <div role="alert" className="vp-sheet flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-7">
-          <p className="text-[14.5px] font-semibold text-foreground">Não foi possível carregar o resumo do período. A lista de vendas abaixo continua valendo.</p>
-          <button type="button" onClick={() => void refetchStats()} className="vp-ghost h-10 px-4 text-[13.5px]">Tentar de novo</button>
-        </div>
+        <VzvNote tone="danger" action={<button type="button" onClick={() => void refetchStats()} className="vzv-btn vzv-btn--sm">Tentar de novo</button>}>
+          Não foi possível carregar o resumo do período. A lista de vendas abaixo continua valendo.
+        </VzvNote>
       ) : (
-        <StatBand
+        <VzvFigures
           label="Resumo do período"
-          cells={[
-            { label: "Faturamento líquido", featured: true, loading: !cur, value: privacyHidden ? "R$ ••••" : <Money value={summary.net} centsClassName="opacity-70" />, sub: privacyHidden ? "Depois das taxas" : summary.gross > 0 ? `Os clientes pagaram ${brl(summary.gross)}` : "Depois das taxas" },
-            { label: "Vendas pagas", loading: !cur, value: mask(summary.approved.toLocaleString("pt-BR")), sub: privacyHidden ? "No período escolhido" : deltaText(summary.approved, summary.previous).replace(/^./, (c) => c.toUpperCase()) },
-            { label: "Ticket médio", loading: !cur, value: privacyHidden ? "R$ ••••" : <Money value={summary.approved > 0 ? summary.net / summary.approved : 0} centsClassName="opacity-70" />, sub: "Líquido por venda paga" },
-            { label: "Aprovação", loading: !cur, value: mask(pctText(summary.rate)), meter: privacyHidden ? 0 : summary.rate, sub: privacyHidden ? "Das cobranças geradas" : summary.total === 0 ? "Nenhuma cobrança no período" : summary.byMethod || `${summary.approved.toLocaleString("pt-BR")} de ${summary.total.toLocaleString("pt-BR")} ${summary.total === 1 ? "cobrança paga" : "cobranças pagas"}` },
+          items={[
+            { label: "Líquido no período", lead: true, loading: !cur, value: privacyHidden ? "R$ ••••" : brl(summary.net), note: privacyHidden ? "Depois das taxas" : summary.gross > 0 ? `Os clientes pagaram ${brl(summary.gross)}` : "Depois das taxas" },
+            { label: "Vendas pagas", loading: !cur, value: mask(summary.approved.toLocaleString("pt-BR")), note: privacyHidden ? "No período escolhido" : deltaText(summary.approved, summary.previous).replace(/^./, (c) => c.toUpperCase()) },
+            { label: "Ticket médio", loading: !cur, value: privacyHidden ? "R$ ••••" : brl(summary.approved > 0 ? summary.net / summary.approved : 0), note: "Líquido por venda paga" },
+            { label: "Aprovação", loading: !cur, value: mask(pctText(summary.rate)), meter: privacyHidden ? 0 : summary.rate, note: privacyHidden ? "Das cobranças geradas" : summary.total === 0 ? "Nenhuma cobrança no período" : summary.byMethod || `${summary.approved.toLocaleString("pt-BR")} de ${summary.total.toLocaleString("pt-BR")} ${summary.total === 1 ? "cobrança paga" : "cobranças pagas"}` },
           ]}
         />
       )}

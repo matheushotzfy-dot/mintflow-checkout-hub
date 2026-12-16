@@ -1,22 +1,8 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { uniqueChannelName } from "@/lib/realtime";
-import {
-  Zap,
-  QrCode,
-  Shuffle,
-  Radar,
-  Inbox,
-  CheckCircle2,
-  Clock,
-  RefreshCw,
-  AlertTriangle,
-  Ban,
-  Ghost,
-  ArrowRight,
-  ShieldAlert,
-} from "lucide-react";
 import { cn } from "@/lib/utils";
+import "@/styles/vz-vendas.css";
 
 type TxEvent = {
   id: string;
@@ -44,39 +30,29 @@ const dt = new Intl.DateTimeFormat("pt-BR", {
 });
 
 type EventVisual = {
-  icon: React.ComponentType<{ className?: string }>;
   tone: "primary" | "success" | "warning" | "destructive" | "info" | "muted";
   label: string;
 };
 
 const EVENT_MAP: Record<string, EventVisual> = {
-  created: { icon: Zap, tone: "primary", label: "Criada" },
-  pix_generated: { icon: QrCode, tone: "info", label: "PIX gerado" },
-  acquirer_routed: { icon: Radar, tone: "info", label: "Roteado" },
-  acquirer_switched: { icon: Shuffle, tone: "warning", label: "Adquirente trocada" },
-  polling_check: { icon: Radar, tone: "muted", label: "Polling" },
-  postback_received: { icon: Inbox, tone: "info", label: "Postback recebido" },
-  paid: { icon: CheckCircle2, tone: "success", label: "Pago" },
-  approved: { icon: CheckCircle2, tone: "success", label: "Aprovada" },
-  expired: { icon: Ghost, tone: "muted", label: "Expirada" },
-  refunded: { icon: RefreshCw, tone: "warning", label: "Reembolsada" },
-  chargeback: { icon: ShieldAlert, tone: "destructive", label: "Chargeback" },
-  dispute_opened: { icon: AlertTriangle, tone: "destructive", label: "Disputa" },
-  canceled: { icon: Ban, tone: "muted", label: "Cancelada" },
-  status_changed: { icon: ArrowRight, tone: "muted", label: "Status" },
+  created: { tone: "primary", label: "Criada" },
+  pix_generated: { tone: "info", label: "PIX gerado" },
+  acquirer_routed: { tone: "info", label: "Roteado" },
+  acquirer_switched: { tone: "warning", label: "Adquirente trocada" },
+  polling_check: { tone: "muted", label: "Polling" },
+  postback_received: { tone: "info", label: "Postback recebido" },
+  paid: { tone: "success", label: "Pago" },
+  approved: { tone: "success", label: "Aprovada" },
+  expired: { tone: "muted", label: "Expirada" },
+  refunded: { tone: "warning", label: "Reembolsada" },
+  chargeback: { tone: "destructive", label: "Chargeback" },
+  dispute_opened: { tone: "destructive", label: "Disputa" },
+  canceled: { tone: "muted", label: "Cancelada" },
+  status_changed: { tone: "muted", label: "Status" },
 };
 
-const TONE_STYLES = {
-  primary: { dot: "bg-primary text-primary-foreground", ring: "ring-primary/20", text: "text-primary" },
-  success: { dot: "bg-success text-success-foreground", ring: "ring-success/20", text: "text-success" },
-  warning: { dot: "bg-warning text-warning-foreground", ring: "ring-warning/20", text: "text-warning" },
-  destructive: { dot: "bg-destructive text-destructive-foreground", ring: "ring-destructive/20", text: "text-destructive" },
-  info: { dot: "bg-info text-info-foreground", ring: "ring-info/20", text: "text-info" },
-  muted: { dot: "bg-muted text-muted-foreground", ring: "ring-border/40", text: "text-muted-foreground" },
-} as const;
-
 function visualFor(type: string): EventVisual {
-  return EVENT_MAP[type] || { icon: Clock, tone: "muted", label: type };
+  return EVENT_MAP[type] || { tone: "muted", label: type };
 }
 
 /** Sellers never see provider names — everything is branded VetzPay. */
@@ -180,87 +156,46 @@ export function TransactionTimeline({ transactionId, variant = "seller", classNa
 
   if (loading) {
     return (
-      <div className={cn("space-y-3", className)}>
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="flex gap-3">
-            <div className="h-8 w-8 shrink-0 animate-pulse rounded-full bg-muted/50" />
-            <div className="flex-1 space-y-2">
-              <div className="h-3 w-1/3 animate-pulse rounded bg-muted/50" />
-              <div className="h-2 w-1/2 animate-pulse rounded bg-muted/30" />
-            </div>
-          </div>
-        ))}
+      <div className={cn("space-y-3", className)} aria-busy="true">
+        {[0, 1, 2].map((i) => <span key={i} className="vzv-skel" style={{ height: 30 }} />)}
       </div>
     );
   }
 
   if (error) {
-    return (
-      <div className={cn("rounded-2xl border border-destructive/20 bg-destructive/5 p-4 text-[12px] text-destructive", className)}>
-        Não foi possível carregar a timeline: {error}
-      </div>
-    );
+    return <p className={cn("vzv-tl-msg", className)} data-tone="danger">Não foi possível carregar o histórico: {error}</p>;
   }
 
   if (events.length === 0) {
-    return (
-      <div className={cn("rounded-2xl border border-border/40 bg-muted/[0.03] p-4 text-center text-[12px] text-muted-foreground", className)}>
-        Sem eventos registrados ainda.
-      </div>
-    );
+    return <p className={cn("vzv-tl-msg", className)}>Sem eventos registrados ainda.</p>;
   }
 
   return (
-    <ol className={cn("relative space-y-3", className)}>
-      <span aria-hidden className="absolute left-[15px] top-2 bottom-2 w-px bg-border/50" />
+    <ol className={cn("vzv-tl", className)}>
       {events.map((ev) => {
         const v = visualFor(ev.event_type);
-        const Icon = v.icon;
-        const tone = TONE_STYLES[v.tone];
         const summary = metaSummary(ev, variant);
         const isAdminOnly = ev.visibility === "admin";
+        const tag = variant === "admin"
+          ? ev.acquirer_slug
+          : (ev.acquirer_slug || ev.event_type === "created" || ev.event_type === "acquirer_routed") ? BRAND_LABEL : null;
 
         return (
-          <li key={ev.id} className="relative flex gap-3 pl-0">
-            <div className={cn(
-              "relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-4 ring-background",
-              tone.dot,
-            )}>
-              <Icon className="h-3.5 w-3.5" />
-            </div>
-            <div className="min-w-0 flex-1 pb-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className={cn("text-[12px] font-semibold ", tone.text)}>
-                  {v.label}
-                </span>
-                {(variant === "admin"
-                  ? !!ev.acquirer_slug
-                  : !!ev.acquirer_slug || ev.event_type === "created" || ev.event_type === "acquirer_routed") && (
-                  <span className="inline-flex items-center rounded-full border border-border/50 bg-background/60 px-2 py-0.5 text-[11px] font-semibold text-foreground/80">
-                    {variant === "admin" ? ev.acquirer_slug : BRAND_LABEL}
-                  </span>
-                )}
-                {isAdminOnly && variant === "admin" && (
-                  <span className="inline-flex items-center rounded-full border border-warning/30 bg-warning/10 px-2 py-0.5 text-[11px] font-semibold text-warning">
-                    admin
-                  </span>
-                )}
-                <span className="ml-auto text-[10.5px] font-medium tabular-nums text-muted-foreground/80">
-                  {dt.format(new Date(ev.created_at))}
-                </span>
+          <li key={ev.id}>
+            <span aria-hidden className="vzv-tl-dot" data-tone={v.tone} />
+            <div className="min-w-0">
+              <div className="vzv-tl-line">
+                <span className="vzv-tl-label">{v.label}</span>
+                {tag && <span className="vzv-tag">{tag}</span>}
+                {isAdminOnly && variant === "admin" && <span className="vzv-tag text-warning">admin</span>}
+                <time className="vzv-tl-time" dateTime={ev.created_at}>{dt.format(new Date(ev.created_at))}</time>
               </div>
-              <p className="mt-1 text-[12.5px] text-foreground/90 break-words">{maskAcquirer(ev.description, variant)}</p>
-              {summary && (
-                <p className="mt-0.5 text-[11px] text-muted-foreground/80 break-words">{summary}</p>
-              )}
+              <p className="vzv-tl-text">{maskAcquirer(ev.description, variant)}</p>
+              {summary && <p className="vzv-tl-meta">{summary}</p>}
               {variant === "admin" && ev.metadata && Object.keys(ev.metadata).length > 0 && (
-                <details className="mt-1.5">
-                  <summary className="cursor-pointer text-[11px] font-semibold text-muted-foreground/60 hover:text-foreground">
-                    metadata
-                  </summary>
-                  <pre className="mt-1 max-h-40 overflow-auto rounded-lg border border-border/40 bg-background/50 p-2 text-[10.5px] leading-snug text-foreground/80">
-{JSON.stringify(ev.metadata, null, 2)}
-                  </pre>
+                <details>
+                  <summary className="vzv-tl-more">metadata</summary>
+                  <pre className="vzv-tl-pre">{JSON.stringify(ev.metadata, null, 2)}</pre>
                 </details>
               )}
             </div>

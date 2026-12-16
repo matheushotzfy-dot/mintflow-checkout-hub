@@ -1,6 +1,6 @@
 import { memo, useEffect, useMemo, useState } from "react";
 import type { CSSProperties } from "react";
-import { Check, Copy, Crosshair, ExternalLink, Package, Palette, Pencil } from "lucide-react";
+import { Check, Copy, Crosshair, Palette, Pencil } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { ProductActionsMenu, type ProductMenuHandlers } from "./ProductActionsMenu";
 import {
@@ -12,21 +12,23 @@ import {
   isCheckoutLive,
   type Product,
 } from "./productPresentation";
-import { Money } from "@/components/home/Money";
-import { Pager } from "@/components/seller-ui/Pager";
-import { StatusPill } from "@/components/seller-ui/tx";
-import { cn } from "@/lib/utils";
+import { VzvPager, VzvPanel, VzvStatus } from "@/components/vendas-ui";
 
 /**
- * Catálogo em cards na identidade do painel: capa, status, preço em destaque,
- * link do checkout e ações sempre visíveis (sem depender de hover, para funcionar no celular).
+ * Catálogo de produtos em duas vistas: lista (padrão, uma linha por produto com preço, link do checkout e ações)
+ * e cartões (capa grande, tamanho escolhido pela pessoa). As ações ficam sempre visíveis, sem depender de hover.
  */
 
 const PAGE_SIZE = 24;
 
+export type CatalogView = "list" | "grid";
+
 type ProductGridViewProps = ProductMenuHandlers & {
   copiedId: string | null;
   products: Product[];
+  view?: CatalogView;
+  /** Lista sem o painel em volta (a página já põe os filtros e a lista no mesmo painel). */
+  bare?: boolean;
   /** Classe, estilo e nível da grade, de `useCardZoom` (tamanho dos cartões escolhido pela pessoa). */
   grid?: { className: string; style: CSSProperties };
 };
@@ -39,16 +41,11 @@ const shortenLink = (url: string) => {
   }
 };
 
-const orb = "grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
+const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-type CardProps = ProductMenuHandlers & {
-  product: Product;
-  copied: boolean;
-};
+type ItemProps = ProductMenuHandlers & { product: Product; copied: boolean };
 
-const ProductCard = memo(function ProductCard({ product, copied, ...handlers }: CardProps) {
-  const navigate = useNavigate();
-
+function useProductFacts(product: Product) {
   const effectiveStatus = getEffectiveStatus(product);
   const status = STATUS_META[effectiveStatus] ?? STATUS_META.inactive;
   const isDraft = effectiveStatus === "draft";
@@ -57,80 +54,83 @@ const ProductCard = memo(function ProductCard({ product, copied, ...handlers }: 
   const live = isCheckoutLive(product);
   const linkPreview = live && product.checkout_url ? shortenLink(product.checkout_url) : null;
   const initial = (product.name || "?").charAt(0).toUpperCase();
+  return { status, isDraft, missingCount, deliveryLabel, live, linkPreview, initial };
+}
 
+function LinkChip({ product, copied, linkPreview, onCopy }: { product: Product; copied: boolean; linkPreview: string | null; onCopy: (p: Product) => void }) {
+  if (!linkPreview) {
+    return <span className="vzv-nolink">{product.checkout_url ? "O link abre quando o produto estiver ativo" : "Checkout ainda não publicado"}</span>;
+  }
   return (
-    <article className="vp-sheet group flex h-full flex-col overflow-hidden transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-primary/40">
-      <div className="relative aspect-[16/10] w-full overflow-hidden bg-accent">
-        {product.image_url ? (
-          <img src={product.image_url} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]" />
-        ) : (
-          <div className="grid h-full w-full place-items-center">
-            <span aria-hidden className="font-heading text-[64px] font-extrabold leading-none tracking-[-0.05em] text-primary/35">{initial}</span>
-          </div>
-        )}
-        <StatusPill label={status.label} tone={status.tone} className="absolute left-3.5 top-3.5 bg-card/95 shadow-sm backdrop-blur-sm" />
-      </div>
+    <button type="button" onClick={() => onCopy(product)} title="Copiar link do checkout" className="vzv-link-chip" data-done={copied || undefined}>
+      {copied ? <Check /> : <Copy />}
+      <span>{copied ? "Link copiado" : linkPreview}</span>
+    </button>
+  );
+}
 
-      <div className="flex flex-1 flex-col p-5">
-        <h3 title={product.name || "Sem nome"} className="truncate font-heading text-[19px] font-extrabold leading-tight tracking-[-0.03em] text-foreground">
-          {product.name || "Sem nome"}
-        </h3>
-        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px] text-muted-foreground">
-          {deliveryLabel}
-          {isDraft && missingCount > 0 && (
-            <span className="rounded-full bg-warning/15 px-2 py-0.5 text-[12px] font-bold text-warning">{missingCount} {missingCount === 1 ? "pendência" : "pendências"}</span>
-          )}
-          {!isDraft && product.affiliate_enabled && (
-            <span className="rounded-full bg-accent px-2 py-0.5 text-[12px] font-bold text-accent-foreground">Afiliados {product.affiliate_commission}%</span>
-          )}
-        </p>
-
-        <Money value={Number(product.price)} className="mt-4 block text-[28px] font-extrabold leading-none tracking-[-0.04em] text-foreground" centsClassName="opacity-65" />
-
-        <div className="mt-4">
-          {linkPreview ? (
-            <button
-              type="button"
-              onClick={() => handlers.onCopyLink(product)}
-              title="Copiar link do checkout"
-              className="flex h-10 w-full items-center gap-2.5 rounded-full bg-muted/70 px-4 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            >
-              {copied ? <Check className="h-4 w-4 shrink-0 text-primary" strokeWidth={2.6} /> : <Copy className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={2} />}
-              <span className={cn("truncate text-[13px] font-medium", copied ? "text-primary" : "text-muted-foreground")}>{copied ? "Link copiado" : linkPreview}</span>
-            </button>
-          ) : (
-            <p className="flex h-10 items-center rounded-full border border-dashed border-border px-4 text-[13px] text-muted-foreground">
-              {product.checkout_url ? "O link abre quando o produto estiver ativo" : "Checkout ainda não publicado"}
-            </p>
-          )}
+const ProductRow = memo(function ProductRow({ product, copied, ...handlers }: ItemProps) {
+  const navigate = useNavigate();
+  const f = useProductFacts(product);
+  return (
+    <li className="vzv-prod">
+      <span className="vzv-cover" aria-hidden>
+        {product.image_url ? <img src={product.image_url} alt="" loading="lazy" decoding="async" /> : f.initial}
+      </span>
+      <div className="min-w-0">
+        <div className="vzv-prod-name">
+          <button type="button" className="vzv-prod-open" title={product.name || "Sem nome"} onClick={() => handlers.onEditProduct(product)}>{product.name || "Sem nome"}</button>
+          <VzvStatus label={f.status.label} tone={f.status.tone} />
         </div>
+        <div className="vzv-prod-meta">
+          <span>{f.deliveryLabel}</span>
+          {f.isDraft && f.missingCount > 0 && <span className="vzv-warn">{f.missingCount} {f.missingCount === 1 ? "pendência" : "pendências"}</span>}
+          {!f.isDraft && product.affiliate_enabled && <span>Afiliados {product.affiliate_commission}%</span>}
+        </div>
+        <p className="vzv-prod-price-sm">{brl(Number(product.price))}</p>
+      </div>
+      <span className="vzv-prod-price">{brl(Number(product.price))}</span>
+      <div className="vzv-prod-link"><LinkChip product={product} copied={copied} linkPreview={f.linkPreview} onCopy={handlers.onCopyLink} /></div>
+      <div className="vzv-prod-actions">
+        <button type="button" onClick={() => handlers.onEditProduct(product)} className="vzv-icon-btn" title="Editar produto" aria-label="Editar produto"><Pencil /></button>
+        <button type="button" onClick={() => navigate(`/vendas/produtos/${product.id}/checkout-builder`, { state: { product } })} className="vzv-icon-btn" title="Checkout builder" aria-label="Checkout builder"><Palette /></button>
+        <button type="button" onClick={() => handlers.onOpenPixels(product)} className="vzv-icon-btn" title="Pixels e rastreamento" aria-label="Pixels e rastreamento"><Crosshair /></button>
+        <ProductActionsMenu copied={copied} product={product} triggerClassName="vzv-icon-btn" {...handlers} />
+      </div>
+    </li>
+  );
+});
 
-        <div className="mt-auto flex items-center gap-1 pt-5">
-          <button type="button" onClick={() => handlers.onEditProduct(product)} className="vp-cta h-10 px-4 text-[13.5px]">
-            <Pencil className="h-4 w-4" strokeWidth={2.3} />
-            Editar
-          </button>
-          <div className="ml-auto flex items-center">
-            <button type="button" onClick={() => navigate(`/vendas/produtos/${product.id}/checkout-builder`, { state: { product } })} className={orb} title="Checkout builder" aria-label="Checkout builder">
-              <Palette className="h-[18px] w-[18px]" strokeWidth={2} />
-            </button>
-            <button type="button" onClick={() => handlers.onOpenPixels(product)} className={orb} title="Pixels e rastreamento" aria-label="Pixels e rastreamento">
-              <Crosshair className="h-[18px] w-[18px]" strokeWidth={2} />
-            </button>
-            {live && (
-              <button type="button" onClick={() => handlers.onOpenCheckout(product)} className={orb} title="Abrir checkout" aria-label="Abrir checkout">
-                <ExternalLink className="h-[18px] w-[18px]" strokeWidth={2} />
-              </button>
-            )}
-            <ProductActionsMenu copied={copied} product={product} triggerClassName={orb} {...handlers} />
-          </div>
+const ProductCard = memo(function ProductCard({ product, copied, ...handlers }: ItemProps) {
+  const navigate = useNavigate();
+  const f = useProductFacts(product);
+  return (
+    <article className="vzv-card">
+      <div className="vzv-card-media">
+        {product.image_url ? <img src={product.image_url} alt="" loading="lazy" decoding="async" /> : <span aria-hidden className="vzv-cover-letter">{f.initial}</span>}
+        <div className="vzv-card-tags"><VzvStatus label={f.status.label} tone={f.status.tone} /></div>
+      </div>
+      <div className="vzv-card-body">
+        <h3 className="vzv-card-title" title={product.name || "Sem nome"}>{product.name || "Sem nome"}</h3>
+        <div className="vzv-prod-meta" style={{ marginTop: 0 }}>
+          <span>{f.deliveryLabel}</span>
+          {f.isDraft && f.missingCount > 0 && <span className="vzv-warn">{f.missingCount} {f.missingCount === 1 ? "pendência" : "pendências"}</span>}
+          {!f.isDraft && product.affiliate_enabled && <span>Afiliados {product.affiliate_commission}%</span>}
+        </div>
+        <span className="vzv-card-price">{brl(Number(product.price))}</span>
+        <div><LinkChip product={product} copied={copied} linkPreview={f.linkPreview} onCopy={handlers.onCopyLink} /></div>
+        <div className="vzv-card-foot">
+          <button type="button" onClick={() => handlers.onEditProduct(product)} className="vzv-btn vzv-btn--sm"><Pencil />Editar</button>
+          <button type="button" onClick={() => navigate(`/vendas/produtos/${product.id}/checkout-builder`, { state: { product } })} className="vzv-icon-btn" title="Checkout builder" aria-label="Checkout builder"><Palette /></button>
+          <button type="button" onClick={() => handlers.onOpenPixels(product)} className="vzv-icon-btn" title="Pixels e rastreamento" aria-label="Pixels e rastreamento"><Crosshair /></button>
+          <ProductActionsMenu copied={copied} product={product} triggerClassName="vzv-icon-btn" {...handlers} />
         </div>
       </div>
     </article>
   );
 });
 
-export function ProductGridView({ products, copiedId, grid, ...handlers }: ProductGridViewProps) {
+export function ProductGridView({ products, copiedId, grid, view = "list", bare, ...handlers }: ProductGridViewProps) {
   const [page, setPage] = useState(1);
 
   useEffect(() => { setPage(1); }, [products.length]);
@@ -141,27 +141,33 @@ export function ProductGridView({ products, copiedId, grid, ...handlers }: Produ
     () => products.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE),
     [products, currentPage],
   );
+  const pager = products.length > PAGE_SIZE ? <VzvPager page={currentPage} pageSize={PAGE_SIZE} total={products.length} onPage={setPage} /> : null;
 
-  return (
-    <div className="space-y-5">
-      {paged.length === 0 ? (
-        <div className="vp-sheet grid place-items-center gap-3 px-6 py-16 text-center">
-          <span className="grid h-14 w-14 place-items-center rounded-full bg-accent text-accent-foreground"><Package className="h-6 w-6" /></span>
-          <p className="text-[16px] font-bold text-foreground">Nenhum produto encontrado</p>
+  if (view === "grid") {
+    return (
+      <div className="flex flex-col gap-4">
+        <div {...(grid ?? { className: "vzv-grid" })} style={{ ...(grid?.style ?? {}), gap: 14 }}>
+          {paged.map((product) => <ProductCard key={product.id} product={product} copied={copiedId === product.id} {...handlers} />)}
         </div>
-      ) : (
-        <div {...(grid ?? { className: "grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" })}>
-          {paged.map((product) => (
-            <ProductCard key={product.id} product={product} copied={copiedId === product.id} {...handlers} />
-          ))}
-        </div>
-      )}
+        {pager && <VzvPanel as="div">{pager}</VzvPanel>}
+      </div>
+    );
+  }
 
-      {products.length > PAGE_SIZE && (
-        <div className="vp-sheet overflow-hidden [&>nav]:border-t-0">
-          <Pager page={currentPage} pageSize={PAGE_SIZE} total={products.length} onPage={setPage} />
-        </div>
-      )}
-    </div>
+  const list = (
+    <>
+      <div className="vzv-cat-head" aria-hidden>
+        <span />
+        <span>Produto</span>
+        <span className="is-num">Preço</span>
+        <span>Link do checkout</span>
+        <span />
+      </div>
+      <ul className="vzv-cat">
+        {paged.map((product) => <ProductRow key={product.id} product={product} copied={copiedId === product.id} {...handlers} />)}
+      </ul>
+      {pager}
+    </>
   );
+  return bare ? list : <VzvPanel label="Produtos">{list}</VzvPanel>;
 }

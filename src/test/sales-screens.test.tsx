@@ -54,10 +54,10 @@ describe("lista de vendas", () => {
   const base = { items: [tx({})], products: { p1: "Método Escala 10x" }, hidden: false, loading: false, error: false, onRetry: () => {}, onOpen: () => {}, search: "", onSearch: () => {}, status: "all" as const, onStatus: () => {}, productId: "", onProduct: () => {}, page: 1, pageSize: 25, total: 1, onPage: () => {}, onCreateLink: () => {} };
   const two = [{ id: "p1", name: "Método Escala 10x" }, { id: "p2", name: "Comunidade Premium" }];
 
-  it("segue o padrão das outras listas: filtros, cabeçalho de colunas e uma linha por venda", () => {
+  it("tabela de transações: filtros, cabeçalho de colunas e uma linha por venda", () => {
     render(<SalesLedger {...base} productOptions={two} />);
     const table = screen.getByRole("table", { name: "Vendas" });
-    expect(within(table).getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["Cliente", "Método", "Status", "Quando", "Valor"]);
+    expect(within(table).getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["Valor", "Situação", "Cliente", "Forma", "Produto", "ID", "Data"]);
     const rows = within(table).getAllByRole("row");
     expect(rows).toHaveLength(2);
     expect(text(rows[1])).toContain("Mariana Costa");
