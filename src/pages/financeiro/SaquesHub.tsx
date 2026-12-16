@@ -23,7 +23,7 @@ export default function SaquesHub() {
 
   return (
     <div className="bg-background antialiased selection:bg-primary/20">
-      <Seo title="Saques | Vemprapay" description="Solicite saques e acompanhe o histórico das suas retiradas." path="/financeiro/saques" noindex />
+      <Seo title="Saques | VetzPay" description="Solicite saques e acompanhe o histórico das suas retiradas." path="/financeiro/saques" noindex />
       <main className="mx-auto w-full">
         {onCrypto && crypto.data
           ? <Suspense fallback={<span className="vp-skel block h-64 w-full" />}><CryptoWithdraw terms={crypto.data} tabs={tabs} /></Suspense>

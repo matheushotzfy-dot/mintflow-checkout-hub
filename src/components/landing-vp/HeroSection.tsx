@@ -13,7 +13,7 @@ export function HeroSection({ onSignup, onLogin }: { onSignup: () => void; onLog
       <div className="lp-wrap">
         <div className="lp-hero-grid">
           <div className="lp-hero-copy">
-            <p className="lp-eyebrow">Vemprapay / Pagamentos digitais</p>
+            <p className="lp-eyebrow">VetzPay / Pagamentos digitais</p>
             <h1 className="lp-h1">Gateway de pagamentos para <span>produtos digitais</span></h1>
             <p className="lp-lead">
               Checkout, entrega do conteúdo e gestão das vendas. Receba com Pix, cartão e boleto,

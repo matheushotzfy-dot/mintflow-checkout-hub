@@ -42,7 +42,7 @@ const R1 = "aaaaaaaa-0000-4000-8000-000000000001";
 const R2 = "aaaaaaaa-0000-4000-8000-000000000002";
 
 const race = (over: Record<string, unknown> = {}) => ({
-  id: R1, title: "Corrida Hotzfy", description: "Quem faturar mais leva.", starts_at: ago(24 * 100), ends_at: ago(24 * 3), is_active: true, is_live: true,
+  id: R1, title: "Corrida VetzPay", description: "Quem faturar mais leva.", starts_at: ago(24 * 100), ends_at: ago(24 * 3), is_active: true, is_live: true,
   banner_url: null, logo_url: null, created_at: ago(24 * 110), prizes: 4, entries: 2, fictional: 1, participants: 2, revenue_cents: 1_284_000, sales: 31, ...over,
 });
 const races = (items: unknown[] = [race(), race({ id: R2, title: "Corrida de Dezembro", starts_at: ago(-24 * 12), ends_at: ago(-24 * 42), is_active: false, is_live: false, prizes: 0, entries: 0, fictional: 0, participants: 0, revenue_cents: 0, sales: 0 })]) => ({
@@ -56,7 +56,7 @@ const board = () => [
 ];
 const entry = (over: Record<string, unknown> = {}) => ({ id: "e1", seller_id: null, display_name: "Bryan G.", avatar_url: null, revenue_cents: 87_500_000, sales_count: 912, updated_at: ago(24 * 90), seller: null, real_revenue_cents: 0, real_sales: 0, ...over });
 const detail = (over: Record<string, unknown> = {}) => ({
-  race: race(), live_title: "Corrida Hotzfy", totals: { participants: 2, revenue_cents: 1_284_000, sales: 31 },
+  race: race(), live_title: "Corrida VetzPay", totals: { participants: 2, revenue_cents: 1_284_000, sales: 31 },
   prizes: [prize(), prize({ id: "pz2", title: "iPhone", position: 2, sort_order: 1 }), prize({ id: "pz3", title: "Kit de boas-vindas", kind: "goal", position: null, goal_cents: 500_000, sort_order: 2 })],
   entries: [entry()], board: board(),
   history: [{ at: ago(24 * 50), action: "race_entry_create", by: "Admin", details: { name: "Bryan G.", linked: false, revenue_cents: 87_500_000, sales_count: 912, reason: "Demonstração do lançamento" } }, { at: ago(24 * 100), action: "race_activate", by: "Admin", details: {} }],
@@ -84,7 +84,7 @@ beforeEach(() => {
   rpc.mockImplementation(async (name: string, args: Record<string, unknown>) => (handlers[name] ? handlers[name](args) : { data: { id: R1 }, error: null }));
 });
 
-const open = async () => { wrap(<RaceCenter />); await screen.findByRole("heading", { level: 2, name: "Corrida Hotzfy" }); };
+const open = async () => { wrap(<RaceCenter />); await screen.findByRole("heading", { level: 2, name: "Corrida VetzPay" }); };
 const tab = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
 const fill = (label: string | RegExp, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
@@ -251,7 +251,7 @@ describe("Corridas do admin", () => {
     expect(await screen.findByText("Não foi possível carregar as corridas.")).toBeInTheDocument();
     handlers.get_admin_races = () => ({ data: races(), error: null });
     fireEvent.click(screen.getByRole("button", { name: /Tentar de novo/ }));
-    expect(await screen.findByRole("heading", { level: 2, name: "Corrida Hotzfy" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 2, name: "Corrida VetzPay" })).toBeInTheDocument();
   });
 
   it("sem corrida criada, convida a criar a primeira", async () => {
@@ -339,13 +339,13 @@ describe("Corridas do admin", () => {
     expect(calls("admin_set_race_active")[0]).toEqual({ _id: R2, _active: true, _replace: true });
     const opts = askConfirm.mock.calls[0][0];
     expect(opts.title).toMatch(/Trocar a corrida no ar/);
-    expect(opts.description).toMatch(/“Corrida Hotzfy”/);
+    expect(opts.description).toMatch(/“Corrida VetzPay”/);
     expect(opts.description).toMatch(/ainda não tem prêmios/);
   });
 
   it("mostra o erro do servidor se a troca falhar, sem fingir que deu certo", async () => {
     askConfirm.mockResolvedValue(true);
-    handlers.admin_set_race_active = () => ({ error: { message: "já existe uma corrida no ar: “Corrida Hotzfy”. Confirme a troca para continuar" } });
+    handlers.admin_set_race_active = () => ({ error: { message: "já existe uma corrida no ar: “Corrida VetzPay”. Confirme a troca para continuar" } });
     await open();
     fireEvent.click(screen.getByRole("button", { name: /Corrida de Dezembro/ }));
     await screen.findByRole("heading", { level: 2, name: "Corrida de Dezembro" });
@@ -356,7 +356,7 @@ describe("Corridas do admin", () => {
 
   it("a corrida no ar não pode ser apagada e o motivo aparece", async () => {
     await open();
-    const del = screen.getByRole("button", { name: /Apagar Corrida Hotzfy/ });
+    const del = screen.getByRole("button", { name: /Apagar Corrida VetzPay/ });
     expect(del).toBeDisabled();
     expect(screen.getByText("Tire a corrida do ar antes de apagar.")).toBeInTheDocument();
   });
@@ -375,7 +375,7 @@ describe("Corridas do admin", () => {
   it("corrida com vendas reais não pode ser apagada, só ocultada", async () => {
     handlers.get_admin_race_detail = () => ({ data: detail({ race: race({ is_active: false, is_live: false }) }), error: null });
     await open();
-    expect(screen.getByRole("button", { name: /Apagar Corrida Hotzfy/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /Apagar Corrida VetzPay/ })).toBeDisabled();
     expect(screen.getByText(/31 vendas reais no período: oculte em vez de apagar/)).toBeInTheDocument();
   });
 

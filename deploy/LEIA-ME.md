@@ -1,6 +1,6 @@
-# Vemprapay em servidor próprio
+# VetzPay em servidor próprio
 
-Tudo o que é preciso para tirar a Vemprapay do Lovable e rodar num servidor seu no Brasil: site, banco, login,
+Tudo o que é preciso para tirar a VetzPay do Lovable e rodar num servidor seu no Brasil: site, banco, login,
 arquivos, funções e tarefas agendadas. O backend continua sendo Supabase, só que instalado no seu servidor
 (a versão "self-hosted" oficial, em Docker).
 
@@ -19,7 +19,7 @@ Um servidor só, com três peças:
 
 Dois endereços: o do site (ex.: `seudominio.com.br`) e o da API (ex.: `api.seudominio.com.br`).
 
-Pastas no servidor, em `/opt/vemprapay`:
+Pastas no servidor, em `/opt/vetzpay`:
 
 | Pasta | O que tem |
 | --- | --- |
@@ -55,8 +55,8 @@ Para o ensaio, se o domínio final ainda aponta para o Lovable, use um endereço
 
 Entre no servidor por SSH, clone o repositório e rode:
 
-    git clone https://github.com/matheushotzfy-dot/biz-blossom-gate.git /opt/vemprapay/repo
-    cd /opt/vemprapay/repo
+    git clone https://github.com/matheushotzfy-dot/mintflow-checkout-hub.git /opt/vetzpay/repo
+    cd /opt/vetzpay/repo
     sudo bash deploy/servidor/01-preparar-servidor.sh
 
 Se o repositório for privado, crie uma chave de leitura para o servidor (no GitHub: Settings do repositório, Deploy
@@ -67,8 +67,8 @@ atualizações de segurança automáticas.
 
 ### 2. Dizer os domínios e o e-mail
 
-    cp deploy/servidor/vemprapay.env.exemplo deploy/servidor/vemprapay.env
-    nano deploy/servidor/vemprapay.env
+    cp deploy/servidor/vetzpay.env.exemplo deploy/servidor/vetzpay.env
+    nano deploy/servidor/vetzpay.env
 
 Preencha domínio do site, domínio da API, e-mail do certificado e os dados do SMTP. Esse arquivo fica fora do git.
 
@@ -76,7 +76,7 @@ Preencha domínio do site, domínio da API, e-mail do certificado e os dados do 
 
     sudo bash deploy/servidor/02-instalar-supabase.sh
 
-Baixa a versão fixada (`self-hosted/v0.8.6`), sorteia as chaves, aplica os ajustes da Vemprapay e sobe tudo.
+Baixa a versão fixada (`self-hosted/v0.8.6`), sorteia as chaves, aplica os ajustes da VetzPay e sobe tudo.
 Pode rodar de novo quando mudar domínio ou SMTP: ele não sorteia as chaves outra vez.
 
 ### 4. Publicar as funções
@@ -89,7 +89,7 @@ No editor do Lovable: More, Database, Manage, Settings, Export project data, Exp
 Quando ficar pronta (chega um e-mail), o arquivo `.backup` aparece em More, Storage, num bucket com nome parecido com
 `database_export_...`. Baixe e mande para o servidor:
 
-    scp exportacao.backup usuario@servidor:/opt/vemprapay/importacao/
+    scp exportacao.backup usuario@servidor:/opt/vetzpay/importacao/
 
 O Lovable deixa pedir uma exportação a cada 24 horas. A exportação traz estrutura, dados e as contas de login com as
 senhas (em hash). Não traz: arquivos, funções, segredos nem tarefas agendadas. Esses os scripts daqui recriam.
@@ -106,7 +106,7 @@ Em quatro etapas, parando no primeiro problema:
    Só segue se bater.
 4. Aplica os ajustes do servidor novo: tarefas agendadas (com senha nova), endereços das imagens, limites de tempo.
 
-Se algo falhar, ele diz o quê e onde está o log (`/opt/vemprapay/importacao/trabalho/`). Me mande o log.
+Se algo falhar, ele diz o quê e onde está o log (`/opt/vetzpay/importacao/trabalho/`). Me mande o log.
 Para tentar de novo depois de um erro: `sudo bash deploy/banco/recomecar-do-zero.sh` (apaga o banco deste servidor
 e sobe vazio de novo) e `restaurar.sh` outra vez.
 
@@ -117,7 +117,7 @@ Os públicos (imagens de produto, banners, capas) o script baixa sozinho do back
     sudo python3 deploy/arquivos/enviar-arquivos.py --baixar-publicos
 
 Os privados (documentos de verificação e vídeos de aula) só saem pelo painel do Lovable: More, Storage, baixar cada
-bucket. Ponha em `/opt/vemprapay/importacao/arquivos/<nome do bucket>/`, mantendo as pastas de dentro. Depois:
+bucket. Ponha em `/opt/vetzpay/importacao/arquivos/<nome do bucket>/`, mantendo as pastas de dentro. Depois:
 
     sudo python3 deploy/arquivos/enviar-arquivos.py
 
@@ -128,7 +128,7 @@ vezes precisar. Só está pronto quando disser "N de N".
 
     sudo bash deploy/servidor/publicar-site.sh
 
-Gera o site com os endereços deste servidor e põe em `/opt/vemprapay/site`. Não precisa reiniciar nada.
+Gera o site com os endereços deste servidor e põe em `/opt/vetzpay/site`. Não precisa reiniciar nada.
 
 ### 9. Conferir e testar
 
@@ -157,7 +157,7 @@ Com o ensaio aprovado:
 1. Escolha um horário parado e não mexa mais no site antigo.
 2. Peça uma exportação nova no Lovable (lembre das 24 horas desde a última) e baixe os buckets privados de novo se
    algo mudou neles.
-3. No servidor: se o domínio do ensaio era provisório, troque para o definitivo em `deploy/servidor/vemprapay.env` e
+3. No servidor: se o domínio do ensaio era provisório, troque para o definitivo em `deploy/servidor/vetzpay.env` e
    rode `02-instalar-supabase.sh` de novo.
 4. `sudo bash deploy/banco/recomecar-do-zero.sh`, depois os passos 6, 7 e 8 de novo, e `verificar.sh`.
 5. Aponte o DNS do site para o servidor. O certificado sai sozinho em cerca de um minuto.
@@ -179,21 +179,21 @@ sido gravado no servidor novo nesse intervalo fica só no servidor novo.
 | publicar mudança do site | `git pull` e `sudo bash deploy/servidor/publicar-site.sh` |
 | publicar mudança das funções | `git pull` e `sudo bash deploy/servidor/publicar-funcoes.sh` |
 | aplicar uma migration do banco | `sudo bash deploy/banco/aplicar-migration.sh supabase/migrations/<arquivo>.sql` |
-| trocar domínio ou SMTP | editar `vemprapay.env`, `02-instalar-supabase.sh`, `publicar-site.sh`, `restaurar.sh --so-ajustes` |
+| trocar domínio ou SMTP | editar `vetzpay.env`, `02-instalar-supabase.sh`, `publicar-site.sh`, `restaurar.sh --so-ajustes` |
 | ver se está tudo de pé | `sudo bash deploy/servidor/verificar.sh` |
 | fazer um backup agora | `sudo bash deploy/servidor/backup.sh` |
 | abrir o Studio | no seu computador: `ssh -L 8000:127.0.0.1:8000 usuario@servidor`, depois `http://localhost:8000` |
-| ver o registro de um serviço | `cd /opt/vemprapay/supabase && sudo docker compose logs --tail 100 functions` (ou `auth`, `db`, `caddy`...) |
+| ver o registro de um serviço | `cd /opt/vetzpay/supabase && sudo docker compose logs --tail 100 functions` (ou `auth`, `db`, `caddy`...) |
 
-Segredo do adquirente e provedor de IA: edite `/opt/vemprapay/supabase/.env.functions` e rode `publicar-funcoes.sh`.
+Segredo do adquirente e provedor de IA: edite `/opt/vetzpay/supabase/.env.functions` e rode `publicar-funcoes.sh`.
 
 Restaurar um backup num servidor novo: instale com o mesmo `.env` (passos 1 a 4, copiando o `.env` e o
-`.env.functions` guardados para `/opt/vemprapay/supabase/` antes do passo 3), depois
+`.env.functions` guardados para `/opt/vetzpay/supabase/` antes do passo 3), depois
 `restaurar.sh <banco_....dump>` e `enviar-arquivos.py --pasta <backups/arquivos>`. É o mesmo caminho da importação.
 Backup criptografado abre com `gpg -d`.
 
 Atualizar o Supabase: a versão fica fixada de propósito. Para subir de versão, use o `update.sh` oficial dentro de
-`/opt/vemprapay/supabase`, com backup feito antes, e rode `02-instalar-supabase.sh` depois.
+`/opt/vetzpay/supabase`, com backup feito antes, e rode `02-instalar-supabase.sh` depois.
 
 ## O que muda em relação ao Lovable
 

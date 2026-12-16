@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { aiSettings, DEFAULT_AI_BASE_URL, LOVABLE_AI_GATEWAY, stripJsonFence } from "../../supabase/functions/_shared/ai";
 import { devOriginsAllowed, isAllowedOrigin, toPublicUrl } from "../../supabase/functions/_shared/security";
 
-const PROJECT = "8b85380d-bbad-44c2-8000-ac99dd36affb";
+const PROJECT = "3030b07e-3664-40fe-a551-3fc7c87ebe22";
 
 function withEnv(values: Record<string, string>) {
   vi.stubGlobal("Deno", { env: { get: (k: string) => values[k] } });
@@ -14,7 +14,7 @@ describe("origens de desenvolvimento", () => {
   it("sem a variável, tudo segue como sempre foi (Lovable e localhost entram)", () => {
     withEnv({});
     expect(devOriginsAllowed()).toBe(true);
-    expect(isAllowedOrigin("https://hotzfy.com.br")).toBe(true);
+    expect(isAllowedOrigin("https://vetzpay.com.br")).toBe(true);
     expect(isAllowedOrigin("http://localhost:8080")).toBe(true);
     expect(isAllowedOrigin("https://biz-blossom-gate.lovable.app")).toBe(true);
     expect(isAllowedOrigin(`https://id-preview--${PROJECT}.lovable.app`)).toBe(true);
@@ -26,7 +26,7 @@ describe("origens de desenvolvimento", () => {
     expect(devOriginsAllowed()).toBe(false);
     expect(isAllowedOrigin("https://exemplo.com.br")).toBe(true);
     expect(isAllowedOrigin("https://www.exemplo.com.br")).toBe(true);
-    expect(isAllowedOrigin("https://hotzfy.com.br")).toBe(true);
+    expect(isAllowedOrigin("https://vetzpay.com.br")).toBe(true);
     expect(isAllowedOrigin("http://localhost:8080")).toBe(false);
     expect(isAllowedOrigin("https://biz-blossom-gate.lovable.app")).toBe(false);
     expect(isAllowedOrigin(`https://id-preview--${PROJECT}.lovable.app`)).toBe(false);

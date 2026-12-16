@@ -27,7 +27,7 @@ function Summary({ summary }: { summary: PurchaseSummary }) {
 function State({ icon, tone, title, text, children }: { icon: React.ReactNode; tone?: "ok" | "error"; title: string; text: string; children?: React.ReactNode }) {
   return (
     <CheckoutShell mode="gray">
-      <Seo title={`${title} · Vemprapay`} description="Resumo da sua compra." path="/obrigado" noindex />
+      <Seo title={`${title} · VetzPay`} description="Resumo da sua compra." path="/obrigado" noindex />
       <main className="ck-state"><div className="ck-state-in">
         <span className="ck-badge-icon" data-tone={tone}>{icon}</span>
         <h1>{title}</h1>

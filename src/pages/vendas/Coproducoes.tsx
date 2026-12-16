@@ -249,7 +249,7 @@ export default function Coproducoes() {
 
   return (
     <div className="vp-fade space-y-5 pb-6 md:space-y-6">
-      <Seo title="Coproduções | Vemprapay" description="Divida as vendas de um produto com outro produtor." path="/vendas/coproducoes" noindex />
+      <Seo title="Coproduções | VetzPay" description="Divida as vendas de um produto com outro produtor." path="/vendas/coproducoes" noindex />
 
       <SectionTabs section="growth" />
       <PageHead

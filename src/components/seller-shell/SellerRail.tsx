@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ChevronRight, Pin, PinOff } from "lucide-react";
-import { VenxpayLogo } from "@/components/VenxpayLogo";
+import { VetzPayLogo } from "@/components/VetzPayLogo";
 import { prefetchRoute } from "@/lib/routePrefetch";
 import { useSupportUnread } from "@/hooks/useSupportUnread";
 import { cn } from "@/lib/utils";
@@ -131,10 +131,10 @@ export function SellerRail() {
       >
         <div className="vp-rail-inner">
           <div className="flex h-[84px] shrink-0 items-center pl-5 pr-4">
-            <Link to="/dashboard" className="flex min-w-0 flex-1 items-center gap-3 rounded-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label="Vemprapay — início">
-              <VenxpayLogo size={36} />
+            <Link to="/dashboard" className="flex min-w-0 flex-1 items-center gap-3 rounded-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label="VetzPay — início">
+              <VetzPayLogo size={36} />
               <span className="vp-rail-fade font-heading text-[21px] font-extrabold tracking-[-0.04em] text-foreground">
-                vempra<span className="text-primary">pay</span>
+                vetz<span className="text-primary">pay</span>
               </span>
             </Link>
             <button

@@ -1,4 +1,4 @@
-# Vemprapay
+# VetzPay
 
 > Plataforma brasileira para vender produtos digitais: checkout com Pix, cartão e boleto, links de pagamento, área de membros, divisão de vendas com coprodutor e afiliado, webhooks assinados e saque por Pix.
 

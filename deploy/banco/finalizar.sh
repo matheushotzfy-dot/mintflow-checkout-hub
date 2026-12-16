@@ -6,7 +6,7 @@
 . "$(dirname "$0")/../servidor/comum.sh"
 usar_banco
 RASCUNHO="${RASCUNHO:-lovable_export}"
-MARCA="vemprapay: papel temporario da importacao"
+MARCA="vetzpay: papel temporario da importacao"
 sql() { psql -X -v ON_ERROR_STOP=1 -qAt "$@"; }
 
 PAPEIS="$(sql -v m="$MARCA" <<<"SELECT r.rolname FROM pg_roles r JOIN pg_shdescription d ON d.objoid = r.oid AND d.classoid = 'pg_authid'::regclass WHERE d.description = :'m' ORDER BY 1")"

@@ -1,7 +1,7 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { Seo } from "@/components/Seo";
-import { VenxpayLogo } from "@/components/VenxpayLogo";
+import { VetzPayLogo } from "@/components/VetzPayLogo";
 import "@/components/landing-vp/landing.css";
 
 /** Endereço que não existe. Mesma identidade clara da landing; quem chega aqui pode ser comprador, aluno ou vendedor. */
@@ -18,11 +18,11 @@ const NotFound = () => {
 
   return (
     <div className="vp-site lp min-h-dvh bg-background text-foreground">
-      <Seo title="Página não encontrada — Vemprapay" description="Este endereço não leva a nenhuma página da Vemprapay." path={pathname} noindex />
+      <Seo title="Página não encontrada — VetzPay" description="Este endereço não leva a nenhuma página da VetzPay." path={pathname} noindex />
       <header className="mx-auto flex h-16 max-w-[760px] items-center justify-between px-5 sm:px-8">
-        <Link to="/" className="flex items-center gap-2.5 no-underline" aria-label="Vemprapay, página inicial">
-          <VenxpayLogo size={30} />
-          <span className="text-[18px] font-extrabold tracking-[-0.035em] text-foreground">vempra<span className="text-primary">pay</span></span>
+        <Link to="/" className="flex items-center gap-2.5 no-underline" aria-label="VetzPay, página inicial">
+          <VetzPayLogo size={30} />
+          <span className="text-[18px] font-extrabold tracking-[-0.035em] text-foreground">vetz<span className="text-primary">pay</span></span>
         </Link>
         <button type="button" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/"))} className="lp-btn lp-btn-sm lp-btn-text">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Voltar

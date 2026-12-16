@@ -23,7 +23,7 @@ export default function IntegracoesHub() {
 
   return (
     <div className="space-y-5 md:space-y-6">
-      <Seo title="Integrações | Vemprapay" description="Conecte apps, receba eventos por webhook, gerencie chaves de API e consulte a documentação." path="/integracoes" noindex />
+      <Seo title="Integrações | VetzPay" description="Conecte apps, receba eventos por webhook, gerencie chaves de API e consulte a documentação." path="/integracoes" noindex />
       <SectionTabs section="apps" />
       {/* No celular a navegação já está no SectionTabs acima; as pílulas entram a partir do tablet. */}
       <div className="hidden md:block">

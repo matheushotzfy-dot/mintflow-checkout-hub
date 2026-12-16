@@ -96,7 +96,7 @@ function LinkView({ link }: { link: PublicPaymentLink }) {
         </div>
 
         <footer className="ck-foot">
-          <span>Pagamento Vemprapay</span>
+          <span>Pagamento VetzPay</span>
           <span className="ck-foot-links">
             <a href="/termos-de-uso" target="_blank" rel="noopener noreferrer">Termos de Uso</a>
             <a href="/politica-de-privacidade" target="_blank" rel="noopener noreferrer">Política de Privacidade</a>

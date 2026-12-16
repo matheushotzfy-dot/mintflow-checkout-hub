@@ -17,8 +17,8 @@ const BodySchema = z.object({
 }).strict();
 
 const ALLOWED_REDIRECT_HOSTS = [
-  "hotzfy.com.br",
-  "www.hotzfy.com.br",
+  "vetzpay.com.br",
+  "www.vetzpay.com.br",
 ];
 // Desenvolvimento e Lovable: só com ALLOW_DEV_ORIGINS ligado (o padrão; em servidor próprio fica desligado).
 const DEV_REDIRECT_HOSTS = [
@@ -28,7 +28,7 @@ const DEV_REDIRECT_HOSTS = [
 
 // Só os hosts de prévia DESTE projeto. Liberar todo *.lovable.app deixaria qualquer pessoa com um site
 // no Lovable receber o link de recuperação de senha de outra conta.
-const PREVIEW_PROJECT_ID = "8b85380d-bbad-44c2-8000-ac99dd36affb";
+const PREVIEW_PROJECT_ID = "3030b07e-3664-40fe-a551-3fc7c87ebe22";
 
 function isAllowedRedirect(url: string): boolean {
   try {

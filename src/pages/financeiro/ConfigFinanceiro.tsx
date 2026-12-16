@@ -5,7 +5,7 @@ import DadosBancarios from "./DadosBancarios";
 export default function ConfigFinanceiro() {
   return (
     <>
-      <Seo title="Dados bancários | Vemprapay" description="Chaves Pix e contas bancárias para receber seus saques." path="/financeiro/config" noindex />
+      <Seo title="Dados bancários | VetzPay" description="Chaves Pix e contas bancárias para receber seus saques." path="/financeiro/config" noindex />
       <DadosBancarios />
     </>
   );

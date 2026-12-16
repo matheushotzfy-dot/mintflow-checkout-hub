@@ -5,20 +5,20 @@
  * porque uma regra antiga recolore qualquer elemento cujo class tenha esse trecho.
  */
 .vw-stage {
-  --vw-ink: 160 48% 3%;
-  --vw-deep: 160 38% 7%;
-  --vw-metal: 150 28% 92%;
-  --vw-dim: 152 12% 66%;
-  --glow: 158 70% 42%;
+  --vw-ink: 252 48% 4%;
+  --vw-deep: 252 38% 8%;
+  --vw-metal: 236 28% 92%;
+  --vw-dim: 236 12% 66%;
+  --glow: 252 70% 59.8%;
   position: relative;
   isolation: isolate;
   overflow: hidden;
   border-radius: 28px;
   color: hsl(var(--vw-metal));
   background:
-    radial-gradient(110% 70% at 50% -12%, hsl(158 70% 42% / .14), transparent 62%),
+    radial-gradient(110% 70% at 50% -12%, hsl(252 70% 59.8% / .14), transparent 62%),
     linear-gradient(180deg, hsl(var(--vw-deep)), hsl(var(--vw-ink)) 70%);
-  box-shadow: inset 0 0 0 1px hsl(150 30% 92% / .08), 0 44px 80px -52px hsl(160 48% 3% / .95);
+  box-shadow: inset 0 0 0 1px hsl(252 30% 92% / .08), 0 44px 80px -52px hsl(252 48% 4% / .95);
 }
 
 /* Luz por peça: cada peça traz a sua cor, e a troca é um fade entre camadas (ver Stage.tsx). */
@@ -52,7 +52,7 @@
 .vw-floor {
   position: absolute; left: 0; right: 0; bottom: 0; height: 36%; z-index: 0; pointer-events: none;
   background: linear-gradient(180deg, hsl(var(--vw-deep) / 0) 0%, hsl(var(--vw-deep) / .82) 22%, hsl(var(--vw-ink)) 100%);
-  box-shadow: inset 0 1px 0 hsl(150 30% 92% / .05);
+  box-shadow: inset 0 1px 0 hsl(252 30% 92% / .05);
 }
 
 .vw-dust { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; mix-blend-mode: screen; }
@@ -122,17 +122,17 @@
 .vw-lock {
   position: absolute; left: 50%; top: 31%; width: 64px; height: 64px; transform: translate(-50%, -50%);
   display: grid; place-items: center; border-radius: 9999px; color: hsl(var(--vw-metal));
-  background: hsl(var(--vw-ink) / .72); box-shadow: inset 0 0 0 1px hsl(150 30% 92% / .22), 0 10px 30px hsl(0 0% 0% / .5);
+  background: hsl(var(--vw-ink) / .72); box-shadow: inset 0 0 0 1px hsl(252 30% 92% / .22), 0 10px 30px hsl(0 0% 0% / .5);
   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
 }
 
 /* Textos e controles sobre o palco */
 .vw-ink { color: hsl(var(--vw-metal)); }
 .vw-dim { color: hsl(var(--vw-dim)); }
-.vw-rule { height: 1px; background: hsl(150 30% 92% / .1); }
+.vw-rule { height: 1px; background: hsl(252 30% 92% / .1); }
 .vw-orb {
   display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border-radius: 9999px; color: hsl(var(--vw-metal));
-  background: hsl(var(--vw-ink) / .55); box-shadow: inset 0 0 0 1px hsl(150 30% 92% / .16);
+  background: hsl(var(--vw-ink) / .55); box-shadow: inset 0 0 0 1px hsl(252 30% 92% / .16);
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   transition: box-shadow .15s ease, transform .15s ease, opacity .15s ease;
 }
@@ -143,21 +143,21 @@
 .vw-ghost {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 9999px;
   font-size: 14px; font-weight: 600; white-space: nowrap; color: hsl(var(--vw-metal));
-  background: transparent; box-shadow: inset 0 0 0 1px hsl(150 30% 92% / .2);
+  background: transparent; box-shadow: inset 0 0 0 1px hsl(252 30% 92% / .2);
   transition: box-shadow .15s ease, background-color .15s ease, transform .15s ease;
 }
-.vw-ghost:hover { background: hsl(150 30% 92% / .06); box-shadow: inset 0 0 0 1px hsl(var(--glow) / .7); }
+.vw-ghost:hover { background: hsl(252 30% 92% / .06); box-shadow: inset 0 0 0 1px hsl(var(--glow) / .7); }
 .vw-ghost:active { transform: scale(.97); }
 html.vp-seller .vw-ghost, html.vp-seller .vw-orb { border-radius: 9999px !important; }
 
-.vw-meter { height: 6px; border-radius: 9999px; overflow: hidden; background: hsl(150 30% 92% / .12); }
+.vw-meter { height: 6px; border-radius: 9999px; overflow: hidden; background: hsl(252 30% 92% / .12); }
 .vw-meter > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, hsl(var(--glow) / .6), hsl(var(--glow))); transition: width .7s cubic-bezier(.16, 1, .3, 1); }
 
 /* Miniatura de peça (usada pela corrida de faturamento) */
 .vw-thumb {
   position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden;
-  background: radial-gradient(90% 80% at 50% 0%, hsl(var(--glow) / .22), transparent 70%), linear-gradient(180deg, hsl(160 38% 8%), hsl(160 48% 4%));
-  box-shadow: inset 0 0 0 1px hsl(150 30% 92% / .08);
+  background: radial-gradient(90% 80% at 50% 0%, hsl(var(--glow) / .22), transparent 70%), linear-gradient(180deg, hsl(252 38% 9%), hsl(252 48% 5%));
+  box-shadow: inset 0 0 0 1px hsl(252 30% 92% / .08);
   transition: box-shadow .18s ease, transform .18s ease;
 }
 .vw-thumb img { position: absolute; inset: 4% 0 0 0; width: 100%; height: 96%; object-fit: contain; transition: filter .3s ease; }

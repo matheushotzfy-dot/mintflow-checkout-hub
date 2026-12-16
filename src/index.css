@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&family=Manrope:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -28,7 +28,7 @@ input[type="number"]::-webkit-inner-spin-button {
     --logo-surface: 220 14% 98%;
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 4%;
-    --primary: 160 100% 25%;
+    --primary: 252 100% 44.5%;
     --primary-foreground: 0 0% 100%;
     --secondary: 220 14% 97%;
     --secondary-foreground: 0 0% 9%;
@@ -40,23 +40,23 @@ input[type="number"]::-webkit-inner-spin-button {
     --destructive-foreground: 0 0% 100%;
     --border: 220 13% 93%;
     --input: 220 13% 91%;
-    --ring: 160 84% 45%;
+    --ring: 252 84% 62.5%;
     --radius: 0.75rem;
 
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 220 9% 38%;
-    --sidebar-primary: 160 84% 45%;
+    --sidebar-primary: 252 84% 62.5%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 220 14% 96%;
     --sidebar-accent-foreground: 0 0% 9%;
     --sidebar-border: 220 13% 93%;
-    --sidebar-ring: 160 84% 45%;
+    --sidebar-ring: 252 84% 62.5%;
 
-    --success: 142 71% 38%;
+    --success: 252 71% 56.2%;
     --success-foreground: 0 0% 100%;
     --warning: 32 95% 44%;
     --warning-foreground: 0 0% 100%;
-    --info: 160 84% 45%;
+    --info: 252 84% 62.5%;
     --info-foreground: 0 0% 100%;
   }
 
@@ -70,8 +70,8 @@ input[type="number"]::-webkit-inner-spin-button {
     --logo-surface: 0 0% 100%;
     --popover: 222 47% 10%;
     --popover-foreground: 210 40% 98%;
-    --primary: 160 84% 50%;
-    --primary-foreground: 160 60% 6%;
+    --primary: 252 84% 67%;
+    --primary-foreground: 252 60% 7%;
     --secondary: 222 47% 14%;
     --secondary-foreground: 210 40% 98%;
     --muted: 222 47% 14%;
@@ -82,16 +82,16 @@ input[type="number"]::-webkit-inner-spin-button {
     --destructive-foreground: 210 40% 99%;
     --border: 222 47% 18%;
     --input: 222 47% 18%;
-    --ring: 160 84% 50%;
+    --ring: 252 84% 67%;
 
     --sidebar-background: 222 47% 9%;
     --sidebar-foreground: 215 25% 82%;
-    --sidebar-primary: 160 84% 50%;
-    --sidebar-primary-foreground: 160 60% 6%;
+    --sidebar-primary: 252 84% 67%;
+    --sidebar-primary-foreground: 252 60% 7%;
     --sidebar-accent: 222 47% 15%;
     --sidebar-accent-foreground: 210 40% 98%;
     --sidebar-border: 222 47% 16%;
-    --sidebar-ring: 160 84% 50%;
+    --sidebar-ring: 252 84% 67%;
   }
 
 }
@@ -139,7 +139,7 @@ input[type="number"]::-webkit-inner-spin-button {
 
   body {
     @apply bg-background text-foreground;
-    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-family: 'Geist', system-ui, sans-serif;
     height: 100%;
     overflow: hidden;
     overscroll-behavior: none;
@@ -223,10 +223,10 @@ input[type="number"]::-webkit-inner-spin-button {
     --muted-foreground: 215 16% 42%;
     --border: 214 24% 88%;
     --input: 214 24% 88%;
-    --primary: 160 84% 34%;
+    --primary: 252 84% 52.6%;
     --primary-foreground: 0 0% 100%;
-    --ring: 160 84% 34%;
-    font-family: 'Manrope', system-ui, sans-serif;
+    --ring: 252 84% 52.6%;
+    font-family: 'Geist', system-ui, sans-serif;
   }
 
   .dark .auth-shell {
@@ -279,7 +279,7 @@ input[type="number"]::-webkit-inner-spin-button {
   .auth-stage-glow {
     background:
       radial-gradient(ellipse 55% 45% at 50% 46%, hsl(var(--auth-aside-accent) / .14), transparent 70%),
-      radial-gradient(ellipse 40% 30% at 30% 60%, hsl(160 84% 45% / .08), transparent 70%);
+      radial-gradient(ellipse 40% 30% at 30% 60%, hsl(252 84% 62.5% / .08), transparent 70%);
   }
   .auth-stage-vignette {
     background:
@@ -792,7 +792,7 @@ input[type="number"]::-webkit-inner-spin-button {
   }
 
   .font-display {
-    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-family: 'Geist', system-ui, sans-serif;
     letter-spacing: -0.03em;
   }
 
@@ -801,14 +801,14 @@ input[type="number"]::-webkit-inner-spin-button {
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
   .font-numbers {
-    font-family: 'Plus Jakarta Sans', 'JetBrains Mono', monospace;
+    font-family: 'Geist', 'Geist Mono', monospace;
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.02em;
     font-weight: 700;
   }
 
   .font-heading {
-    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-family: 'Geist', system-ui, sans-serif;
     letter-spacing: -0.04em;
     font-weight: 800;
   }
@@ -1903,7 +1903,7 @@ table {
   border-spacing: 0;
 }
 th {
-  font-family: 'Sora', 'Space Grotesk', system-ui, sans-serif;
+  font-family: 'Geist', system-ui, sans-serif;
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
@@ -1934,7 +1934,7 @@ tbody tr:last-child td {
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
 select,
 textarea {
-  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  font-family: 'Geist', system-ui, sans-serif;
   font-size: 13.5px;
   letter-spacing: -0.01em;
   border-radius: 12px;
@@ -1991,9 +1991,9 @@ button svg, a svg, [role="button"] svg {
   width: 110%;
   height: 70%;
   background: radial-gradient(ellipse at 50% 90%,
-    hsl(152 70% 50% / 0.7) 0%,
-    hsl(152 80% 40% / 0.4) 40%,
-    hsl(140 60% 30% / 0.1) 70%,
+    hsl(252 70% 67% / 0.7) 0%,
+    hsl(252 80% 58% / 0.4) 40%,
+    hsl(252 60% 49% / 0.1) 70%,
     transparent 100%);
   animation: flameDance 0.8s ease-in-out infinite alternate,
              flameFlicker 0.3s ease-in-out infinite;
@@ -2003,9 +2003,9 @@ button svg, a svg, [role="button"] svg {
   width: 60%;
   height: 55%;
   background: radial-gradient(ellipse at 50% 85%,
-    hsl(140 80% 70% / 0.9) 0%,
-    hsl(152 70% 55% / 0.6) 40%,
-    hsl(152 60% 45% / 0.2) 70%,
+    hsl(252 80% 80% / 0.9) 0%,
+    hsl(252 70% 71.5% / 0.6) 40%,
+    hsl(252 60% 62.5% / 0.2) 70%,
     transparent 100%);
   animation: flameDanceInner 0.6s ease-in-out infinite alternate,
              flameFlicker 0.25s ease-in-out infinite;
@@ -2017,7 +2017,7 @@ button svg, a svg, [role="button"] svg {
   position: absolute;
   bottom: 50%;
   border-radius: 50%;
-  background: hsl(152 80% 60% / 0.8);
+  background: hsl(252 80% 76% / 0.8);
   pointer-events: none;
   z-index: -1;
   filter: blur(2px);
@@ -2109,7 +2109,7 @@ button svg, a svg, [role="button"] svg {
   --destructive: 0 68% 56%;
   --warning: 38 90% 55%;
   --info: 210 70% 58%;
-  --success: 152 55% 50%;
+  --success: 252 55% 67%;
 }
 
 /* Admin tables — premium glass rows */
@@ -2429,14 +2429,14 @@ button svg, a svg, [role="button"] svg {
 .admin-shell {
   color: #0f172a;
   background: #f1f5f9;
-  font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-family: 'Geist', system-ui, -apple-system, sans-serif;
   font-size: 13px;
   font-feature-settings: "cv11", "ss01", "tnum";
   -webkit-font-smoothing: antialiased;
 }
 .admin-shell * { letter-spacing: -0.005em; }
 .admin-shell h1, .admin-shell h2, .admin-shell h3, .admin-shell h4 {
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: 'Geist', system-ui, sans-serif;
   font-weight: 600;
   color: #0f172a;
   letter-spacing: -0.015em;
@@ -2640,8 +2640,8 @@ button svg, a svg, [role="button"] svg {
 
 /* ── SEMANTIC ACCENTS on white ────────────────────────────── */
 .admin-shell .text-emerald-400,
-.admin-shell .text-emerald-500 { color: #059669 !important; }
-.admin-shell .text-emerald-300 { color: #10b981 !important; }
+.admin-shell .text-emerald-500 { color: #3708f4 !important; }
+.admin-shell .text-emerald-300 { color: #5c37ee !important; }
 .admin-shell .text-red-400, .admin-shell .text-red-500 { color: #dc2626 !important; }
 .admin-shell .text-rose-400 { color: #e11d48 !important; }
 .admin-shell .text-amber-400, .admin-shell .text-amber-500 { color: #d97706 !important; }
@@ -2654,7 +2654,7 @@ button svg, a svg, [role="button"] svg {
 
 .admin-shell [class*="bg-emerald-500/"],
 .admin-shell [class*="bg-emerald-400/"],
-.admin-shell .bg-emerald-500 { background-color: #ecfdf5 !important; color: #047857 !important; }
+.admin-shell .bg-emerald-500 { background-color: #efecfd !important; color: #3107d9 !important; }
 .admin-shell [class*="bg-red-500/"],
 .admin-shell [class*="bg-rose-500/"],
 .admin-shell .bg-red-500 { background-color: #fef2f2 !important; color: #b91c1c !important; }
@@ -2668,7 +2668,7 @@ button svg, a svg, [role="button"] svg {
 .admin-shell [class*="bg-purple-500/"],
 .admin-shell [class*="bg-indigo-500/"] { background-color: #f5f3ff !important; color: #6d28d9 !important; }
 
-.admin-shell [class*="border-emerald-500/"] { border-color: #a7f3d0 !important; }
+.admin-shell [class*="border-emerald-500/"] { border-color: #b6a7f3 !important; }
 .admin-shell [class*="border-red-500/"], .admin-shell [class*="border-rose-500/"] { border-color: #fecaca !important; }
 .admin-shell [class*="border-amber-500/"], .admin-shell [class*="border-orange-500/"] { border-color: #fde68a !important; }
 .admin-shell [class*="border-blue-500/"] { border-color: #bfdbfe !important; }
@@ -2720,7 +2720,7 @@ button svg, a svg, [role="button"] svg {
   --as-accent:       #0f172a;
   --as-accent-hover: #1e293b;
   --as-on-accent:    #ffffff;
-  --as-success:      #059669;
+  --as-success:      #3708f4;
   --as-warning:      #d97706;
   --as-danger:       #dc2626;
   --as-info:         #0284c7;
@@ -2743,7 +2743,7 @@ button svg, a svg, [role="button"] svg {
   --as-accent:       #e6ecf5;
   --as-accent-hover: #ffffff;
   --as-on-accent:    #0b0f17;
-  --as-success:      #34d399;
+  --as-success:      #8f7be2;
   --as-warning:      #fbbf24;
   --as-danger:       #f87171;
   --as-info:         #38bdf8;
@@ -2754,7 +2754,7 @@ button svg, a svg, [role="button"] svg {
 .admin-frame {
   background: var(--as-bg) !important;
   color: var(--as-text) !important;
-  font-family: 'Inter', 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-family: 'Geist', system-ui, sans-serif;
 }
 .admin-frame .af-surface     { background-color: var(--as-surface)    !important; }
 .admin-frame .af-surface-2   { background-color: var(--as-surface-2)  !important; }
@@ -2832,13 +2832,13 @@ button svg, a svg, [role="button"] svg {
 .dark .admin-shell .text-amber-600, .dark .admin-shell .text-amber-700 { color: var(--as-warning) !important; }
 .dark .admin-shell .text-red-600, .dark .admin-shell .text-red-700 { color: var(--as-danger) !important; }
 .dark .admin-shell .text-sky-600 { color: var(--as-info) !important; }
-.dark .admin-shell .bg-emerald-50, .dark .admin-shell .bg-emerald-50\/40 { background-color: rgba(52,211,153,0.10) !important; }
+.dark .admin-shell .bg-emerald-50, .dark .admin-shell .bg-emerald-50\/40 { background-color: rgba(143, 123, 226,0.10) !important; }
 .dark .admin-shell .bg-red-50, .dark .admin-shell .bg-red-50\/40 { background-color: rgba(248,113,113,0.10) !important; }
 .dark .admin-shell .bg-amber-50, .dark .admin-shell .bg-amber-50\/30 { background-color: rgba(251,191,36,0.09) !important; }
-.dark .admin-shell .border-emerald-300 { border-color: rgba(52,211,153,0.45) !important; }
+.dark .admin-shell .border-emerald-300 { border-color: rgba(143, 123, 226,0.45) !important; }
 .dark .admin-shell .border-red-300 { border-color: rgba(248,113,113,0.45) !important; }
 .dark .admin-shell .border-amber-300 { border-color: rgba(251,191,36,0.45) !important; }
-.dark .admin-shell .bg-emerald-500 { background-color: rgba(52,211,153,0.18) !important; color: var(--as-success) !important; }
+.dark .admin-shell .bg-emerald-500 { background-color: rgba(143, 123, 226,0.18) !important; color: var(--as-success) !important; }
 .dark .admin-shell .bg-red-500 { background-color: rgba(248,113,113,0.18) !important; color: var(--as-danger) !important; }
 .dark .admin-shell .bg-amber-500 { background-color: rgba(251,191,36,0.16) !important; color: var(--as-warning) !important; }
 
@@ -2930,11 +2930,11 @@ button svg, a svg, [role="button"] svg {
   --as-accent-soft:   #e8edf3;
   --as-on-accent:     #ffffff;
   --as-rail:          #3b6fa0;
-  --as-success:       #047857;
+  --as-success:       #3107d9;
   --as-warning:       #b45309;
   --as-danger:        #b91c1c;
   --as-info:          #1d4ed8;
-  --as-success-bg:    #e7f5ee;
+  --as-success-bg:    #eae7f5;
   --as-warning-bg:    #fff3da;
   --as-danger-bg:     #fde8e8;
   --as-info-bg:       #e8efff;
@@ -2962,11 +2962,11 @@ button svg, a svg, [role="button"] svg {
   --as-accent-soft:   rgba(59,111,160,0.16);
   --as-on-accent:     #ffffff;
   --as-rail:          #60a5fa;
-  --as-success:       #34d399;
+  --as-success:       #8f7be2;
   --as-warning:       #fbbf24;
   --as-danger:        #f87171;
   --as-info:          #60a5fa;
-  --as-success-bg:    rgba(52,211,153,0.14);
+  --as-success-bg:    rgba(143, 123, 226,0.14);
   --as-warning-bg:    rgba(251,191,36,0.14);
   --as-danger-bg:     rgba(248,113,113,0.14);
   --as-info-bg:       rgba(96,165,250,0.14);
@@ -2976,7 +2976,7 @@ button svg, a svg, [role="button"] svg {
 .admin-frame {
   background: var(--as-bg) !important;
   color: var(--as-text) !important;
-  font-family: 'Manrope','Plus Jakarta Sans',system-ui,sans-serif;
+  font-family: 'Geist',system-ui,sans-serif;
   font-feature-settings: "ss01","cv11","tnum";
 }
 .admin-frame .af-bg, .admin-frame .af-bg-soft { background-color: var(--as-bg-soft) !important; }
@@ -3010,7 +3010,7 @@ button svg, a svg, [role="button"] svg {
 .admin-shell {
   background: transparent !important;
   color: var(--as-text) !important;
-  font-family: 'Manrope','Plus Jakarta Sans',system-ui,sans-serif;
+  font-family: 'Geist',system-ui,sans-serif;
   font-size: 13.5px;
   font-weight: 500;
   letter-spacing: 0 !important;
@@ -3020,7 +3020,7 @@ button svg, a svg, [role="button"] svg {
 .admin-shell h1, .admin-shell h2, .admin-shell h3, .admin-shell h4,
 .admin-shell .font-display,
 .admin-frame h1, .admin-frame h2, .admin-frame h3 {
-  font-family: 'Sora','Manrope',system-ui,sans-serif !important;
+  font-family: 'Geist',system-ui,sans-serif !important;
   color: var(--as-text) !important;
   font-weight: 700 !important;
   letter-spacing: -0.012em !important;
@@ -3172,7 +3172,7 @@ button svg, a svg, [role="button"] svg {
   font-weight: 600 !important;
   letter-spacing: 0 !important;
   text-transform: none;
-  font-family: 'Sora','Manrope',system-ui,sans-serif !important;
+  font-family: 'Geist',system-ui,sans-serif !important;
 }
 .admin-shell tbody td {
   color: var(--as-text-2);
@@ -3199,7 +3199,7 @@ button svg, a svg, [role="button"] svg {
   font-weight: 600 !important;
   border-radius: 4px !important;
   font-size: 12.5px !important;
-  font-family: 'Sora','Manrope',system-ui,sans-serif !important;
+  font-family: 'Geist',system-ui,sans-serif !important;
 }
 .admin-shell [role="tab"][data-state="active"] {
   background-color: var(--as-accent) !important;
@@ -3229,7 +3229,7 @@ button svg, a svg, [role="button"] svg {
   background: var(--as-surface, hsl(var(--popover))) !important;
   border-color: var(--as-border, hsl(var(--border))) !important;
   color: var(--as-text, hsl(var(--popover-foreground))) !important;
-  font-family: 'Manrope','Plus Jakarta Sans',system-ui,sans-serif !important;
+  font-family: 'Geist',system-ui,sans-serif !important;
 }
 
 .admin-shell [class*="backdrop-blur"] { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
@@ -3246,7 +3246,7 @@ button svg, a svg, [role="button"] svg {
 
 .admin-shell .tabular-nums, .admin-shell .tnum { font-variant-numeric: tabular-nums; }
 .admin-shell pre, .admin-shell code, .admin-shell .font-mono {
-  font-family: 'JetBrains Mono', ui-monospace, monospace !important;
+  font-family: 'Geist Mono', ui-monospace, monospace !important;
 }
 .admin-shell pre {
   background: var(--as-surface-2) !important;
@@ -3697,7 +3697,7 @@ button svg, a svg, [role="button"] svg {
    ========================================================================== */
 
 html body .tech-scope {
-  --tech-a: 160 84% 45%;   /* emerald */
+  --tech-a: 252 84% 62.5%;   /* emerald */
   --tech-b: 189 94% 55%;   /* cyan    */
   --tech-c: 258 90% 70%;   /* violet  */
   position: relative;
@@ -3817,7 +3817,7 @@ html body .tech-scope .tech-cta:hover { filter: brightness(1.06) !important; }
 
 /* Números / dados */
 html body .tech-scope .tech-mono {
-  font-family: 'JetBrains Mono', ui-monospace, monospace !important;
+  font-family: 'Geist Mono', ui-monospace, monospace !important;
   font-variant-numeric: tabular-nums;
 }
 
@@ -4040,7 +4040,7 @@ html body .tech-scope section { scroll-margin-top: 80px; }
 }
 
 /* ════════════════════════════════════════════════════════════
-   Vemprapay EXECUTIVE — azul financeiro + superfícies frias
+   VetzPay EXECUTIVE — azul financeiro + superfícies frias
    Base compartilhada por todas as superfícies seller.
    ════════════════════════════════════════════════════════════ */
 @layer base {
@@ -4106,7 +4106,7 @@ html body .tech-scope section { scroll-margin-top: 80px; }
   }
 
   body {
-    font-family: "Manrope", system-ui, sans-serif;
+    font-family: "Geist", system-ui, sans-serif;
     letter-spacing: 0;
   }
 }
@@ -4182,7 +4182,7 @@ html body .tech-scope section { scroll-margin-top: 80px; }
 }
 
 .venx-executive-shell :is(h1, h2, h3, h4) {
-  font-family: "Sora", system-ui, sans-serif;
+  font-family: "Geist", system-ui, sans-serif;
   letter-spacing: 0;
 }
 
@@ -4224,7 +4224,7 @@ html body .tech-scope section { scroll-margin-top: 80px; }
 }
 
 /* ════════════════════════════════════════════════════════════
-   Vemprapay GOAT SYSTEM — black operational canvas + yellow action
+   VetzPay GOAT SYSTEM — black operational canvas + yellow action
    Shared by seller, admin and all authenticated product surfaces.
    ════════════════════════════════════════════════════════════ */
 @layer base {
@@ -4258,7 +4258,7 @@ html body .tech-scope section { scroll-margin-top: 80px; }
     --sidebar-accent-foreground: 0 0% 96%;
     --sidebar-border: 0 0% 12%;
     --sidebar-ring: 49 100% 55%;
-    --success: 153 70% 48%;
+    --success: 252 70% 65.2%;
     --success-foreground: 0 0% 3%;
     --warning: 38 96% 56%;
     --warning-foreground: 0 0% 3%;
@@ -4271,7 +4271,7 @@ html body .tech-scope section { scroll-margin-top: 80px; }
   body {
     background: hsl(var(--background));
     color: hsl(var(--foreground));
-    font-family: "Manrope", system-ui, sans-serif;
+    font-family: "Geist", system-ui, sans-serif;
     letter-spacing: 0;
   }
 }
@@ -4367,7 +4367,7 @@ html body .tech-scope section { scroll-margin-top: 80px; }
   --as-ring: 0 0 0 3px hsl(var(--primary) / 0.14);
   background: hsl(var(--background));
   color: hsl(var(--foreground));
-  font-family: "Manrope", system-ui, sans-serif;
+  font-family: "Geist", system-ui, sans-serif;
 }
 
 .admin-shell h1,
@@ -4377,7 +4377,7 @@ html body .tech-scope section { scroll-margin-top: 80px; }
 .admin-frame h1,
 .admin-frame h2 {
   color: hsl(var(--foreground));
-  font-family: "Sora", system-ui, sans-serif;
+  font-family: "Geist", system-ui, sans-serif;
   letter-spacing: 0;
 }
 
@@ -4452,82 +4452,82 @@ html body .tech-scope section { scroll-margin-top: 80px; }
 @media (min-width: 1280px) { .inactive-detail { width: 320px; flex-shrink: 0; border-top: 0; border-left: 1px solid hsl(var(--border)); } }
 
 /* ═══════════════════════════════════════════════════════════════════
-   VEMPRAPAY DESIGN SYSTEM — final layer (wins over every legacy layer).
+   VETZPAY DESIGN SYSTEM — final layer (wins over every legacy layer).
    Bank-grade: money green, deep navy text, soft grey canvas, white cards,
    16px corners, hairline borders, one typeface (Plus Jakarta Sans) with
    tabular figures for money. No glow, no glass, no decorative grids.
    ═══════════════════════════════════════════════════════════════════ */
 :root {
-  --background: 150 11% 97%;
+  --background: 236 11% 97%;
   --foreground: 222 47% 11%;
   --card: 0 0% 100%;
   --card-elevated: 0 0% 100%;
-  --card-inset: 150 11% 97%;
+  --card-inset: 236 11% 97%;
   --card-foreground: 222 47% 11%;
   --popover: 0 0% 100%;
   --popover-foreground: 222 47% 11%;
-  --primary: 156 100% 33%;
+  --primary: 252 100% 51.7%;
   --primary-foreground: 0 0% 100%;
-  --primary-soft: 153 57% 94%;
-  --secondary: 150 14% 94%;
+  --primary-soft: 252 57% 94%;
+  --secondary: 236 14% 94%;
   --secondary-foreground: 222 47% 11%;
-  --muted: 150 12% 95%;
+  --muted: 236 12% 95%;
   --muted-foreground: 218 13% 42%;
-  --accent: 153 57% 94%;
-  --accent-foreground: 157 100% 22%;
+  --accent: 252 57% 94%;
+  --accent-foreground: 252 100% 41.8%;
   --destructive: 0 74% 50%;
   --destructive-foreground: 0 0% 100%;
-  --border: 150 10% 90%;
-  --input: 150 9% 86%;
-  --ring: 156 100% 33%;
+  --border: 236 10% 90%;
+  --input: 236 9% 86%;
+  --ring: 252 100% 51.7%;
   --radius: 1rem;
-  --success: 156 100% 31%;
+  --success: 252 100% 49.9%;
   --warning: 34 94% 42%;
   --info: 221 83% 53%;
   --info-foreground: 0 0% 100%;
   --sidebar-background: 0 0% 100%;
   --sidebar-foreground: 218 15% 35%;
-  --sidebar-primary: 156 100% 33%;
+  --sidebar-primary: 252 100% 51.7%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 153 57% 94%;
-  --sidebar-accent-foreground: 157 100% 22%;
-  --sidebar-border: 150 10% 91%;
-  --sidebar-ring: 156 100% 33%;
+  --sidebar-accent: 252 57% 94%;
+  --sidebar-accent-foreground: 252 100% 41.8%;
+  --sidebar-border: 236 10% 91%;
+  --sidebar-ring: 252 100% 51.7%;
 }
 .dark {
   --background: 222 47% 6%;
-  --foreground: 150 20% 96%;
+  --foreground: 236 20% 96%;
   --card: 222 40% 10%;
   --card-elevated: 222 38% 12%;
   --card-inset: 222 45% 8%;
-  --card-foreground: 150 20% 96%;
+  --card-foreground: 236 20% 96%;
   --popover: 222 40% 10%;
-  --popover-foreground: 150 20% 96%;
-  --primary: 156 82% 42%;
+  --popover-foreground: 236 20% 96%;
+  --primary: 252 82% 59.8%;
   --primary-foreground: 222 47% 6%;
-  --primary-soft: 156 60% 14%;
+  --primary-soft: 252 60% 15%;
   --secondary: 222 32% 15%;
-  --secondary-foreground: 150 20% 96%;
+  --secondary-foreground: 236 20% 96%;
   --muted: 222 32% 14%;
   --muted-foreground: 218 14% 66%;
-  --accent: 156 50% 14%;
-  --accent-foreground: 156 70% 70%;
+  --accent: 252 50% 15%;
+  --accent-foreground: 252 70% 80%;
   --border: 222 28% 18%;
   --input: 222 26% 22%;
-  --ring: 156 82% 42%;
+  --ring: 252 82% 59.8%;
   --sidebar-background: 222 42% 8%;
   --sidebar-foreground: 218 14% 72%;
-  --sidebar-primary: 156 82% 42%;
+  --sidebar-primary: 252 82% 59.8%;
   --sidebar-primary-foreground: 222 47% 6%;
-  --sidebar-accent: 156 50% 13%;
-  --sidebar-accent-foreground: 156 70% 72%;
+  --sidebar-accent: 252 50% 14%;
+  --sidebar-accent-foreground: 252 70% 80%;
   --sidebar-border: 222 28% 15%;
 }
 
-html body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: -0.006em; }
+html body { font-family: 'Geist', system-ui, sans-serif; letter-spacing: -0.006em; }
 html body h1, html body h2, html body h3, html body h4,
 html body .font-display, html body .font-heading {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
+  font-family: 'Geist', system-ui, sans-serif !important;
   letter-spacing: -0.022em;
 }
 .font-numbers, .tabular-nums, .font-mono-money { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
@@ -4549,7 +4549,7 @@ html body .font-display, html body .font-heading {
   content: ""; position: absolute; right: -80px; top: -120px; width: 340px; height: 340px; border-radius: 9999px;
   background: hsl(var(--primary-foreground) / 0.08); pointer-events: none;
 }
-.dark .vp-hero { background: hsl(156 70% 18%); color: hsl(150 20% 96%); }
+.dark .vp-hero { background: hsl(252 70% 38.2%); color: hsl(236 20% 96%); }
 .vp-shortcut { display: flex; flex-direction: column; align-items: center; gap: .5rem; min-width: 72px; }
 .vp-shortcut-icon {
   width: 52px; height: 52px; border-radius: 9999px; display: grid; place-items: center;
@@ -4563,98 +4563,98 @@ html body .font-display, html body .font-heading {
 .admin-shell, .admin-frame {
   --as-bg: #f6f8f7; --as-bg-soft: #f9fbfa; --as-surface: #ffffff; --as-surface-2: #f1f5f3; --as-elev: #ffffff;
   --as-border: #e1e7e4; --as-border-soft: #ecf0ee; --as-border-strong: #c9d3ce;
-  --as-text: #0f172a; --as-text-2: #1e293b; --as-text-3: #00895a; --as-muted: #5b6474; --as-muted-2: #8a93a3;
-  --as-accent: #00a868; --as-accent-hover: #00935b; --as-accent-soft: #e9f8f1; --as-on-accent: #ffffff;
-  --as-rail: #00a868; --as-success: #00895a; --as-info: #2563eb; --as-success-bg: #e9f8f1; --as-info-bg: #eaf1ff;
-  --as-radius: 12px; --as-ring: 0 0 0 3px rgba(0,168,104,0.18);
+  --as-text: #0f172a; --as-text-2: #1e293b; --as-text-3: #2f00eb; --as-muted: #5b6474; --as-muted-2: #8a93a3;
+  --as-accent: #3a08ff; --as-accent-hover: #3100f4; --as-accent-soft: #ece9f8; --as-on-accent: #ffffff;
+  --as-rail: #3a08ff; --as-success: #2f00eb; --as-info: #2563eb; --as-success-bg: #ece9f8; --as-info-bg: #eaf1ff;
+  --as-radius: 12px; --as-ring: 0 0 0 3px rgba(58, 8, 255,0.18);
 }
 .dark .admin-shell, .dark .admin-frame {
   --as-bg: #070c16; --as-bg-soft: #0a111d; --as-surface: #0e1626; --as-surface-2: #131d30; --as-elev: #172235;
   --as-border: #1e2a3d; --as-border-soft: #182234; --as-border-strong: #2a3850;
-  --as-text: #eef5f1; --as-text-2: #cfd8d4; --as-text-3: #3ddc97; --as-muted: #8b96a8; --as-muted-2: #66728a;
-  --as-accent: #12c07d; --as-accent-hover: #1fd38c; --as-accent-soft: rgba(18,192,125,0.14); --as-on-accent: #04130c;
-  --as-rail: #12c07d; --as-success: #3ddc97; --as-info: #60a5fa;
+  --as-text: #eef5f1; --as-text-2: #cfd8d4; --as-text-3: #9884e9; --as-muted: #8b96a8; --as-muted-2: #66728a;
+  --as-accent: #6340ed; --as-accent-hover: #7d62e8; --as-accent-soft: rgba(99, 64, 237,0.14); --as-on-accent: #090517;
+  --as-rail: #6340ed; --as-success: #9884e9; --as-info: #60a5fa;
 }
 .admin-shell, .admin-frame,
 .admin-shell h1, .admin-shell h2, .admin-shell h3, .admin-shell h4, .admin-shell .font-display,
 .admin-frame h1, .admin-frame h2, .admin-frame h3 {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
+  font-family: 'Geist', system-ui, sans-serif !important;
 }
 
 /* Re-assert identity inside legacy-scoped surfaces (auth + admin content). */
 .auth-shell, [data-admin-content], .admin-frame [data-admin-content] {
-  --background: 150 11% 97%; --foreground: 222 47% 11%;
+  --background: 236 11% 97%; --foreground: 222 47% 11%;
   --card: 0 0% 100%; --card-foreground: 222 47% 11%;
   --popover: 0 0% 100%; --popover-foreground: 222 47% 11%;
-  --muted: 150 12% 95%; --muted-foreground: 218 13% 42%;
-  --accent: 153 57% 94%; --accent-foreground: 157 100% 22%;
-  --secondary: 150 14% 94%; --secondary-foreground: 222 47% 11%;
-  --border: 150 10% 90%; --input: 150 9% 86%;
-  --primary: 156 100% 33%; --primary-foreground: 0 0% 100%; --ring: 156 100% 33%;
+  --muted: 236 12% 95%; --muted-foreground: 218 13% 42%;
+  --accent: 252 57% 94%; --accent-foreground: 252 100% 41.8%;
+  --secondary: 236 14% 94%; --secondary-foreground: 222 47% 11%;
+  --border: 236 10% 90%; --input: 236 9% 86%;
+  --primary: 252 100% 51.7%; --primary-foreground: 0 0% 100%; --ring: 252 100% 51.7%;
 }
 .auth-shell { --background: 0 0% 100%; }
 .dark .auth-shell, .dark [data-admin-content], .dark .admin-frame [data-admin-content] {
-  --background: 222 47% 6%; --foreground: 150 20% 96%;
-  --card: 222 40% 10%; --card-foreground: 150 20% 96%;
-  --popover: 222 40% 10%; --popover-foreground: 150 20% 96%;
+  --background: 222 47% 6%; --foreground: 236 20% 96%;
+  --card: 222 40% 10%; --card-foreground: 236 20% 96%;
+  --popover: 222 40% 10%; --popover-foreground: 236 20% 96%;
   --muted: 222 32% 14%; --muted-foreground: 218 14% 66%;
-  --accent: 156 50% 14%; --accent-foreground: 156 70% 70%;
-  --secondary: 222 32% 15%; --secondary-foreground: 150 20% 96%;
+  --accent: 252 50% 15%; --accent-foreground: 252 70% 80%;
+  --secondary: 222 32% 15%; --secondary-foreground: 236 20% 96%;
   --border: 222 28% 18%; --input: 222 26% 22%;
-  --primary: 156 82% 42%; --primary-foreground: 222 47% 6%; --ring: 156 82% 42%;
+  --primary: 252 82% 59.8%; --primary-foreground: 222 47% 6%; --ring: 252 82% 59.8%;
 }
 
-/* ── Auth aside (Vemprapay) ── */
-.vp-auth-aside { background: hsl(156 100% 30%); color: hsl(0 0% 100%); }
-.vp-auth-logo-tile { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: hsl(0 0% 100%); --primary: 156 100% 30%; }
+/* ── Auth aside (VetzPay) ── */
+.vp-auth-aside { background: hsl(252 100% 49%); color: hsl(0 0% 100%); }
+.vp-auth-logo-tile { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: hsl(0 0% 100%); --primary: 252 100% 49%; }
 .vp-auth-ring { position: absolute; border-radius: 9999px; border: 1px solid hsl(0 0% 100% / 0.14); pointer-events: none; z-index: -1; }
 .vp-auth-ring-a { width: 620px; height: 620px; right: -220px; top: -160px; background: hsl(0 0% 100% / 0.05); }
 .vp-auth-ring-b { width: 380px; height: 380px; left: -140px; bottom: -160px; }
 .vp-phone {
   /* phone always renders in light identity, independent of account theme */
-  --background: 0 0% 100%; --foreground: 222 47% 11%; --muted: 150 12% 95%; --muted-foreground: 218 13% 42%;
-  --accent: 153 57% 94%; --accent-foreground: 157 100% 22%; --border: 150 10% 90%; --primary: 156 100% 33%; --primary-foreground: 0 0% 100%;
+  --background: 0 0% 100%; --foreground: 222 47% 11%; --muted: 236 12% 95%; --muted-foreground: 218 13% 42%;
+  --accent: 252 57% 94%; --accent-foreground: 252 100% 41.8%; --border: 236 10% 90%; --primary: 252 100% 51.7%; --primary-foreground: 0 0% 100%;
   width: 290px; max-height: 100%; overflow: hidden; border-radius: 36px; padding: 26px 16px 18px;
   background: hsl(var(--background)); color: hsl(var(--foreground));
   border: 8px solid hsl(222 47% 11%); position: relative;
 }
 .vp-phone-notch { position: absolute; top: 8px; left: 50%; width: 76px; height: 16px; margin-left: -38px; border-radius: 999px; background: hsl(222 47% 11%); }
 .vp-auth-toast {
-  --foreground: 222 47% 11%; --muted-foreground: 218 13% 42%; --primary: 156 100% 33%; --primary-foreground: 0 0% 100%;
+  --foreground: 222 47% 11%; --muted-foreground: 218 13% 42%; --primary: 252 100% 51.7%; --primary-foreground: 0 0% 100%;
   position: absolute; right: 2%; bottom: 14%; display: flex; align-items: center; gap: 10px;
-  padding: 10px 14px 10px 10px; border-radius: 16px; background: hsl(0 0% 100%); border: 1px solid hsl(150 10% 90%);
+  padding: 10px 14px 10px 10px; border-radius: 16px; background: hsl(0 0% 100%); border: 1px solid hsl(236 10% 90%);
 }
 @media (max-height: 760px) { .vp-phone { transform: scale(.86); transform-origin: center; } }
 
 /* ── Public site: always light identity, independent of account theme ── */
 .vp-site, .dark .vp-site {
-  --background: 150 11% 97%; --foreground: 222 47% 11%; --card: 0 0% 100%; --card-foreground: 222 47% 11%;
+  --background: 236 11% 97%; --foreground: 222 47% 11%; --card: 0 0% 100%; --card-foreground: 222 47% 11%;
   --popover: 0 0% 100%; --popover-foreground: 222 47% 11%;
-  --muted: 150 12% 95%; --muted-foreground: 218 13% 42%; --accent: 153 57% 94%; --accent-foreground: 157 100% 22%;
-  --secondary: 0 0% 100%; --secondary-foreground: 157 100% 22%;
-  --border: 150 10% 90%; --input: 150 9% 86%; --primary: 156 100% 33%; --primary-foreground: 0 0% 100%; --ring: 156 100% 33%;
+  --muted: 236 12% 95%; --muted-foreground: 218 13% 42%; --accent: 252 57% 94%; --accent-foreground: 252 100% 41.8%;
+  --secondary: 0 0% 100%; --secondary-foreground: 252 100% 41.8%;
+  --border: 236 10% 90%; --input: 236 9% 86%; --primary: 252 100% 51.7%; --primary-foreground: 0 0% 100%; --ring: 252 100% 51.7%;
   color-scheme: light;
 }
 .vp-site .vp-site-dark {
-  --border: 222 30% 22%; --primary: 156 82% 46%;
-  background: hsl(222 47% 11%); color: hsl(150 20% 96%);
+  --border: 222 30% 22%; --primary: 252 82% 63.4%;
+  background: hsl(222 47% 11%); color: hsl(236 20% 96%);
 }
-.dark .vp-site .vp-hero { background: hsl(156 100% 33%); color: hsl(0 0% 100%); }
+.dark .vp-site .vp-hero { background: hsl(252 100% 51.7%); color: hsl(0 0% 100%); }
 .vp-auth-aside h2, .vp-auth-aside > div > span, .vp-auth-aside ul li { color: hsl(0 0% 100%) !important; }
 .vp-shortcut, .vp-shortcut:hover, .vp-shortcut:active { background: transparent !important; border: 0 !important; box-shadow: none !important; transform: none !important; }
 
-/* ═════════ VEMPRAPAY SELLER SHELL v2 — identidade banco ═════════ */
+/* ═════════ VETZPAY SELLER SHELL v2 — identidade banco ═════════ */
 :root {
   --vp-ink: 222 52% 9%;          /* navy da barra superior */
   --vp-ink-2: 222 40% 14%;
   --vp-ink-line: 222 30% 20%;
-  --vp-ink-fg: 150 20% 96%;
+  --vp-ink-fg: 236 20% 96%;
   --vp-ink-muted: 218 18% 66%;
-  --vp-money: 156 100% 33%;
-  --vp-money-deep: 158 100% 22%;
-  --vp-surface-1: 150 11% 97%;
+  --vp-money: 252 100% 51.7%;
+  --vp-money-deep: 252 100% 41.8%;
+  --vp-surface-1: 236 11% 97%;
   --vp-surface-2: 0 0% 100%;
-  --vp-surface-3: 150 14% 99%;
+  --vp-surface-3: 236 14% 99%;
 }
 .dark {
   --vp-ink: 222 52% 5%; --vp-ink-2: 222 40% 9%; --vp-ink-line: 222 30% 15%;
@@ -4713,21 +4713,21 @@ html body .font-display, html body .font-heading {
 .vp-seg-a { background: hsl(0 0% 100%); }
 .vp-seg-b { background: hsl(0 0% 100% / .5); }
 
-/* ═════════ VEMPRAPAY NOIR — painel do seller (escuro premium, sempre) ═════════
+/* ═════════ VETZPAY NOIR — painel do seller (escuro premium, sempre) ═════════
    Aplicado em <html class="vp-noir"> enquanto a área do seller está montada,
    para que diálogos/popovers em portal também herdem a identidade. */
 html.vp-noir, html.vp-noir.dark, html.vp-noir .vp-site-never {
-  --background: 220 33% 4%; --foreground: 150 14% 95%;
-  --card: 220 24% 7%; --card-foreground: 150 14% 95%;
-  --popover: 220 24% 8%; --popover-foreground: 150 14% 95%;
+  --background: 220 33% 4%; --foreground: 236 14% 95%;
+  --card: 220 24% 7%; --card-foreground: 236 14% 95%;
+  --popover: 220 24% 8%; --popover-foreground: 236 14% 95%;
   --muted: 220 18% 11%; --muted-foreground: 218 10% 60%;
-  --accent: 152 45% 12%; --accent-foreground: 150 80% 62%;
-  --secondary: 220 18% 12%; --secondary-foreground: 150 14% 95%;
+  --accent: 252 45% 13%; --accent-foreground: 252 80% 77.8%;
+  --secondary: 220 18% 12%; --secondary-foreground: 236 14% 95%;
   --border: 220 16% 14%; --input: 220 16% 17%;
-  --primary: 150 84% 52%; --primary-foreground: 220 40% 5%; --ring: 150 84% 52%;
-  --success: 150 84% 52%; --info: 213 94% 64%;
+  --primary: 252 84% 68.8%; --primary-foreground: 220 40% 5%; --ring: 252 84% 68.8%;
+  --success: 252 84% 68.8%; --info: 213 94% 64%;
   --vp-surface-2: 220 24% 7%; --vp-surface-3: 220 22% 9%;
-  --vp-glow: 150 84% 52%;
+  --vp-glow: 252 84% 68.8%;
   color-scheme: dark;
   background: hsl(var(--background));
 }
@@ -4742,27 +4742,27 @@ html.vp-noir .vp-stage {
     hsl(var(--background));
 }
 
-/* ═════════ VEMPRAPAY SELLER v3 — identidade clara do cadastro (padrão) ═════════
+/* ═════════ VETZPAY SELLER v3 — identidade clara do cadastro (padrão) ═════════
    Mesma paleta do cadastro/landing: branco esverdeado, verde-esmeralda e tinta azul-marinho.
    O tema escuro (html.vp-noir) só entra quando o seller escolhe "escuro" no perfil. */
 html.vp-seller:not(.vp-noir) {
-  --background: 150 11% 97%; --foreground: 222 47% 11%;
+  --background: 236 11% 97%; --foreground: 222 47% 11%;
   --card: 0 0% 100%; --card-foreground: 222 47% 11%;
   --popover: 0 0% 100%; --popover-foreground: 222 47% 11%;
-  --muted: 150 12% 95%; --muted-foreground: 218 13% 42%;
-  --accent: 153 57% 94%; --accent-foreground: 157 100% 22%;
-  --secondary: 150 12% 95%; --secondary-foreground: 222 47% 11%;
-  --border: 150 10% 90%; --input: 150 9% 86%;
-  --primary: 156 100% 33%; --primary-foreground: 0 0% 100%; --ring: 156 100% 33%;
-  --vp-glow: 156 100% 33%;
-  --vp-surface-2: 0 0% 100%; --vp-surface-3: 150 14% 99%;
+  --muted: 236 12% 95%; --muted-foreground: 218 13% 42%;
+  --accent: 252 57% 94%; --accent-foreground: 252 100% 41.8%;
+  --secondary: 236 12% 95%; --secondary-foreground: 222 47% 11%;
+  --border: 236 10% 90%; --input: 236 9% 86%;
+  --primary: 252 100% 51.7%; --primary-foreground: 0 0% 100%; --ring: 252 100% 51.7%;
+  --vp-glow: 252 100% 51.7%;
+  --vp-surface-2: 0 0% 100%; --vp-surface-3: 236 14% 99%;
   color-scheme: light;
   background: hsl(var(--background));
 }
 html.vp-seller:not(.vp-noir) body { background: hsl(var(--background)); }
 /* Verde de texto: mais fundo que o verde de botão, para manter contraste em corpo pequeno. */
-html.vp-seller { --vp-green-ink: 157 100% 24%; }
-html.vp-noir { --vp-green-ink: 150 80% 62%; }
+html.vp-seller { --vp-green-ink: 252 100% 43.6%; }
+html.vp-noir { --vp-green-ink: 252 80% 77.8%; }
 .vp-green-ink { color: hsl(var(--vp-green-ink)); }
 
 /* Painel padrão: hairline + sombra com a tinta da marca (nunca cinza chapado). */
@@ -4775,8 +4775,8 @@ html.vp-noir .vp-sheet { box-shadow: 0 24px 48px -32px hsl(0 0% 0% / .7); }
 /* ── Cartão de saldo: verde do cadastro + guilloché (textura de nota bancária) ── */
 .vp-bal {
   position: relative; isolation: isolate; overflow: hidden; color: hsl(0 0% 100%); border-radius: 28px;
-  background: linear-gradient(128deg, hsl(156 100% 31%) 0%, hsl(157 100% 25%) 58%, hsl(158 100% 20%) 100%);
-  box-shadow: inset 0 1px 0 hsl(0 0% 100% / .2), 0 36px 64px -32px hsl(158 100% 16% / .7);
+  background: linear-gradient(128deg, hsl(252 100% 49.9%) 0%, hsl(252 100% 44.5%) 58%, hsl(252 100% 40%) 100%);
+  box-shadow: inset 0 1px 0 hsl(0 0% 100% / .2), 0 36px 64px -32px hsl(252 70% 17% / .7);
 }
 .vp-bal::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
@@ -4800,8 +4800,8 @@ html.vp-noir .vp-sheet { box-shadow: 0 24px 48px -32px hsl(0 0% 0% / .7); }
 }
 .vp-bal-btn:focus-visible { outline: 2px solid hsl(0 0% 100%); outline-offset: 3px; }
 .vp-bal-btn:active { transform: scale(.97); }
-.vp-bal-btn-main { background: hsl(0 0% 100%); color: hsl(157 100% 21%); box-shadow: 0 12px 24px -12px hsl(158 100% 10% / .6); }
-.vp-bal-btn-main:hover { transform: translateY(-1px); box-shadow: 0 16px 28px -12px hsl(158 100% 10% / .65); }
+.vp-bal-btn-main { background: hsl(0 0% 100%); color: hsl(252 100% 40.9%); box-shadow: 0 12px 24px -12px hsl(252 70% 11% / .6); }
+.vp-bal-btn-main:hover { transform: translateY(-1px); box-shadow: 0 16px 28px -12px hsl(252 70% 11% / .65); }
 .vp-bal-btn-ghost { background: hsl(0 0% 100% / .13); color: hsl(0 0% 100%); box-shadow: inset 0 0 0 1px hsl(0 0% 100% / .22); }
 .vp-bal-btn-ghost:hover { background: hsl(0 0% 100% / .22); }
 .vp-bal-eye { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 9999px; background: hsl(0 0% 100% / .13); transition: background .15s ease; }
@@ -4853,8 +4853,8 @@ html.vp-noir .vp-rail-shade { background: linear-gradient(90deg, hsl(0 0% 0% / .
 
 .vp-promo {
   position: relative; isolation: isolate; overflow: hidden; border-radius: 22px; color: hsl(0 0% 100%);
-  background: linear-gradient(150deg, hsl(156 100% 31%), hsl(158 100% 21%));
-  box-shadow: 0 22px 38px -24px hsl(158 100% 16% / .75);
+  background: linear-gradient(150deg, hsl(252 100% 49.9%), hsl(252 100% 40.9%));
+  box-shadow: 0 22px 38px -24px hsl(252 70% 17% / .75);
 }
 .vp-promo::before {
   content: ""; position: absolute; z-index: -1; right: -80px; top: -90px; width: 230px; height: 230px; border-radius: 9999px;
@@ -4995,13 +4995,13 @@ html.vp-noir .fixed.inset-0[aria-hidden="true"][data-state="open"] { background-
   --as-text-3: #4a5568;
   --as-muted: #5b6678;
   --as-muted-2: #818c9c;
-  --as-accent: #00875a;
-  --as-accent-hover: #007650;
-  --as-accent-soft: #e6f5ee;
+  --as-accent: #2f00ea;
+  --as-accent-hover: #2c00da;
+  --as-accent-soft: #e9e6f5;
   --as-on-accent: #ffffff;
-  --as-rail: #00a868;
-  --as-success: #00794f;
-  --as-success-bg: #e6f5ee;
+  --as-rail: #3a08ff;
+  --as-success: #2c00dd;
+  --as-success-bg: #e9e6f5;
   --as-warning: #a85a00;
   --as-warning-bg: #fdf1de;
   --as-danger: #c42626;
@@ -5009,7 +5009,7 @@ html.vp-noir .fixed.inset-0[aria-hidden="true"][data-state="open"] { background-
   --as-info: #1f5fc9;
   --as-info-bg: #e8f0fd;
   --as-radius: 12px;
-  --as-ring: 0 0 0 3px rgba(0, 135, 90, 0.18);
+  --as-ring: 0 0 0 3px rgba(47, 0, 234, 0.18);
 }
 .dark .admin-shell, .dark .admin-frame {
   --as-bg: #070b13;
@@ -5025,27 +5025,27 @@ html.vp-noir .fixed.inset-0[aria-hidden="true"][data-state="open"] { background-
   --as-text-3: #a3aebe;
   --as-muted: #8d99ab;
   --as-muted-2: #6b778a;
-  --as-accent: #19b97b;
-  --as-accent-hover: #26cc8c;
-  --as-accent-soft: rgba(25, 185, 123, 0.14);
-  --as-on-accent: #04130c;
-  --as-rail: #19b97b;
-  --as-success: #41d99a;
-  --as-success-bg: rgba(65, 217, 154, 0.13);
+  --as-accent: #6747e6;
+  --as-accent-hover: #8067e3;
+  --as-accent-soft: rgba(103, 71, 230, 0.14);
+  --as-on-accent: #090517;
+  --as-rail: #6747e6;
+  --as-success: #9a87e7;
+  --as-success-bg: rgba(154, 135, 231, 0.13);
   --as-warning: #f0b445;
   --as-warning-bg: rgba(240, 180, 69, 0.13);
   --as-danger: #f47f7f;
   --as-danger-bg: rgba(244, 127, 127, 0.13);
   --as-info: #6ba8ff;
   --as-info-bg: rgba(107, 168, 255, 0.13);
-  --as-ring: 0 0 0 3px rgba(25, 185, 123, 0.28);
+  --as-ring: 0 0 0 3px rgba(103, 71, 230, 0.28);
 }
 /* O verde do conteúdo (links, números de destaque, botões da marca) fica mais fundo no claro: o verde da marca sobre branco não chega a 3:1. */
 .admin-frame [data-admin-content] {
-  --primary: 158 100% 26%;
-  --ring: 158 100% 26%;
-  --accent: 153 45% 94%;
-  --accent-foreground: 158 100% 20%;
+  --primary: 252 100% 45.4%;
+  --ring: 252 100% 45.4%;
+  --accent: 252 45% 94%;
+  --accent-foreground: 252 100% 40%;
 }
 
 .admin-shell { font-size: 14px; line-height: 1.5; background: var(--as-bg-soft) !important; }
@@ -5266,10 +5266,10 @@ html.vp-noir .fixed.inset-0[aria-hidden="true"][data-state="open"] { background-
 
 /* Cores de status com contraste legível (≥4,5:1) em texto sobre fundo claro ou tingido. */
 .admin-frame [data-admin-content] {
-  --success: 153 100% 22%; --warning: 30 100% 28%; --info: 217 85% 40%; --destructive: 0 72% 42%;
+  --success: 252 100% 41.8%; --warning: 30 100% 28%; --info: 217 85% 40%; --destructive: 0 72% 42%;
 }
 .dark .admin-frame [data-admin-content] {
-  --success: 152 65% 58%; --warning: 38 92% 62%; --info: 213 95% 72%; --destructive: 0 88% 70%;
+  --success: 252 65% 74.2%; --warning: 38 92% 62%; --info: 213 95% 72%; --destructive: 0 88% 70%;
 }
 
 /* Sem espaçamento largo entre letras (vinha de tracking-widest e afins). */
@@ -5287,10 +5287,10 @@ html.vp-noir .fixed.inset-0[aria-hidden="true"][data-state="open"] { background-
 
 /* Diálogos do admin (portal fora da casca): mesma limpeza de texto e cores de status legíveis. */
 html.vp-admin [role="dialog"], html.vp-admin [role="alertdialog"] {
-  --success: 153 100% 22%; --warning: 30 100% 28%; --info: 217 85% 40%; --destructive: 0 72% 42%;
+  --success: 252 100% 41.8%; --warning: 30 100% 28%; --info: 217 85% 40%; --destructive: 0 72% 42%;
 }
 html.vp-admin.vp-noir [role="dialog"], html.vp-admin.vp-noir [role="alertdialog"] {
-  --success: 152 65% 58%; --warning: 38 92% 62%; --info: 213 95% 72%; --destructive: 0 88% 70%;
+  --success: 252 65% 74.2%; --warning: 38 92% 62%; --info: 213 95% 72%; --destructive: 0 88% 70%;
 }
 /* Etiquetas de estado dentro dos diálogos: o portal fica fora da casca, onde os tokens --as-* não existem, e a
    etiqueta perdia a cor (ficava texto solto). Aqui ela usa os tokens semânticos, já ajustados para contraste acima. */
@@ -5314,8 +5314,8 @@ html.vp-admin :is([role="dialog"], [role="alertdialog"]) thead th { font-size: 1
 .ax-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 14px; padding: 14px 16px; border: 1px solid var(--as-border); border-radius: 12px; background: var(--as-surface); }
 
 /* Texto na cor da marca: verde escuro no claro, verde claro no escuro (passa de 4.5:1 sobre fundo tingido). */
-.admin-frame [data-admin-content] .text-primary:not(button.bg-primary *), html.vp-admin :is([role="dialog"], [role="alertdialog"]) .text-primary { color: #006a47; }
-.dark .admin-frame [data-admin-content] .text-primary:not(button.bg-primary *), html.vp-admin.vp-noir :is([role="dialog"], [role="alertdialog"]) .text-primary { color: #4fdba2; }
+.admin-frame [data-admin-content] .text-primary:not(button.bg-primary *), html.vp-admin :is([role="dialog"], [role="alertdialog"]) .text-primary { color: #2a00d0; }
+.dark .admin-frame [data-admin-content] .text-primary:not(button.bg-primary *), html.vp-admin.vp-noir :is([role="dialog"], [role="alertdialog"]) .text-primary { color: #a593e9; }
 
 /* Contador de não lidas (lista de chamados etc.) */
 .admin-shell .ax-count { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--as-accent) !important; color: var(--as-on-accent) !important; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -5342,7 +5342,7 @@ html.vp-admin :is([role="dialog"], [role="alertdialog"]) thead th { font-size: 1
 html.vp-seller [data-radix-popper-content-wrapper] .vp-menu[role="menu"] {
   padding: 8px; border-radius: 22px !important; border: 1px solid hsl(var(--border)) !important;
   background: hsl(var(--popover)) !important; color: hsl(var(--popover-foreground)) !important;
-  font-family: "Plus Jakarta Sans", system-ui, sans-serif !important;
+  font-family: "Geist", system-ui, sans-serif !important;
   box-shadow: 0 30px 60px -30px hsl(222 47% 11% / .4), 0 2px 8px hsl(222 47% 11% / .06) !important;
   scrollbar-width: thin;
 }
@@ -5366,7 +5366,7 @@ html.vp-noir [data-radix-popper-content-wrapper] .vp-menu[role="menu"] { box-sha
 /* Cabeçalho do menu da conta: um cartão no verde da marca, como o do saldo. */
 .vp-menu-card {
   position: relative; isolation: isolate; overflow: hidden; display: block; padding: 16px; border-radius: 16px !important; color: #fff; outline: none;
-  background: linear-gradient(150deg, hsl(156 100% 31%), hsl(158 100% 21%)); border: 0 !important;
+  background: linear-gradient(150deg, hsl(252 100% 49.9%), hsl(252 100% 40.9%)); border: 0 !important;
 }
 .vp-menu-card::before { content: ""; position: absolute; z-index: -1; right: -70px; top: -90px; width: 210px; height: 210px; border-radius: 9999px; border: 1px solid hsl(0 0% 100% / .18); background: hsl(0 0% 100% / .06); }
 .vp-menu-card[data-highlighted] { filter: brightness(1.06); }
@@ -5393,7 +5393,7 @@ html.vp-seller .vp-search input.vp-search-input.vp-search-input {
 }
 .vp-search-input::placeholder { color: hsl(var(--muted-foreground)); }
 .vp-search-input::-webkit-search-cancel-button { display: none; }
-.vp-search-key { display: inline-grid; place-items: center; height: 24px; min-width: 24px; padding: 0 7px; border-radius: 8px !important; background: hsl(var(--muted)); color: hsl(var(--foreground)); font: 700 11.5px/1 "Plus Jakarta Sans", system-ui, sans-serif; }
+.vp-search-key { display: inline-grid; place-items: center; height: 24px; min-width: 24px; padding: 0 7px; border-radius: 8px !important; background: hsl(var(--muted)); color: hsl(var(--foreground)); font: 700 11.5px/1 "Geist", system-ui, sans-serif; }
 .vp-search-row { display: flex; align-items: center; gap: 12px; width: 100%; height: 48px; padding: 0 14px 0 7px; border-radius: 14px !important; text-align: left; transition: background-color .1s ease; }
 .vp-search-row[aria-selected="true"] { background: hsl(var(--muted)); }
 .vp-search-row[aria-selected="true"] .vp-menu-chip { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
@@ -5443,7 +5443,7 @@ html.vp-seller [role="dialog"] input.pc-amount-input.pc-amount-input { height: 6
 .pc-track li[data-state="done"] span { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
 .pc-track li[data-state="now"] { color: hsl(var(--foreground)); }
 .pc-track li[data-state="now"] span { background: hsl(var(--accent)); color: hsl(var(--accent-foreground)); animation: pcWait 1.6s ease-in-out infinite; }
-.pc-stage { display: grid; place-items: center; min-width: 0; min-height: 0; padding: 20px; background: hsl(157 100% 21%); overflow-y: auto; }
+.pc-stage { display: grid; place-items: center; min-width: 0; min-height: 0; padding: 20px; background: hsl(252 100% 40.9%); overflow-y: auto; }
 .pc-ticket { width: 100%; max-width: 360px; padding: 26px 22px 22px; border-radius: 28px; background: hsl(var(--card)); animation: pcTicket .36s cubic-bezier(.2,.8,.2,1); }
 @keyframes pcTicket { from { opacity: 0; transform: translateY(10px) scale(.985); } }
 .pc-ticket-label { font-size: 13px; font-weight: 600; color: hsl(var(--muted-foreground)); }
@@ -5991,3 +5991,68 @@ html.vp-seller button.co-quick:focus-visible { outline: 2px solid hsl(var(--ring
   .adm-frame .admin-shell .ax-seg > button,
   .adm-frame .admin-shell [role="tablist"] > [role="tab"] { flex: none; white-space: nowrap; }
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   VETZPAY: identidade final (vence todas as camadas acima).
+   Escuro por padrão: preto azulado, violeta elétrico como destaque e ciano só para Pix/API.
+   Claro: papel levemente frio, mesma família de violeta.
+   Sucesso continua verde (pago/aprovado), separado da cor da marca.
+   ═══════════════════════════════════════════════════════════════════ */
+:root:root, html.vp-seller:not(.vp-noir) {
+  --background: 240 25% 98%; --foreground: 240 30% 8%;
+  --card: 0 0% 100%; --card-foreground: 240 30% 8%;
+  --popover: 0 0% 100%; --popover-foreground: 240 30% 8%;
+  --muted: 240 18% 95.5%; --muted-foreground: 240 8% 42%;
+  --accent: 252 100% 96.5%; --accent-foreground: 252 72% 46%;
+  --secondary: 240 18% 95%; --secondary-foreground: 240 30% 8%;
+  --border: 240 16% 90.5%; --input: 240 14% 86%;
+  --primary: 252 88% 59%; --primary-foreground: 0 0% 100%; --ring: 252 88% 59%;
+  --success: 158 72% 36%; --success-foreground: 0 0% 100%;
+  --warning: 36 92% 46%; --info: 199 89% 42%;
+  --destructive: 0 74% 52%; --destructive-foreground: 0 0% 100%;
+  --vp-glow: 252 88% 59%; --vz-cyan: 191 90% 42%; --vz-violet: 252 88% 59%;
+  --vp-green-ink: 252 72% 46%;
+  --vp-surface-1: 240 25% 98%; --vp-surface-2: 0 0% 100%; --vp-surface-3: 240 25% 99%;
+  --radius: 0.875rem;
+}
+.dark.dark, html.vp-noir, html.vp-noir.dark {
+  --background: 240 26% 5.5%; --foreground: 240 20% 96%;
+  --card: 240 20% 8.5%; --card-foreground: 240 20% 96%;
+  --popover: 240 20% 9.5%; --popover-foreground: 240 20% 96%;
+  --muted: 240 15% 12.5%; --muted-foreground: 240 9% 63%;
+  --accent: 252 45% 17%; --accent-foreground: 252 100% 82%;
+  --secondary: 240 15% 13%; --secondary-foreground: 240 20% 96%;
+  --border: 240 13% 15.5%; --input: 240 13% 19%;
+  --primary: 252 100% 68%; --primary-foreground: 0 0% 100%; --ring: 252 100% 68%;
+  --success: 158 64% 48%; --success-foreground: 240 30% 6%;
+  --warning: 38 95% 58%; --info: 191 100% 62%;
+  --destructive: 0 84% 64%; --destructive-foreground: 0 0% 100%;
+  --vp-glow: 252 100% 68%; --vz-cyan: 191 100% 62%; --vz-violet: 252 100% 68%;
+  --vp-green-ink: 252 100% 80%;
+  --vp-surface-1: 240 26% 5.5%; --vp-surface-2: 240 20% 8.5%; --vp-surface-3: 240 18% 10.5%;
+  color-scheme: dark;
+}
+html.vp-noir body, .dark.dark body { background: hsl(var(--background)); }
+
+/* Admin e equipe (--as-*) */
+.admin-shell, .admin-frame {
+  --as-bg: #f6f6fb; --as-bg-soft: #f1f1f8; --as-surface: #ffffff; --as-surface-2: #f7f7fc; --as-elev: #ffffff;
+  --as-border: #e3e3ee; --as-border-soft: #ececf4; --as-border-strong: #cacadb;
+  --as-text: #11111f; --as-text-2: #2a2a40; --as-text-3: #4b4b63; --as-muted: #5f5f78; --as-muted-2: #8a8aa1;
+  --as-accent: #5b3bf5; --as-accent-hover: #4a2ae0; --as-accent-soft: #efebff; --as-on-accent: #ffffff; --as-rail: #6e4bff;
+  --as-success: #0f8a5f; --as-success-bg: #e5f6ef; --as-info: #0b7fa8; --as-info-bg: #e3f5fb;
+  --as-ring: 0 0 0 3px rgba(91, 59, 245, 0.2);
+}
+.dark .admin-shell, .dark .admin-frame, html.vp-noir .admin-shell, html.vp-noir .admin-frame {
+  --as-bg: #09090f; --as-bg-soft: #0c0c14; --as-surface: #111119; --as-surface-2: #161620; --as-elev: #1b1b27;
+  --as-border: #23232f; --as-border-soft: #1c1c27; --as-border-strong: #343446;
+  --as-text: #f1f1f7; --as-text-2: #cfcfdc; --as-text-3: #a6a6b8; --as-muted: #8f8fa3; --as-muted-2: #6c6c80;
+  --as-accent: #7c5cff; --as-accent-hover: #9177ff; --as-accent-soft: rgba(124, 92, 255, 0.15); --as-on-accent: #ffffff; --as-rail: #7c5cff;
+  --as-success: #3fd49a; --as-success-bg: rgba(63, 212, 154, 0.13); --as-info: #38e1ff; --as-info-bg: rgba(56, 225, 255, 0.12);
+  --as-ring: 0 0 0 3px rgba(124, 92, 255, 0.28);
+}
+
+/* Tipografia: Geist em tudo, Geist Mono para código e números de API. */
+html body { font-family: 'Geist', system-ui, sans-serif; font-feature-settings: "ss01", "cv11"; letter-spacing: -0.006em; }
+code, pre, kbd, samp, .font-mono { font-family: 'Geist Mono', ui-monospace, monospace !important; }
+::selection { background: hsl(var(--primary) / .32); }

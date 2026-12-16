@@ -1,7 +1,7 @@
 # Trecho comum dos scripts do servidor (carregado com ". comum.sh"; não é para rodar sozinho).
 set -euo pipefail
 
-BASE_DIR="${BASE_DIR:-/opt/vemprapay}"
+BASE_DIR="${BASE_DIR:-/opt/vetzpay}"
 SUPA="${SUPA:-$BASE_DIR/supabase}"
 REPO="${REPO:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
 
@@ -17,7 +17,7 @@ ler_env() {
   printf '%s' "$valor"
 }
 
-# Conexão direta ao Postgres do servidor (porta publicada só em 127.0.0.1 pelo compose da Vemprapay).
+# Conexão direta ao Postgres do servidor (porta publicada só em 127.0.0.1 pelo compose da VetzPay).
 usar_banco() {
   export PGHOST="${PGHOST:-127.0.0.1}" PGPORT="${PGPORT:-54322}" PGUSER="${PGUSER:-supabase_admin}"
   export PGDATABASE="${PGDATABASE:-postgres}"

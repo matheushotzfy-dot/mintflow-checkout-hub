@@ -14,7 +14,7 @@ import { ALL_EVENTS, EVENT_GROUPS, MAX_ATTEMPTS, RETRY_PLAN } from "@/components
 /** Monta a função do exemplo em Node.js tal como o vendedor a copiaria. */
 function loadVerifier(): (raw: string, header: string, secret: string) => boolean {
   const body = VERIFY_SNIPPET.replace(/^import .*$/m, "").replace("export function", "function");
-  return new Function("crypto", `${body}\nreturn isFromVemprapay;`)(crypto);
+  return new Function("crypto", `${body}\nreturn isFromVetzPay;`)(crypto);
 }
 
 /** Assina como o webhook-dispatcher: HMAC-SHA256 hex de `${t}.${corpo}`, cabeçalho `t=...,v1=...`. */
@@ -55,9 +55,9 @@ describe("exemplo de verificação da assinatura", () => {
       expect(code).toMatch(/300/);
     }
     expect(PYTHON_RECEIVER).toContain("compare_digest");
-    expect(PYTHON_RECEIVER).toContain("X-Venxpay-Signature");
+    expect(PYTHON_RECEIVER).toContain("X-VetzPay-Signature");
     expect(PHP_RECEIVER).toContain("hash_equals");
-    expect(PHP_RECEIVER).toContain("HTTP_X_VENXPAY_SIGNATURE");
+    expect(PHP_RECEIVER).toContain("HTTP_X_VETZPAY_SIGNATURE");
     expect(NODE_RECEIVER.startsWith(VERIFY_SNIPPET)).toBe(true);
     expect(NODE_RECEIVER).toContain("express.raw");
   });
@@ -84,7 +84,7 @@ describe("formato dos eventos", () => {
 
   it("lista os cabeçalhos reais do worker", () => {
     const names = WEBHOOK_HEADERS.map(([n]) => n);
-    for (const h of ["X-Venxpay-Signature", "X-Venxpay-Event", "X-Venxpay-Delivery", "X-Venxpay-Timestamp"]) expect(names).toContain(h);
+    for (const h of ["X-VetzPay-Signature", "X-VetzPay-Event", "X-VetzPay-Delivery", "X-VetzPay-Timestamp"]) expect(names).toContain(h);
   });
 });
 

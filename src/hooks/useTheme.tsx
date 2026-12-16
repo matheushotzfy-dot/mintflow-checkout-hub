@@ -12,14 +12,14 @@ interface ThemeContextType {
 }
 
 const ThemeContext = createContext<ThemeContextType>({
-  theme: "light",
+  theme: "dark",
   setTheme: () => {},
   toggleTheme: () => {},
 });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const location = useLocation();
-  const [theme, setThemeState] = useState<Theme>("light");
+  const [theme, setThemeState] = useState<Theme>("dark");
   const [userId, setUserId] = useState<string | null>(null);
   const requestIdRef = useRef(0);
   const saveIdRef = useRef(0);
@@ -43,7 +43,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       const requestId = ++requestIdRef.current;
       setUserId(nextUserId);
       if (!nextUserId) {
-        setThemeState("light");
+        setThemeState("dark");
         return;
       }
       const { data, error } = await supabase
@@ -54,10 +54,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       if (!active || requestId !== requestIdRef.current) return;
       if (error) {
         console.error("[theme] preference load failed");
-        setThemeState("light");
+        setThemeState("dark");
         return;
       }
-      setThemeState(data?.theme_preference === "dark" ? "dark" : "light");
+      setThemeState(data?.theme_preference === "light" ? "light" : "dark");
     };
 
     supabase.auth.getSession().then(({ data }) => loadPreference(data.session?.user.id ?? null));

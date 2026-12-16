@@ -6,8 +6,8 @@
 // - Abuse event logging helper (best-effort)
 
 const ALLOWED_ORIGINS = new Set<string>([
-  "https://hotzfy.com.br",
-  "https://www.hotzfy.com.br",
+  "https://vetzpay.com.br",
+  "https://www.vetzpay.com.br",
 ]);
 
 // Só valem enquanto o projeto roda dentro do Lovable ou em desenvolvimento (ver devOriginsAllowed).
@@ -54,10 +54,10 @@ export function toPublicUrl(url: string, internalBase = readEnv("SUPABASE_URL"),
 
 // Project-specific preview id — only this project's sandbox/preview hosts
 // are trusted, not every *.lovable.app tenant.
-const PREVIEW_PROJECT_ID = "8b85380d-bbad-44c2-8000-ac99dd36affb";
+const PREVIEW_PROJECT_ID = "3030b07e-3664-40fe-a551-3fc7c87ebe22";
 
 // Domínio novo do site (marca nova, domínio próprio) entra pela variável SITE_ORIGINS (segredo no Lovable), separado por
-// vírgula (ex.: "https://vemprapay.com.br,https://www.vemprapay.com.br"), sem precisar mudar código. Só https.
+// vírgula (ex.: "https://vetzpay.com.br,https://www.vetzpay.com.br"), sem precisar mudar código. Só https.
 export function extraOrigins(): Set<string> {
   try {
     const raw = readEnv("SITE_ORIGINS");

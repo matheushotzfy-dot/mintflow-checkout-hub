@@ -101,7 +101,7 @@ export default function Suporte() {
 
   return (
     <div className="sp-page">
-      <Seo title="Suporte | Vemprapay" description="Seus chamados e conversas com a equipe Vemprapay." path="/suporte" noindex />
+      <Seo title="Suporte | VetzPay" description="Seus chamados e conversas com a equipe VetzPay." path="/suporte" noindex />
 
       {support.selected ? (
         <>

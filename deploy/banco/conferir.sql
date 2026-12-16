@@ -13,7 +13,7 @@ SET statement_timeout = 0;
 -- Papéis temporários da importação (grants do Lovable) não entram na comparação.
 CREATE TEMP TABLE _fora AS
 SELECT r.oid FROM pg_roles r JOIN pg_shdescription d ON d.objoid = r.oid AND d.classoid = 'pg_authid'::regclass
-WHERE d.description = 'vemprapay: papel temporario da importacao';
+WHERE d.description = 'vetzpay: papel temporario da importacao';
 
 CREATE TEMP TABLE _esq AS SELECT oid, nspname FROM pg_namespace WHERE nspname IN ('public', 'app_private');
 

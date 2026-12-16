@@ -63,7 +63,7 @@
 .s360-big { margin-top: 6px; font-size: clamp(1.25rem, 2vw, 1.6rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums; color: hsl(var(--foreground)); overflow-wrap: anywhere; }
 .s360-big span { font-size: 13px; font-weight: 600; letter-spacing: 0; color: hsl(var(--muted-foreground)); }
 .s360-sub { margin-top: 6px; font-size: 12px; color: hsl(var(--muted-foreground)); }
-.s360-risk { --tone: hsl(var(--success, 152 60% 40%)); background: color-mix(in srgb, var(--tone) 7%, transparent); }
+.s360-risk { --tone: hsl(var(--success, 252 60% 58%)); background: color-mix(in srgb, var(--tone) 7%, transparent); }
 .s360-risk[data-tone="warning"] { --tone: hsl(var(--warning, 38 92% 50%)); }
 .s360-risk[data-tone="destructive"] { --tone: hsl(var(--destructive)); }
 .s360-risk .s360-label { color: var(--tone); font-weight: 700; }

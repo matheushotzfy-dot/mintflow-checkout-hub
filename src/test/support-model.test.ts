@@ -140,8 +140,8 @@ describe('Ticket text', () => {
     expect(validateNewTicket({ subject: 'Assunto', message: 'x'.repeat(MESSAGE_MAX), reference: 'abc', category: 'payouts' }).message).toBeDefined();
   });
   it('turns only http(s) addresses into links and keeps trailing punctuation outside', () => {
-    expect(linkify('Veja https://vemprapay.com/ajuda, ok?')).toEqual([
-      { type: 'text', text: 'Veja ' }, { type: 'link', text: 'https://vemprapay.com/ajuda', href: 'https://vemprapay.com/ajuda' }, { type: 'text', text: ',' }, { type: 'text', text: ' ok?' },
+    expect(linkify('Veja https://vetzpay.com/ajuda, ok?')).toEqual([
+      { type: 'text', text: 'Veja ' }, { type: 'link', text: 'https://vetzpay.com/ajuda', href: 'https://vetzpay.com/ajuda' }, { type: 'text', text: ',' }, { type: 'text', text: ' ok?' },
     ]);
     expect(linkify('sem link')).toEqual([{ type: 'text', text: 'sem link' }]);
     expect(linkify('javascript:alert(1) e ftp://x.com').every((p) => p.type === 'text')).toBe(true);

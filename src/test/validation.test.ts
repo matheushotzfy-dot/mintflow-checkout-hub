@@ -85,7 +85,7 @@ describe("pixKeySchema", () => {
     expect(pixKeySchema.safeParse({ key_type: "cnpj", key_value: "00000000000000" }).success).toBe(false);
   });
   it("validates email key", () => {
-    expect(pixKeySchema.safeParse({ key_type: "email", key_value: "user@hotzfy.com" }).success).toBe(true);
+    expect(pixKeySchema.safeParse({ key_type: "email", key_value: "user@vetzpay.com" }).success).toBe(true);
     expect(pixKeySchema.safeParse({ key_type: "email", key_value: "not-an-email" }).success).toBe(false);
   });
   it("validates phone key (digits only counted)", () => {

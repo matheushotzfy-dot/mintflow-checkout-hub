@@ -134,7 +134,7 @@ describe("sala das premiações", () => {
     const shelf = screen.getByRole("navigation", { name: "Sua jornada" });
     const cells = within(shelf).getAllByRole("button");
     expect(cells).toHaveLength(AWARDS.length);
-    expect(cells[0].getAttribute("aria-label")).toBe("Kit Pulseiras Vemprapay, R$ 10K. Pronta");
+    expect(cells[0].getAttribute("aria-label")).toBe("Kit Pulseiras VetzPay, R$ 10K. Pronta");
     expect(cells[0].getAttribute("aria-current")).toBe("true");
     expect(cells[1].getAttribute("aria-label")).toBe("Placa 100 MIL, R$ 100K. 57% da meta");
     expect(cells[2].getAttribute("aria-label")).toMatch(/^Placa 250 MIL, R\$ 250K\. Faltam R\$ \d+ mil$/);
@@ -333,7 +333,7 @@ describe("abertura", () => {
     let now = 0;
     const until = (seconds: number) => { const ms = seconds * 1000 + 10 - now; act(() => { vi.advanceTimersByTime(ms); }); now += ms; };
     expect(film.getAttribute("data-scene")).toBe("intro");
-    expect(text(film)).toContain("Vemprapay apresenta");
+    expect(text(film)).toContain("VetzPay apresenta");
     expect(document.documentElement.style.overflow).toBe("hidden");
     // Todas as peças do corredor já estão montadas (cada uma com a sua hora de acender), a maior no fim.
     expect(film.querySelectorAll(".hw-stand")).toHaveLength(AWARDS.length);

@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Seo } from "@/components/Seo";
 
 const LAST_UPDATED = "01 de Abril de 2026";
-const COMPANY_NAME = "Vemprapay";
+const COMPANY_NAME = "VetzPay";
 
 const sections = [
  {
@@ -52,7 +52,7 @@ const sections = [
  id: "direitos",
  icon: UserCheck,
  title: "8. Seus Direitos (LGPD)",
- content: `Conforme a LGPD, você tem direito a:\n\n• **Confirmação e acesso**: Saber se tratamos seus dados e acessá-los.\n• **Correção**: Solicitar a correção de dados incompletos ou desatualizados.\n• **Anonimização ou eliminação**: Solicitar a anonimização ou eliminação de dados desnecessários.\n• **Portabilidade**: Solicitar a transferência dos seus dados a outro fornecedor.\n• **Informação sobre compartilhamento**: Saber com quais entidades seus dados foram compartilhados.\n• **Revogação do consentimento**: Revogar o consentimento a qualquer momento.\n• **Oposição**: Opor-se ao tratamento quando baseado em legítimo interesse.\n\nPara exercer seus direitos, entre em contato: **privacidade@hotzfy.com**`,
+ content: `Conforme a LGPD, você tem direito a:\n\n• **Confirmação e acesso**: Saber se tratamos seus dados e acessá-los.\n• **Correção**: Solicitar a correção de dados incompletos ou desatualizados.\n• **Anonimização ou eliminação**: Solicitar a anonimização ou eliminação de dados desnecessários.\n• **Portabilidade**: Solicitar a transferência dos seus dados a outro fornecedor.\n• **Informação sobre compartilhamento**: Saber com quais entidades seus dados foram compartilhados.\n• **Revogação do consentimento**: Revogar o consentimento a qualquer momento.\n• **Oposição**: Opor-se ao tratamento quando baseado em legítimo interesse.\n\nPara exercer seus direitos, entre em contato: **privacidade@vetzpay.com**`,
  },
  {
  id: "cookies",
@@ -64,7 +64,7 @@ const sections = [
  id: "alteracoes",
  icon: FileText,
  title: "10. Alterações nesta Política",
- content: `10.1. Esta Política pode ser atualizada periodicamente para refletir mudanças nas práticas ou na legislação.\n\n10.2. Notificaremos alterações significativas por e-mail ou através de aviso na Plataforma.\n\n10.3. O uso continuado da Plataforma após a publicação de alterações constitui aceitação da versão atualizada.\n\n10.4. Versões anteriores ficam disponíveis mediante solicitação.\n\n**Encarregado de Proteção de Dados (DPO)**: privacidade@hotzfy.com\n**Foro**: Comarca de São Paulo/SP`,
+ content: `10.1. Esta Política pode ser atualizada periodicamente para refletir mudanças nas práticas ou na legislação.\n\n10.2. Notificaremos alterações significativas por e-mail ou através de aviso na Plataforma.\n\n10.3. O uso continuado da Plataforma após a publicação de alterações constitui aceitação da versão atualizada.\n\n10.4. Versões anteriores ficam disponíveis mediante solicitação.\n\n**Encarregado de Proteção de Dados (DPO)**: privacidade@vetzpay.com\n**Foro**: Comarca de São Paulo/SP`,
  },
 ];
 
@@ -72,8 +72,8 @@ export default function PoliticaDePrivacidade() {
  return (
  <div className="min-h-screen bg-background">
  <Seo
-   title="Política de Privacidade — Vemprapay"
-   description="Saiba como a Vemprapay coleta, usa e protege seus dados pessoais conforme a LGPD. Transparência total no tratamento de informações."
+   title="Política de Privacidade — VetzPay"
+   description="Saiba como a VetzPay coleta, usa e protege seus dados pessoais conforme a LGPD. Transparência total no tratamento de informações."
    path="/politica-de-privacidade"
  />
  {/* Header */}

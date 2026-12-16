@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { VenxpayLogo } from "@/components/VenxpayLogo";
+import { VetzPayLogo } from "@/components/VetzPayLogo";
 import { useTheme } from "@/hooks/useTheme";
 import "./staffLogin.css";
 import { describeLoginFailure, validateLoginFields, type LoginFieldErrors } from "@/lib/adminLoginErrors";
@@ -74,13 +74,13 @@ export default function ManagerLogin() {
   return (
     <div className="admin-frame eq-login vp-seller-shell flex min-h-[100dvh] flex-col">
       <Helmet>
-        <title>Equipe · Vemprapay</title>
+        <title>Equipe · VetzPay</title>
         <meta name="robots" content="noindex,nofollow" />
       </Helmet>
       <header className="flex items-center justify-between px-5 py-4 sm:px-8 sm:py-5">
         <div className="flex items-center gap-3">
-          <VenxpayLogo size={34} />
-          <span className="font-heading text-[20px] font-extrabold tracking-[-0.04em] text-foreground">vempra<span className="text-primary">pay</span></span>
+          <VetzPayLogo size={34} />
+          <span className="font-heading text-[20px] font-extrabold tracking-[-0.04em] text-foreground">vetz<span className="text-primary">pay</span></span>
           <span className="eq-tag">equipe</span>
         </div>
         <button type="button" onClick={toggleTheme} aria-label={dark ? "Usar tema claro" : "Usar tema escuro"} title={dark ? "Tema claro" : "Tema escuro"}

@@ -25,7 +25,7 @@ export const URGENCY_OPTIONS = [
   { value: 'high', label: 'Alta', hint: 'Algo está atrapalhando suas vendas' },
   { value: 'urgent', label: 'Urgente', hint: 'Vendas ou saques parados' },
 ] as const;
-export const ROLE_LABEL: Record<string, string> = { admin: 'Equipe Vemprapay', manager: 'Gerente de suporte', employee: 'Atendente', staff: 'Suporte' };
+export const ROLE_LABEL: Record<string, string> = { admin: 'Equipe VetzPay', manager: 'Gerente de suporte', employee: 'Atendente', staff: 'Suporte' };
 
 export const priorityTone = (priority: string): Tone => (priority === 'urgent' ? 'alert' : priority === 'high' ? 'wait' : 'idle');
 

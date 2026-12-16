@@ -64,7 +64,7 @@ export function LogoStage() {
   }, []);
 
   return (
-    <div ref={stage} className="lp-mark" role="img" aria-label="Símbolo da Vemprapay" data-live={live ? "" : undefined}>
+    <div ref={stage} className="lp-mark" role="img" aria-label="Símbolo da VetzPay" data-live={live ? "" : undefined}>
       <i className="lp-mark-beam" aria-hidden="true" />
       <i className="lp-mark-glow" aria-hidden="true" />
       <i className="lp-mark-pool" aria-hidden="true" />

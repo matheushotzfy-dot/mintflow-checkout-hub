@@ -73,7 +73,7 @@ export default function Dashboard() {
 
   return (
     <>
-      <Seo title="Início | Vemprapay" description="Saldo, vendas e extrato da sua conta Vemprapay." path="/dashboard" noindex />
+      <Seo title="Início | VetzPay" description="Saldo, vendas e extrato da sua conta VetzPay." path="/dashboard" noindex />
       <HomeView
         firstName={firstName}
         alert={statsError && (

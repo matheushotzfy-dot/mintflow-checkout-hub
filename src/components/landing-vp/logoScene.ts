@@ -1,5 +1,5 @@
 /**
- * A logo da Vemprapay em 3D de verdade (WebGL, three.js), para o topo da landing.
+ * A logo da VetzPay em 3D de verdade (WebGL, three.js), para o topo da landing.
  *
  * A peça é o próprio símbolo: a placa verde com o V em metal polido por cima. Os reflexos vêm de um estúdio de luz
  * montado aqui mesmo (nenhum arquivo é baixado) e a luz principal projeta a sombra do V na placa.
@@ -42,7 +42,7 @@ const smooth = (v: number) => { const k = clamp(v, 0, 1); return k * k * (3 - 2 
 const ease = (from: number, to: number, speed: number, dt: number) => from + (to - from) * (1 - Math.exp(-speed * dt));
 
 /* ── Desenho ──
-   As medidas saem do SVG da marca (VenxpayLogo.tsx): placa de 64 com canto 18 e o V em
+   As medidas saem do SVG da marca (VetzPayLogo.tsx): placa de 64 com canto 18 e o V em
    `translate(32 32.5) scale(.09) translate(-225 -230)`. Aqui a placa mede 2 de lado e o y aponta para cima. */
 const U = 2 / 64;
 const fromMark = (x: number, y: number): [number, number] => [(32 + 0.09 * (x - 225) - 32) * U, -(32.5 + 0.09 * (y - 230) - 32) * U];

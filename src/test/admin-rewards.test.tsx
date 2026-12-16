@@ -43,7 +43,7 @@ const claim = (over: Record<string, unknown> = {}) => ({
 });
 const rows = () => [
   claim(),
-  claim({ id: ID2, tier_id: "10k", tier_label: "Kit Pulseiras VENXPAY", tier_value: 10000, status: "shipped", tracking_carrier: "Correios", tracking_code: "BR123456789BR", recipient_name: "Caio Souza", shipping_city: "Campinas", shipping_state: "SP", seller: { user_id: "u2", name: "Loja do Caio", email: "caio@exemplo.com" } }),
+  claim({ id: ID2, tier_id: "10k", tier_label: "Kit Pulseiras VETZPAY", tier_value: 10000, status: "shipped", tracking_carrier: "Correios", tracking_code: "BR123456789BR", recipient_name: "Caio Souza", shipping_city: "Campinas", shipping_state: "SP", seller: { user_id: "u2", name: "Loja do Caio", email: "caio@exemplo.com" } }),
 ];
 const page = (items: unknown[] = rows(), over: Record<string, unknown> = {}) => ({
   items, total: items.length,
@@ -57,12 +57,12 @@ const detail = (over: Record<string, unknown> = {}) => ({
   shipping_neighborhood: "Zona 7", shipping_city: "Maringá", shipping_state: "PR", shipping_zip: "87020-100",
   tracking_carrier: null, tracking_code: null, tracking_url: null, message: null,
   seller: { user_id: "u1", name: "Marina Duarte", email: "marina@exemplo.com", account_status: "approved", joined_at: ago(24 * 200), revenue: 184200.5, sales: 640 },
-  other_claims: [{ id: "x1", tier_label: "Kit Pulseiras VENXPAY", status: "delivered", created_at: ago(900) }],
+  other_claims: [{ id: "x1", tier_label: "Kit Pulseiras VETZPAY", status: "delivered", created_at: ago(900) }],
   history: [{ at: ago(1), action: "reward_claim_note", by: "Admin", details: { note: "Ligar antes de postar" } }],
   ...over,
 });
 const tier = (over: Record<string, unknown> = {}) => ({
-  id: "10k", title: "Kit Pulseiras VENXPAY", tier: "Iniciante", value: 10000, description: "", phrase: "", rewards: ["Pulseira preta"], image_url: null, sort_order: 1, is_active: true,
+  id: "10k", title: "Kit Pulseiras VETZPAY", tier: "Iniciante", value: 10000, description: "", phrase: "", rewards: ["Pulseira preta"], image_url: null, sort_order: 1, is_active: true,
   claims: { total: 3, open: 1, delivered: 1, cancelled: 1 }, reached: 41, waiting_to_claim: 6, ...over,
 });
 const tiers = () => ({ items: [tier(), tier({ id: "100k", title: "Placa 100 MIL", tier: "Bronze", value: 100000, sort_order: 2, claims: { total: 0, open: 0, delivered: 0, cancelled: 0 }, reached: 9, waiting_to_claim: 0 }), tier({ id: "250k", title: "Placa 250 MIL", value: 250000, sort_order: 3, is_active: false, reached: 0, waiting_to_claim: 0, claims: { total: 0, open: 0, delivered: 0, cancelled: 0 } })] });
@@ -80,7 +80,7 @@ beforeEach(() => {
   for (const k of Object.keys(handlers)) delete handlers[k];
   vi.mocked(toast.error).mockClear(); vi.mocked(toast.success).mockClear();
   handlers.get_admin_reward_claims_page = () => ({ data: page(), error: null });
-  handlers.get_admin_reward_claim_detail = (a) => ({ data: a._id === ID2 ? detail({ id: ID2, tier_label: "Kit Pulseiras VENXPAY", tier_value: 10000, status: "shipped", tracking_carrier: "Correios", tracking_code: "BR123456789BR", tracking_url: "https://rastreio.exemplo.com/BR1", message: "Postado hoje" }) : a._id === ID3 ? detail({ id: ID3, status: "cancelled", message: "Endereço não confere" }) : detail(), error: null });
+  handlers.get_admin_reward_claim_detail = (a) => ({ data: a._id === ID2 ? detail({ id: ID2, tier_label: "Kit Pulseiras VETZPAY", tier_value: 10000, status: "shipped", tracking_carrier: "Correios", tracking_code: "BR123456789BR", tracking_url: "https://rastreio.exemplo.com/BR1", message: "Postado hoje" }) : a._id === ID3 ? detail({ id: ID3, status: "cancelled", message: "Endereço não confere" }) : detail(), error: null });
   handlers.get_admin_award_tiers = () => ({ data: tiers(), error: null });
   rpc.mockImplementation(async (name: string, args: Record<string, unknown>) => (handlers[name] ? handlers[name](args) : { data: { ok: true }, error: null }));
 });
@@ -247,7 +247,7 @@ describe("ficha do pedido", () => {
     expect(await within(dlg).findByText("Rua das Palmeiras, 120, Apto 32, Zona 7, Maringá/PR, CEP 87020-100")).toBeInTheDocument();
     expect(within(dlg).getByText(/R\$\s184\.201 de R\$\s100\.000/)).toBeInTheDocument();
     expect(within(dlg).getByText(/Meta batida/)).toBeInTheDocument();
-    expect(within(dlg).getByText("Kit Pulseiras VENXPAY: entregue")).toBeInTheDocument();
+    expect(within(dlg).getByText("Kit Pulseiras VETZPAY: entregue")).toBeInTheDocument();
     expect(within(dlg).getByText("só a equipe vê")).toBeInTheDocument();
     expect(within(dlg).getByText("Ligar antes de postar")).toBeInTheDocument();
     expect(within(dlg).getByRole("button", { name: "Corrigir endereço" })).toBeInTheDocument();
@@ -287,7 +287,7 @@ describe("ficha do pedido", () => {
   it("cancelar um pedido já postado avisa que a entrega não para", async () => {
     askReason.mockResolvedValueOnce(null);
     wrap(<RewardsCenter />);
-    const dlg = await openClaim(/Kit Pulseiras VENXPAY, de Loja do Caio/);
+    const dlg = await openClaim(/Kit Pulseiras VETZPAY, de Loja do Caio/);
     fireEvent.click(await within(dlg).findByRole("button", { name: "Cancelar pedido" }));
     await waitFor(() => expect(askReason).toHaveBeenCalled());
     expect(String(askReason.mock.calls[0][0].description)).toContain("não interrompe a entrega");
@@ -321,7 +321,7 @@ describe("ficha do pedido", () => {
 
   it("rastreio de pedido postado abre preenchido e só corrige o que mudou de lugar", async () => {
     wrap(<RewardsCenter />);
-    const dlg = await openClaim(/Kit Pulseiras VENXPAY, de Loja do Caio/);
+    const dlg = await openClaim(/Kit Pulseiras VETZPAY, de Loja do Caio/);
     expect(await within(dlg).findByText("Correios BR123456789BR")).toBeInTheDocument();
     expect(within(dlg).getByRole("link", { name: /Rastrear/ })).toHaveAttribute("href", "https://rastreio.exemplo.com/BR1");
     fireEvent.click(within(dlg).getByRole("button", { name: "Corrigir rastreio" }));
@@ -335,7 +335,7 @@ describe("ficha do pedido", () => {
   it("marcar como entregue pede confirmação; recusar não chama nada", async () => {
     askConfirm.mockResolvedValueOnce(false);
     wrap(<RewardsCenter />);
-    const dlg = await openClaim(/Kit Pulseiras VENXPAY, de Loja do Caio/);
+    const dlg = await openClaim(/Kit Pulseiras VETZPAY, de Loja do Caio/);
     fireEvent.click(await within(dlg).findByRole("button", { name: "Marcar como entregue" }));
     await waitFor(() => expect(askConfirm).toHaveBeenCalledTimes(1));
     expect(calls("admin_set_reward_claim")).toHaveLength(0);
@@ -405,7 +405,7 @@ describe("correção de endereço", () => {
 
   it("pedido já postado não oferece correção de endereço", async () => {
     wrap(<RewardsCenter />);
-    const dlg = await openClaim(/Kit Pulseiras VENXPAY, de Loja do Caio/);
+    const dlg = await openClaim(/Kit Pulseiras VETZPAY, de Loja do Caio/);
     await within(dlg).findByText("Correios BR123456789BR");
     expect(within(dlg).queryByRole("button", { name: "Corrigir endereço" })).toBeNull();
   });
@@ -426,7 +426,7 @@ describe("peças de premiação", () => {
     expect(within(list).getByText(/6 ainda não pediram/)).toBeInTheDocument();
     expect(within(list).getByText(/3 pedidos, 1 em andamento/)).toBeInTheDocument();
     expect(within(list).getByText("Oculta")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Subir Kit Pulseiras VENXPAY" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Subir Kit Pulseiras VETZPAY" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Descer Placa 250 MIL" })).toBeDisabled();
   });
 
@@ -439,9 +439,9 @@ describe("peças de premiação", () => {
   it("ocultar pede confirmação e manda a peça inteira com is_active falso", async () => {
     askConfirm.mockResolvedValueOnce(true);
     await openTiers();
-    fireEvent.click(screen.getByRole("button", { name: "Ocultar Kit Pulseiras VENXPAY" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ocultar Kit Pulseiras VETZPAY" }));
     await waitFor(() => expect(calls("admin_save_award_tier")).toHaveLength(1));
-    expect(calls("admin_save_award_tier")[0]).toMatchObject({ _id: "10k", _create: false, _title: "Kit Pulseiras VENXPAY", _value: 10000, _rewards: ["Pulseira preta"], _is_active: false });
+    expect(calls("admin_save_award_tier")[0]).toMatchObject({ _id: "10k", _create: false, _title: "Kit Pulseiras VETZPAY", _value: 10000, _rewards: ["Pulseira preta"], _is_active: false });
     expect(String(askConfirm.mock.calls[0][0].description)).toContain("1 pedido em andamento segue");
   });
 
@@ -455,7 +455,7 @@ describe("peças de premiação", () => {
 
   it("peça com pedidos não pode ser apagada; sem pedidos, apagar pede a senha", async () => {
     await openTiers();
-    expect(screen.getByRole("button", { name: "Apagar Kit Pulseiras VENXPAY" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Apagar Kit Pulseiras VETZPAY" })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "Apagar Placa 100 MIL" }));
     expect(confirmSpy).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(calls("admin_delete_award_tier")).toEqual([{ _id: "100k" }]));
@@ -464,13 +464,13 @@ describe("peças de premiação", () => {
   it("mostra o erro do servidor ao mudar a ordem, sem fingir que deu certo", async () => {
     handlers.admin_move_award_tier = () => ({ data: null, error: { message: "peça não encontrada" } });
     await openTiers();
-    fireEvent.click(screen.getByRole("button", { name: "Descer Kit Pulseiras VENXPAY" }));
+    fireEvent.click(screen.getByRole("button", { name: "Descer Kit Pulseiras VETZPAY" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("peça não encontrada");
   });
 
   it("editar só o texto não pede senha; mudar a meta pede", async () => {
     await openTiers();
-    fireEvent.click(screen.getByRole("button", { name: "Editar Kit Pulseiras VENXPAY" }));
+    fireEvent.click(screen.getByRole("button", { name: "Editar Kit Pulseiras VETZPAY" }));
     const dlg = await screen.findByRole("dialog", { name: "Editar peça" });
     expect(within(dlg).getByLabelText("Meta de faturamento")).toHaveValue("10.000,00");
     fireEvent.change(within(dlg).getByLabelText("Descrição"), { target: { value: "Duas pulseiras de brinde" } });

@@ -1,20 +1,20 @@
 -- Ajustes do servidor novo, depois que o banco foi restaurado e conferido.
 -- Chamado por restaurar.sh (as variáveis vêm de lá). Pode rodar de novo: cada passo se refaz sem duplicar.
 --
---   VEMPRAPAY_CRON_SECRET (variável de ambiente)  senha das tarefas agendadas, a mesma de .env.functions
+--   VETZPAY_CRON_SECRET (variável de ambiente)  senha das tarefas agendadas, a mesma de .env.functions
 --   funcoes_url   endereço das funções visto de dentro do servidor (http://api-gw:8000/functions/v1)
 --   antigo_api / novo_api     endereço do backend no Lovable e o daqui
 --   antigo_site / novo_site   endereço do site antes e depois
 \set ON_ERROR_STOP on
 BEGIN;
 
-\getenv cron_secret VEMPRAPAY_CRON_SECRET
-SELECT set_config('vemprapay.cron_secret', :'cron_secret', true) \gset _a_
-SELECT set_config('vemprapay.funcoes_url', :'funcoes_url', true) \gset _b_
-SELECT set_config('vemprapay.antigo_api', :'antigo_api', true) \gset _c_
-SELECT set_config('vemprapay.novo_api', :'novo_api', true) \gset _d_
-SELECT set_config('vemprapay.antigo_site', :'antigo_site', true) \gset _e_
-SELECT set_config('vemprapay.novo_site', :'novo_site', true) \gset _f_
+\getenv cron_secret VETZPAY_CRON_SECRET
+SELECT set_config('vetzpay.cron_secret', :'cron_secret', true) \gset _a_
+SELECT set_config('vetzpay.funcoes_url', :'funcoes_url', true) \gset _b_
+SELECT set_config('vetzpay.antigo_api', :'antigo_api', true) \gset _c_
+SELECT set_config('vetzpay.novo_api', :'novo_api', true) \gset _d_
+SELECT set_config('vetzpay.antigo_site', :'antigo_site', true) \gset _e_
+SELECT set_config('vetzpay.novo_site', :'novo_site', true) \gset _f_
 
 -- 1. Limites de tempo das consultas da API, iguais aos de hoje (visitante 3 s, conta logada 8 s).
 ALTER ROLE anon SET statement_timeout = '3s';
@@ -28,8 +28,8 @@ CREATE EXTENSION IF NOT EXISTS pg_net WITH SCHEMA extensions;
 
 DO $do$
 DECLARE
-  v_secret text := current_setting('vemprapay.cron_secret');
-  v_url text := rtrim(current_setting('vemprapay.funcoes_url'), '/');
+  v_secret text := current_setting('vetzpay.cron_secret');
+  v_url text := rtrim(current_setting('vetzpay.funcoes_url'), '/');
   v_id uuid;
   v_cofre boolean := false;
   v_headers text;
@@ -88,9 +88,9 @@ SET LOCAL session_replication_role = replica;  -- troca só o texto, sem acionar
 DO $do$
 DECLARE
   v_pares text[][] := ARRAY[
-    [current_setting('vemprapay.antigo_api'), current_setting('vemprapay.novo_api')],
-    [current_setting('vemprapay.antigo_site'), current_setting('vemprapay.novo_site')],
-    [replace(current_setting('vemprapay.antigo_site'), '://', '://www.'), current_setting('vemprapay.novo_site')]];
+    [current_setting('vetzpay.antigo_api'), current_setting('vetzpay.novo_api')],
+    [current_setting('vetzpay.antigo_site'), current_setting('vetzpay.novo_site')],
+    [replace(current_setting('vetzpay.antigo_site'), '://', '://www.'), current_setting('vetzpay.novo_site')]];
   v_de text; v_para text; v_col record; v_n bigint; v_total bigint := 0; i int;
 BEGIN
   FOR i IN 1 .. array_length(v_pares, 1) LOOP

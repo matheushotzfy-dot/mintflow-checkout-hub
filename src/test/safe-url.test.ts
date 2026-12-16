@@ -3,7 +3,7 @@ import { openExternal, safeNavigationUrl } from "@/lib/safeUrl";
 
 describe("safeNavigationUrl", () => {
   it.each([
-    ["https://hotzfy.com.br/pay/abc", "https://hotzfy.com.br/pay/abc"],
+    ["https://vetzpay.com.br/pay/abc", "https://vetzpay.com.br/pay/abc"],
     ["http://exemplo.com/a?b=1", "http://exemplo.com/a?b=1"],
     ["  https://exemplo.com  ", "https://exemplo.com/"],
     ["/pay/abc", "https://app.exemplo.com/pay/abc"],

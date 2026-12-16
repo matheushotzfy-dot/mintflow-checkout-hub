@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState, useCallback, useRef } from "react"
 import { supabase } from "@/integrations/supabase/client";
 import { uniqueChannelName } from "@/lib/realtime";
 import { useAuth } from "@/hooks/useAuth";
-import { VenxpayLogo } from "@/components/VenxpayLogo";
+import { VetzPayLogo } from "@/components/VetzPayLogo";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTheme } from "@/hooks/useTheme";
 import { useSellerSkin } from "@/hooks/useSellerSkin";
@@ -442,7 +442,7 @@ export default function AdminDashboard() {
           </div>
           {!collapsed && (
             <div className="min-w-0 flex-1">
-              <h1 className="ax-brand-name">Vemprapay</h1>
+              <h1 className="ax-brand-name">VetzPay</h1>
               <p className="ax-brand-sub">{isEmployee ? "Painel da equipe" : "Painel admin"}</p>
             </div>
           )}
@@ -555,8 +555,8 @@ export default function AdminDashboard() {
       {/* ═══ Menu lateral do computador: o mesmo desenho do painel do seller ═══ */}
       <div className="vp-seller-shell adm-rail hidden xl:flex">
         <div className="flex h-[84px] shrink-0 items-center gap-3 pl-5 pr-4">
-          <VenxpayLogo size={36} />
-          <span className="font-heading text-[21px] font-extrabold tracking-[-0.04em] text-foreground">vempra<span className="text-primary">pay</span></span>
+          <VetzPayLogo size={36} />
+          <span className="font-heading text-[21px] font-extrabold tracking-[-0.04em] text-foreground">vetz<span className="text-primary">pay</span></span>
           <span className="adm-rail-tag">{isEmployee ? "equipe" : "admin"}</span>
         </div>
         <nav className="flex-1 overflow-y-auto px-3.5 pb-4 [scrollbar-width:none]" aria-label="Seções do painel">

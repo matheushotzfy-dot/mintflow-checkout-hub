@@ -216,7 +216,7 @@ export default function Apps() {
 
   return (
     <div className="vp-fade space-y-5 pb-6 md:space-y-6">
-      <Seo title="Apps | Vemprapay" description="Conecte suas ferramentas e envie cada venda automaticamente." path="/integracoes?tab=apps" noindex />
+      <Seo title="Apps | VetzPay" description="Conecte suas ferramentas e envie cada venda automaticamente." path="/integracoes?tab=apps" noindex />
 
       {/* Sem cabeçalho grande: a aba "Apps" já está marcada logo acima, e o que interessa aqui são os apps. */}
       <h1 className="sr-only">Apps</h1>

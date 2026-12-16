@@ -76,7 +76,7 @@ igual "endereço do site trocado (com e sem www)" "SELECT count(*) FROM public.p
 igual "troca passou pelo gatilho de guarda do perfil" "SELECT count(*) FROM public.profiles WHERE avatar_url LIKE 'https://api.exemplo-loja.com.br/%'" 1
 igual "histórico (log) ficou como estava" "SELECT count(*) FROM public.error_logs WHERE url LIKE '%glccldyjevnmoogakqxw.supabase.co%'" 1
 igual "limite de tempo do visitante" "SELECT array_to_string(rolconfig, ',') FROM pg_roles WHERE rolname = 'anon'" "statement_timeout=3s"
-igual "papéis temporários marcados" "SELECT count(*) FROM pg_roles r JOIN pg_shdescription d ON d.objoid = r.oid WHERE d.description LIKE 'vemprapay:%'" 3
+igual "papéis temporários marcados" "SELECT count(*) FROM pg_roles r JOIN pg_shdescription d ON d.objoid = r.oid WHERE d.description LIKE 'vetzpay:%'" 3
 
 echo "== rodar os ajustes de novo não duplica nada"
 bash "$BANCO/restaurar.sh" --so-ajustes >/dev/null

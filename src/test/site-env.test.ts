@@ -37,7 +37,7 @@ describe("endereços do build", () => {
   it("endereço inválido ou vazio não mexe em nada", () => {
     expect(rewriteCsp(csp, undefined)).toBe(csp);
     expect(rewriteCsp(csp, "javascript:alert(1)")).toBe(csp);
-    expect(rewriteSite("x https://hotzfy.com.br/a", "nada")).toBe("x https://hotzfy.com.br/a");
+    expect(rewriteSite("x https://vetzpay.com.br/a", "nada")).toBe("x https://vetzpay.com.br/a");
   });
 
   it("o endereço do site troca na prévia de link, no sitemap e no robots", () => {

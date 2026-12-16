@@ -115,7 +115,7 @@ export function SellerOnboarding() {
       {
         id: "ativacao",
         label: "Liberação final",
-        desc: inReview ? "Em análise pelo nosso time" : "Aprovação da equipe Vemprapay",
+        desc: inReview ? "Em análise pelo nosso time" : "Aprovação da equipe VetzPay",
         icon: ShieldCheck,
         to: "/perfil?tab=identidade",
         state: "pending",

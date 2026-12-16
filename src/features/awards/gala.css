@@ -15,35 +15,35 @@ html.vp-gala #root { position: relative; z-index: 0; isolation: isolate; }
 
 .gl-veil {
   position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: clamp(10px, 2.2vmin, 26px);
-  background: hsl(160 50% 2% / .76); backdrop-filter: blur(14px) saturate(.8); -webkit-backdrop-filter: blur(14px) saturate(.8);
+  background: hsl(252 50% 3% / .76); backdrop-filter: blur(14px) saturate(.8); -webkit-backdrop-filter: blur(14px) saturate(.8);
   animation: gl-veil .3s ease both;
 }
 @keyframes gl-veil { from { opacity: 0; } to { opacity: 1; } }
 .gl-popup {
   /* Os mesmos nomes de cor do painel, na versão da sala: o que vier de fora (lista de resgates, botões) já sai escuro. */
-  --background: 160 44% 4%; --foreground: 150 22% 95%;
-  --card: 160 34% 7%; --card-foreground: 150 22% 95%;
-  --popover: 160 34% 8%; --popover-foreground: 150 22% 95%;
-  --muted: 160 22% 11%; --muted-foreground: 152 11% 66%;
-  --accent: 156 45% 13%; --accent-foreground: 152 80% 64%;
-  --secondary: 160 22% 12%; --secondary-foreground: 150 22% 95%;
-  --border: 160 20% 15%; --input: 160 18% 18%;
-  --primary: 152 84% 52%; --primary-foreground: 160 50% 5%; --ring: 152 84% 52%;
-  --vp-surface-2: 160 34% 7%; --vp-surface-3: 160 30% 9%; --vp-glow: 152 84% 52%; --vp-green-ink: 150 80% 62%;
-  --vw-ink: 160 48% 3%; --vw-deep: 160 38% 7%; --vw-metal: 150 28% 93%; --vw-dim: 152 12% 68%;
-  --glow: 158 70% 42%;
-  --gl-line: hsl(150 30% 92% / .12);
+  --background: 252 44% 5%; --foreground: 236 22% 95%;
+  --card: 252 34% 8%; --card-foreground: 236 22% 95%;
+  --popover: 252 34% 9%; --popover-foreground: 236 22% 95%;
+  --muted: 236 22% 11%; --muted-foreground: 236 11% 66%;
+  --accent: 252 45% 14%; --accent-foreground: 252 80% 79.6%;
+  --secondary: 236 22% 12%; --secondary-foreground: 236 22% 95%;
+  --border: 236 20% 15%; --input: 236 18% 18%;
+  --primary: 252 84% 68.8%; --primary-foreground: 252 50% 6%; --ring: 252 84% 68.8%;
+  --vp-surface-2: 252 34% 8%; --vp-surface-3: 252 30% 10%; --vp-glow: 252 84% 68.8%; --vp-green-ink: 252 80% 77.8%;
+  --vw-ink: 252 48% 4%; --vw-deep: 252 38% 8%; --vw-metal: 236 28% 93%; --vw-dim: 236 12% 68%;
+  --glow: 252 70% 59.8%;
+  --gl-line: hsl(252 30% 92% / .12);
   color-scheme: dark;
   position: relative; isolation: isolate; overflow: hidden; width: 100%; max-width: 1760px; height: 100%; border-radius: 30px;
-  color: hsl(var(--vw-metal)); font-family: "Plus Jakarta Sans", system-ui, sans-serif;
-  background: linear-gradient(180deg, hsl(162 42% 6%), hsl(160 50% 3%) 64%);
+  color: hsl(var(--vw-metal)); font-family: "Geist", system-ui, sans-serif;
+  background: linear-gradient(180deg, hsl(252 42% 7%), hsl(252 50% 4%) 64%);
   animation: gl-in .55s cubic-bezier(.16, 1, .3, 1) both;
 }
 .gl-popup:focus { outline: none; }
-html .gl-popup.gl-popup { box-shadow: inset 0 0 0 1px hsl(150 30% 92% / .1), 0 60px 120px -40px #000 !important; }
+html .gl-popup.gl-popup { box-shadow: inset 0 0 0 1px hsl(252 30% 92% / .1), 0 60px 120px -40px #000 !important; }
 @keyframes gl-in { from { opacity: 0; transform: scale(.965) translateY(14px); } to { opacity: 1; transform: none; } }
 @media (max-width: 767px) { .gl-veil { padding: 0; } .gl-popup { border-radius: 0; } }
-.gl-scroll { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: hsl(150 30% 92% / .18) transparent; }
+.gl-scroll { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: hsl(252 30% 92% / .18) transparent; }
 html.vp-seller .gl-popup .vp-cta { border-radius: 9999px !important; }
 
 /* ── A sala ── */
@@ -54,7 +54,7 @@ html.vp-seller .gl-popup .vp-cta { border-radius: 9999px !important; }
     radial-gradient(46% 62% at 50% 34%, hsl(var(--glow) / .13), transparent 70%),
     radial-gradient(70% 40% at 50% 104%, hsl(var(--glow) / .07), transparent 70%);
 }
-.gl-vignette { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse 92% 88% at 50% 44%, transparent 58%, hsl(160 50% 2% / .62) 100%); }
+.gl-vignette { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse 92% 88% at 50% 44%, transparent 58%, hsl(252 50% 3% / .62) 100%); }
 .gl-hall > :is(.gl-top, .gl-notice, .gl-main, .gl-shelf, .gl-empty) { position: relative; z-index: 3; }
 
 /* Topo */
@@ -63,8 +63,8 @@ html.vp-seller .gl-popup .vp-cta { border-radius: 9999px !important; }
 .gl-brand h1 { font-size: 20px; font-weight: 800; letter-spacing: -.03em; line-height: 1.2; color: hsl(var(--vw-metal)); }
 .gl-brand p { margin-top: 1px; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gl-steps { display: flex; gap: 3px; margin-top: 9px; }
-.gl-steps i { width: 18px; height: 3px; background: hsl(150 30% 92% / .18); }
-.gl-steps i[data-on] { background: hsl(150 30% 92% / .92); }
+.gl-steps i { width: 18px; height: 3px; background: hsl(252 30% 92% / .18); }
+.gl-steps i[data-on] { background: hsl(252 30% 92% / .92); }
 .gl-steps i[data-here] { outline: 1px solid hsl(var(--glow)); outline-offset: 2px; }
 .gl-count { display: none; margin: 0 10px 0 0; text-align: right; }
 .gl-count dt { font-size: 12.5px; font-weight: 500; }
@@ -73,9 +73,9 @@ html.vp-seller .gl-popup .vp-cta { border-radius: 9999px !important; }
 .gl-tools { display: flex; flex: none; align-items: center; gap: 8px; }
 .gl-tool { height: 42px !important; padding: 0 16px !important; flex: none; }
 .gl-tool svg { width: 17px; height: 17px; }
-.gl-badge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; font-size: 12px; font-weight: 800; background: hsl(156 84% 60%); color: hsl(160 60% 6%); }
+.gl-badge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; font-size: 12px; font-weight: 800; background: hsl(252 84% 76%); color: hsl(252 60% 7%); }
 .gl-top .vw-orb { width: 42px; height: 42px; }
-.gl-close { background: hsl(150 30% 92% / .1); }
+.gl-close { background: hsl(252 30% 92% / .1); }
 @media (min-width: 1000px) {
   .gl-top { flex-wrap: nowrap; padding: 20px 22px 0 30px; }
   .gl-links { order: 0; flex: none; width: auto; overflow: visible; }
@@ -84,9 +84,9 @@ html.vp-seller .gl-popup .vp-cta { border-radius: 9999px !important; }
 
 /* Avisos da página */
 .gl-notice { padding: 12px 16px 0; }
-.gl-note { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 14px 12px 16px; border-radius: 20px; background: hsl(156 60% 50% / .12); box-shadow: inset 0 0 0 1px hsl(156 70% 60% / .22); }
+.gl-note { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 14px 12px 16px; border-radius: 20px; background: hsl(252 60% 67% / .12); box-shadow: inset 0 0 0 1px hsl(252 70% 76% / .22); }
 .gl-note[data-tone="warn"] { background: hsl(38 90% 55% / .12); box-shadow: inset 0 0 0 1px hsl(38 90% 60% / .28); }
-.gl-note > svg { flex: none; width: 20px; height: 20px; color: hsl(156 84% 64%); }
+.gl-note > svg { flex: none; width: 20px; height: 20px; color: hsl(252 84% 79.6%); }
 .gl-note[data-tone="warn"] > svg { color: hsl(40 96% 66%); }
 .gl-note p { flex: 1 1 260px; min-width: 0; font-size: 14.5px; line-height: 1.45; color: hsl(var(--vw-metal)); }
 .gl-note b { font-weight: 700; }
@@ -134,12 +134,12 @@ html.vp-seller .gl-popup .vp-cta { border-radius: 9999px !important; }
 .gl-dial { z-index: 3; }
 .gl-dial svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .gl-dial-back { overflow: visible; }
-.gl-dial-ring { fill: none; stroke: hsl(150 30% 92% / .2); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.gl-dial-tick { stroke: hsl(150 30% 92% / .3); stroke-width: 1; vector-effect: non-scaling-stroke; transition: stroke .22s ease; transition-delay: calc(var(--i) * 11ms); }
-.gl-dial-tick[data-major] { stroke: hsl(150 30% 92% / .5); }
+.gl-dial-ring { fill: none; stroke: hsl(252 30% 92% / .2); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.gl-dial-tick { stroke: hsl(252 30% 92% / .3); stroke-width: 1; vector-effect: non-scaling-stroke; transition: stroke .22s ease; transition-delay: calc(var(--i) * 11ms); }
+.gl-dial-tick[data-major] { stroke: hsl(252 30% 92% / .5); }
 .gl-dial-tick[data-on] { stroke: #fff; stroke-width: 1.5; }
 .gl-dial-arc { fill: none; stroke: #fff; stroke-width: 3.4; transition: stroke-dasharray .7s cubic-bezier(.3, .7, .3, 1); }
-.gl-popup .gl-dial-head { position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50% !important; background: hsl(var(--glow)); filter: brightness(1.35); box-shadow: 0 0 0 3px hsl(160 44% 5%); animation: gl-pop .35s ease .45s both; }
+.gl-popup .gl-dial-head { position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50% !important; background: hsl(var(--glow)); filter: brightness(1.35); box-shadow: 0 0 0 3px hsl(252 44% 6%); animation: gl-pop .35s ease .45s both; }
 .gl-dial-tag { position: absolute; translate: -50% -50%; font-size: 14px; font-weight: 800; letter-spacing: -.01em; color: #fff; white-space: nowrap; animation: gl-pop .35s ease .5s both; }
 .gl-dial[data-full] :is(.gl-dial-arc, .gl-dial-tick) { stroke: hsl(var(--glow)); filter: brightness(1.45); }
 .gl-dial[data-full] .gl-dial-tag { color: hsl(var(--glow)); filter: brightness(1.45); }
@@ -191,8 +191,8 @@ html.vp-seller .gl-popup .vp-cta { border-radius: 9999px !important; }
 .gl-status { font-size: 22px; font-weight: 800; line-height: 1.2; letter-spacing: -.02em; color: #fff; text-wrap: balance; }
 /* As quatro etapas do resgate: um traço por etapa, aceso até a atual. */
 .gl-track { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 16px 0 0; padding: 0; list-style: none; }
-.gl-track li { padding-top: 9px; border-top: 2px solid hsl(150 30% 92% / .18); font-size: 12.5px; line-height: 1.25; color: hsl(var(--vw-dim)); }
-.gl-track li[data-done] { border-top-color: hsl(150 30% 96%); }
+.gl-track li { padding-top: 9px; border-top: 2px solid hsl(252 30% 92% / .18); font-size: 12.5px; line-height: 1.25; color: hsl(var(--vw-dim)); }
+.gl-track li[data-done] { border-top-color: hsl(252 30% 96%); }
 .gl-track li[aria-current] { font-weight: 700; color: #fff; }
 .gl-claim { width: 100%; justify-content: center; }
 @media (min-width: 760px) { .gl-claim { width: auto; } }
@@ -232,11 +232,11 @@ html.vp-seller .gl-popup .vp-cta { border-radius: 9999px !important; }
 .gl-shelf-scroll { overflow-x: auto; padding: 22px 14px 0; }
 .gl-shelf-inner { position: relative; }
 .gl-shelf ol { position: relative; display: grid; margin: 0; padding: 0; list-style: none; }
-.gl-rail { position: absolute; left: 0; top: calc(var(--th) + 14px); height: 1px; background: hsl(150 30% 92% / .2); }
-.gl-rail-fill { position: absolute; inset: 0 auto 0 0; background: hsl(150 30% 96%); transition: width .9s cubic-bezier(.16, 1, .3, 1); }
+.gl-rail { position: absolute; left: 0; top: calc(var(--th) + 14px); height: 1px; background: hsl(252 30% 92% / .2); }
+.gl-rail-fill { position: absolute; inset: 0 auto 0 0; background: hsl(252 30% 96%); transition: width .9s cubic-bezier(.16, 1, .3, 1); }
 .gl-rail-start { display: none; }
 /* "Você está aqui" tem sempre a cor da marca, qualquer que seja a peça aberta. */
-.gl-rail-you { --here: 156 84% 60%; position: absolute; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: hsl(var(--here)); z-index: 2; box-shadow: 0 0 0 3px hsl(160 40% 6%); }
+.gl-rail-you { --here: 252 84% 76%; position: absolute; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: hsl(var(--here)); z-index: 2; box-shadow: 0 0 0 3px hsl(252 40% 7%); }
 .gl-rail-you b { position: absolute; left: 50%; top: 16px; translate: -50% 0; color: hsl(var(--here)); font-size: 12px; font-weight: 700; white-space: nowrap; }
 /* O ponto de "você está aqui" pulsa devagar: é o único movimento da prateleira. */
 .gl-popup .gl-rail-you::after { content: ""; position: absolute; inset: -5px; border-radius: 50% !important; box-shadow: inset 0 0 0 1.5px hsl(var(--here)); animation: gl-here 2.8s ease-out infinite; }
@@ -248,15 +248,15 @@ html.vp-seller .gl-popup .vp-cta { border-radius: 9999px !important; }
 .gl-thumb { order: 0; position: relative; display: grid; place-items: center; width: 100%; height: var(--th); color: hsl(var(--vw-dim)); transition: transform .35s cubic-bezier(.16, 1, .3, 1); }
 .gl-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .gl-thumb svg { position: relative; width: 26px; height: 26px; }
-.gl-dot { order: 1; position: relative; z-index: 1; display: grid; place-items: center; width: 9px; height: 9px; margin-top: 10px; border-radius: 50%; background: hsl(160 40% 6%); box-shadow: inset 0 0 0 1.5px hsl(150 30% 92% / .4); }
+.gl-dot { order: 1; position: relative; z-index: 1; display: grid; place-items: center; width: 9px; height: 9px; margin-top: 10px; border-radius: 50%; background: hsl(252 40% 7%); box-shadow: inset 0 0 0 1.5px hsl(252 30% 92% / .4); }
 .gl-dot svg { display: none; }
-.gl-cell[data-on] .gl-dot { background: hsl(150 30% 96%); box-shadow: none; }
+.gl-cell[data-on] .gl-dot { background: hsl(252 30% 96%); box-shadow: none; }
 .gl-cell-label { order: 2; margin-top: 12px; font-size: 14px; font-weight: 700; letter-spacing: -.02em; color: hsl(var(--vw-dim)); }
 .gl-cell-note { order: 3; margin-top: 1px; font-size: 12.5px; color: hsl(var(--vw-dim)); }
-.gl-cell-note[data-strong] { color: hsl(150 30% 96%); font-weight: 600; }
+.gl-cell-note[data-strong] { color: hsl(252 30% 96%); font-weight: 600; }
 .gl-cell:hover .gl-thumb { transform: translateY(-3px) scale(1.06); }
 .gl-cell[aria-current="true"] .gl-thumb { transform: translateY(-4px) scale(1.12); }
-.gl-cell[aria-current="true"] .gl-dot { box-shadow: 0 0 0 4px hsl(160 40% 6%), 0 0 0 5px hsl(150 30% 96%); background: hsl(150 30% 96%); }
+.gl-cell[aria-current="true"] .gl-dot { box-shadow: 0 0 0 4px hsl(252 40% 7%), 0 0 0 5px hsl(252 30% 96%); background: hsl(252 30% 96%); }
 .gl-cell[aria-current="true"] .gl-cell-label { color: #fff; }
 @media (min-width: 1000px) { .gl-shelf { padding: 0 16px 18px; } .gl-shelf-head { display: none; } }
 
@@ -270,19 +270,19 @@ html.vp-seller .gl-popup .vp-cta { border-radius: 9999px !important; }
 .gl-hall[data-show="false"] :is(.gl-top, .gl-id, .gl-goal, .gl-about, .gl-shelf) { opacity: 0; transform: translateY(18px); }
 
 /* ── Carregando e vazio ── */
-.gl-wait-art { flex: 1; margin: 24px; border-radius: 28px; background: hsl(160 30% 100% / .04); animation: gl-pulse 1.6s ease-in-out infinite; }
+.gl-wait-art { flex: 1; margin: 24px; border-radius: 28px; background: hsl(252 30% 100% / .04); animation: gl-pulse 1.6s ease-in-out infinite; }
 @keyframes gl-pulse { 50% { opacity: .5; } }
 .gl-empty { flex: 1; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 24px; text-align: center; }
-.gl-empty > svg { width: 44px; height: 44px; color: hsl(156 84% 60%); }
+.gl-empty > svg { width: 44px; height: 44px; color: hsl(252 84% 76%); }
 .gl-empty h2 { font-size: 26px; font-weight: 800; letter-spacing: -.03em; }
 .gl-empty p { max-width: 44ch; font-size: 15.5px; line-height: 1.55; }
 
 /* ── Bastidores: resgates e regras, por cima da sala ── */
-.gl-backstage { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; background: hsl(160 46% 4% / .94); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); animation: gl-up .4s cubic-bezier(.16, 1, .3, 1) both; }
+.gl-backstage { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; background: hsl(252 46% 5% / .94); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); animation: gl-up .4s cubic-bezier(.16, 1, .3, 1) both; }
 .gl-backstage:focus { outline: none; }
 @keyframes gl-up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 .gl-backstage-head { flex: none; padding: 16px 16px 12px; }
-.gl-backstage-body { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 28px; scrollbar-width: thin; scrollbar-color: hsl(150 30% 92% / .18) transparent; }
+.gl-backstage-body { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 28px; scrollbar-width: thin; scrollbar-color: hsl(252 30% 92% / .18) transparent; }
 .gl-backstage-body > * { max-width: 1080px; margin-inline: auto; }
 .gl-backstage-body > * + * { margin-top: 20px; }
 @media (min-width: 1000px) { .gl-backstage-head { padding: 20px 30px 14px; } .gl-backstage-body { padding: 4px 30px 34px; } }

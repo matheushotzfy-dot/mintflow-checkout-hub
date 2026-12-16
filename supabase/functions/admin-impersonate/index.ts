@@ -3,8 +3,8 @@ import { isRecentAuth, REAUTH_MESSAGE } from "../_shared/recent-auth.ts";
 import { devOriginsAllowed, isAllowedOrigin } from "../_shared/security.ts";
 
 const ALLOWED_ORIGINS = new Set([
-  "https://hotzfy.com.br",
-  "https://www.hotzfy.com.br",
+  "https://vetzpay.com.br",
+  "https://www.vetzpay.com.br",
 ]);
 // Desenvolvimento e Lovable: só com ALLOW_DEV_ORIGINS ligado (o padrão; em servidor próprio fica desligado).
 const DEV_ORIGINS = new Set([
@@ -13,7 +13,7 @@ const DEV_ORIGINS = new Set([
   "http://localhost:8080",
 ]);
 // Só os hosts de prévia deste projeto (não todo *.lovable.app).
-const PREVIEW_PROJECT_ID = "8b85380d-bbad-44c2-8000-ac99dd36affb";
+const PREVIEW_PROJECT_ID = "3030b07e-3664-40fe-a551-3fc7c87ebe22";
 const LOVABLE_PREVIEW_RE = new RegExp(`^https://[a-z0-9.-]*${PREVIEW_PROJECT_ID}[a-z0-9.-]*\\.(lovable\\.app|lovableproject\\.com)$`, "i");
 const CORS_BASE_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",

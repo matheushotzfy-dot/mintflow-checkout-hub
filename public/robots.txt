@@ -26,4 +26,4 @@ Disallow: /admin
 Disallow: /manager
 Disallow: /financeiro
 
-Sitemap: https://hotzfy.com.br/sitemap.xml
+Sitemap: https://vetzpay.com.br/sitemap.xml

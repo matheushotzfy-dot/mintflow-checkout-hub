@@ -6,8 +6,8 @@
  */
 .hw-film {
   --gold: 44 96% 62%;
-  position: fixed; inset: 0; z-index: 2147483000; overflow: hidden; background: #010503; color: hsl(150 28% 94%);
-  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  position: fixed; inset: 0; z-index: 2147483000; overflow: hidden; background: #030209; color: hsl(236 28% 94%);
+  font-family: "Geist", system-ui, sans-serif;
 }
 .hw-film:focus { outline: none; }
 .hw-film[data-scene="reveal"] { animation: hw-out 1s cubic-bezier(.7, 0, .3, 1) both; pointer-events: none; }
@@ -38,24 +38,24 @@
 .hw-tie {
   position: absolute; left: 0; top: 0; width: calc(var(--lane) * 2); height: 2px; margin-left: calc(var(--lane) * -1);
   transform: translate3d(0, var(--floor), var(--z));
-  background: linear-gradient(90deg, hsl(156 90% 60% / .9), hsl(156 70% 50% / .2) 22%, hsl(156 70% 50% / .2) 78%, hsl(156 90% 60% / .9));
+  background: linear-gradient(90deg, hsl(252 90% 76% / .9), hsl(252 70% 67% / .2) 22%, hsl(252 70% 67% / .2) 78%, hsl(252 90% 76% / .9));
 }
 .hw-lamp {
   position: absolute; left: 0; top: 0; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%;
   transform: translate3d(var(--x), var(--floor), var(--z));
-  background: radial-gradient(closest-side, #fff 0 34%, hsl(156 100% 68%) 60%, hsl(156 100% 50% / 0) 100%);
+  background: radial-gradient(closest-side, #fff 0 34%, hsl(252 100% 80%) 60%, hsl(252 100% 67% / 0) 100%);
 }
-.hw-lamp::after { content: ""; position: absolute; inset: -30px; border-radius: 50%; background: radial-gradient(closest-side, hsl(156 100% 60% / .5), transparent); }
+.hw-lamp::after { content: ""; position: absolute; inset: -30px; border-radius: 50%; background: radial-gradient(closest-side, hsl(252 100% 76% / .5), transparent); }
 .hw-gate {
   position: absolute; left: 0; top: 0; width: calc(var(--lane) * 2); height: calc(var(--floor) + var(--head)); margin-left: calc(var(--lane) * -1);
   transform: translate3d(0, calc(var(--head) * -1), var(--z));
   background:
-    linear-gradient(hsl(156 96% 62%), hsl(156 96% 62%)) 0 0 / 100% 4px no-repeat,
-    linear-gradient(hsl(156 96% 62%), hsl(156 96% 62% / .25)) 0 0 / 4px 100% no-repeat,
-    linear-gradient(hsl(156 96% 62%), hsl(156 96% 62% / .25)) 100% 0 / 4px 100% no-repeat,
-    linear-gradient(180deg, hsl(156 96% 56% / .2), transparent 26%);
+    linear-gradient(hsl(252 96% 77.8%), hsl(252 96% 77.8%)) 0 0 / 100% 4px no-repeat,
+    linear-gradient(hsl(252 96% 77.8%), hsl(252 96% 77.8% / .25)) 0 0 / 4px 100% no-repeat,
+    linear-gradient(hsl(252 96% 77.8%), hsl(252 96% 77.8% / .25)) 100% 0 / 4px 100% no-repeat,
+    linear-gradient(180deg, hsl(252 96% 72.4% / .2), transparent 26%);
 }
-.hw-mote { position: absolute; left: 0; top: 0; width: var(--s); height: var(--s); border-radius: 50%; background: hsl(150 60% 88% / .6); transform: translate3d(var(--x), var(--y), var(--z)); }
+.hw-mote { position: absolute; left: 0; top: 0; width: var(--s); height: var(--s); border-radius: 50%; background: hsl(252 60% 88% / .6); transform: translate3d(var(--x), var(--y), var(--z)); }
 
 /* ── Uma peça no corredor: apagada até a câmera chegar perto, depois o holofote dispara. ── */
 .hw-stand {
@@ -88,7 +88,7 @@
 .hw-tag { position: absolute; left: -30%; right: -30%; bottom: 102%; display: grid; gap: 2px; justify-items: center; text-align: center; opacity: 0; animation: hw-tag .5s ease-out var(--t) forwards; white-space: nowrap; }
 .hw-tag b { font-size: calc(var(--w) * .14); font-weight: 800; letter-spacing: -.04em; line-height: 1; color: #fff; }
 .hw-tag span { font-size: calc(var(--w) * .052); font-weight: 600; color: hsl(var(--glow)); }
-.hw-stand:not(.hw-star) .hw-tag span { color: hsl(156 90% 70%); }
+.hw-stand:not(.hw-star) .hw-tag span { color: hsl(252 90% 80%); }
 @keyframes hw-tag { from { opacity: 0; transform: translateY(18%); } to { opacity: 1; transform: none; } }
 
 /* ── A peça maior, no fim do corredor ── */
@@ -100,7 +100,7 @@
   translate: -50% -50%;
 }
 /* Os raios somem para fora: um disco da cor do fundo, vazado no meio, cobre as pontas. */
-.hw-rays::after { content: ""; position: absolute; inset: -1px; border-radius: 50%; background: radial-gradient(closest-side, transparent 16%, rgb(1 5 3 / .7) 52%, #010503 76%); }
+.hw-rays::after { content: ""; position: absolute; inset: -1px; border-radius: 50%; background: radial-gradient(closest-side, transparent 16%, rgb(1 5 3 / .7) 52%, #030209 76%); }
 @keyframes hw-rays-on { from { opacity: 0; scale: .5; } to { opacity: 1; scale: 1; } }
 @keyframes hw-spin { to { rotate: 360deg; } }
 .hw-halo {
@@ -119,7 +119,7 @@
 @keyframes hw-flare { 0% { opacity: 0; scale: 0 1; } 10% { opacity: 1; scale: 1 1; } 100% { opacity: .75; scale: .82 1; } }
 
 /* O fundo do corredor some no escuro, e as coisas saem dele. */
-.hw-haze { position: absolute; left: 50%; top: 46%; width: min(46vw, 560px); aspect-ratio: 1.5; translate: -50% -50%; pointer-events: none; background: radial-gradient(closest-side, #010503 20%, rgb(1 5 3 / .7) 55%, transparent); transition: opacity .6s ease; }
+.hw-haze { position: absolute; left: 50%; top: 46%; width: min(46vw, 560px); aspect-ratio: 1.5; translate: -50% -50%; pointer-events: none; background: radial-gradient(closest-side, #030209 20%, rgb(1 5 3 / .7) 55%, transparent); transition: opacity .6s ease; }
 .hw-film:not([data-scene="intro"], [data-scene="fly"]) .hw-haze { opacity: 0; }
 /* O clarão quando a peça maior acende. */
 .hw-flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 46%, #fff 0, hsl(var(--gold) / .7) 16%, hsl(var(--gold) / .16) 44%, transparent 70%); animation: hw-flash 1.1s ease-out var(--hero-t) both; }
@@ -128,14 +128,14 @@
 
 /* ── Letreiros ── */
 .hw-card { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; text-align: center; pointer-events: none; }
-.hw-intro p { font-size: clamp(14px, 1.45vw, 22px); font-weight: 500; letter-spacing: .36em; padding-left: .36em; color: hsl(150 20% 88%); animation: hw-credit 2s ease both; }
+.hw-intro p { font-size: clamp(14px, 1.45vw, 22px); font-weight: 500; letter-spacing: .36em; padding-left: .36em; color: hsl(236 20% 88%); animation: hw-credit 2s ease both; }
 @keyframes hw-credit { 0% { opacity: 0; letter-spacing: .56em; } 28%, 74% { opacity: 1; } 100% { opacity: 0; letter-spacing: .36em; } }
 .hw-streak {
   position: absolute; left: 50%; top: calc(50% + 40px); width: 120vw; height: 2px; translate: -50% -50%;
-  background: linear-gradient(90deg, transparent, hsl(156 90% 60% / .55) 28%, #fff 50%, hsl(156 90% 60% / .55) 72%, transparent);
+  background: linear-gradient(90deg, transparent, hsl(252 90% 76% / .55) 28%, #fff 50%, hsl(252 90% 76% / .55) 72%, transparent);
   animation: hw-streak 2s cubic-bezier(.16, 1, .3, 1) both;
 }
-.hw-streak::after { content: ""; position: absolute; left: 34%; right: 34%; top: -26px; height: 54px; background: radial-gradient(closest-side, hsl(156 90% 62% / .5), transparent); }
+.hw-streak::after { content: ""; position: absolute; left: 34%; right: 34%; top: -26px; height: 54px; background: radial-gradient(closest-side, hsl(252 90% 77.8% / .5), transparent); }
 @keyframes hw-streak { 0% { opacity: 0; scale: 0 1; } 30%, 70% { opacity: 1; } 100% { opacity: 0; scale: 1 1; } }
 
 .hw-name { align-content: end; padding-bottom: calc(11.5vh + clamp(10px, 2.2vh, 26px)); }
@@ -182,11 +182,11 @@
 }
 .hw-btn {
   position: absolute; bottom: calc(11.5vh / 2 - 19px); display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border: 0; border-radius: 999px !important;
-  font: inherit; font-size: 13.5px; font-weight: 600; color: hsl(150 28% 92%); background: rgb(255 255 255 / .1); cursor: pointer; transition: background-color .15s ease;
+  font: inherit; font-size: 13.5px; font-weight: 600; color: hsl(236 28% 92%); background: rgb(255 255 255 / .1); cursor: pointer; transition: background-color .15s ease;
 }
 .hw-btn svg { width: 16px; height: 16px; }
 .hw-btn:hover { background: rgb(255 255 255 / .2); }
-.hw-btn:focus-visible { outline: 2px solid hsl(156 84% 60%); outline-offset: 2px; }
+.hw-btn:focus-visible { outline: 2px solid hsl(252 84% 76%); outline-offset: 2px; }
 .hw-sound { left: clamp(14px, 2.4vw, 32px); }
 .hw-skip { right: clamp(14px, 2.4vw, 32px); }
 @media (max-height: 420px) { .hw-btn { bottom: 6px; height: 32px; } }

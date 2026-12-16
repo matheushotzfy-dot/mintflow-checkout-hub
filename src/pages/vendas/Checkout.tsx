@@ -71,7 +71,7 @@ export default function Checkout() {
 
   return (
     <div className="vp-fade space-y-6 pb-6 md:space-y-8">
-      <Seo title="Checkouts | Vemprapay" description="A página de pagamento de cada produto." path="/vendas/checkout" noindex />
+      <Seo title="Checkouts | VetzPay" description="A página de pagamento de cada produto." path="/vendas/checkout" noindex />
 
       <SectionTabs section="products" />
       <PageHead title="Checkouts" subtitle="A página de pagamento de cada produto ativo. Personalize cores, banners, formas de pagamento e ofertas no construtor."

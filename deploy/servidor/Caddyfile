@@ -1,5 +1,5 @@
 # Porta de entrada do servidor: certificado (Let's Encrypt), site e API.
-# O instalador copia este arquivo para volumes/proxy/vemprapay/ na pasta do Supabase.
+# O instalador copia este arquivo para volumes/proxy/vetzpay/ na pasta do Supabase.
 # Domínios e e-mail vêm do .env (SITE_DOMAIN, API_DOMAIN, ACME_EMAIL).
 
 {

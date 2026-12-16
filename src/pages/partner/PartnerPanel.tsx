@@ -9,7 +9,7 @@ import { useTheme } from "@/hooks/useTheme";
 import { useSellerSkin } from "@/hooks/useSellerSkin";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { VenxpayLogo } from "@/components/VenxpayLogo";
+import { VetzPayLogo } from "@/components/VetzPayLogo";
 import { FinancialMetricsPanel } from "@/features/admin-finance/FinancialMetricsPanel";
 import { StaffRequestForm } from "@/features/staff/StaffRequestForm";
 import { validateLoginFields, type LoginFieldErrors } from "@/lib/adminLoginErrors";
@@ -52,7 +52,7 @@ export default function PartnerPanel() {
   );
   const head = (
     <Helmet>
-      <title>Sócio · Vemprapay</title>
+      <title>Sócio · VetzPay</title>
       <meta name="robots" content="noindex,nofollow" />
     </Helmet>
   );
@@ -85,7 +85,7 @@ export default function PartnerPanel() {
     <div className="admin-frame flex min-h-[100dvh] flex-col af-bg-soft af-text">
       {head}
       <header className="flex h-[64px] shrink-0 items-center gap-3 px-4 af-surface af-border border-b sm:px-6">
-        <VenxpayLogo size={28} withWordmark className="text-[16px]" />
+        <VetzPayLogo size={28} withWordmark className="text-[16px]" />
         <span aria-hidden className="h-5 w-px af-border border-l" />
         <span className="text-[13.5px] font-semibold af-muted">Sócio</span>
         <nav aria-label="Seções" className="ml-4 hidden gap-1 sm:flex">
@@ -150,7 +150,7 @@ function PartnerLogin({ head, themeButton }: { head: React.ReactNode; themeButto
     <div className="admin-frame flex min-h-[100dvh] flex-col">
       {head}
       <header className="flex items-center justify-between px-5 py-4 sm:px-8 sm:py-5">
-        <div className="flex items-center gap-3"><VenxpayLogo size={30} withWordmark className="text-[17px]" /><span aria-hidden className="h-5 w-px af-border border-l" /><span className="text-[13.5px] font-semibold af-muted">Sócio</span></div>
+        <div className="flex items-center gap-3"><VetzPayLogo size={30} withWordmark className="text-[17px]" /><span aria-hidden className="h-5 w-px af-border border-l" /><span className="text-[13.5px] font-semibold af-muted">Sócio</span></div>
         {themeButton}
       </header>
       <main className="flex flex-1 items-start justify-center px-5 pb-16 pt-[clamp(24px,12vh,128px)]">

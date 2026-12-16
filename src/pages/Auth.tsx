@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Lock } from "lucide-react";
 import { AuthAside } from "@/components/auth/AuthAside";
-import { VenxpayLogo } from "@/components/VenxpayLogo";
+import { VetzPayLogo } from "@/components/VetzPayLogo";
 import { Seo } from "@/components/Seo";
 import { LoginForm, type LoginNotice } from "@/features/auth/LoginForm";
 import { RecoveryFlow } from "@/features/auth/RecoveryFlow";
@@ -22,16 +22,16 @@ type Mode = "login" | "signup" | "recovery";
 
 const SEO: Record<Mode, { title: string; description: string }> = {
   login: {
-    title: "Entrar — Vemprapay",
-    description: "Acesse seu painel Vemprapay: produtos, vendas, saques e área de membros em um só lugar.",
+    title: "Entrar — VetzPay",
+    description: "Acesse seu painel VetzPay: produtos, vendas, saques e área de membros em um só lugar.",
   },
   signup: {
-    title: "Criar conta grátis — Vemprapay",
-    description: "Crie sua conta Vemprapay grátis e venda com checkout, área de membros, divisão de vendas e saque por Pix.",
+    title: "Criar conta grátis — VetzPay",
+    description: "Crie sua conta VetzPay grátis e venda com checkout, área de membros, divisão de vendas e saque por Pix.",
   },
   recovery: {
-    title: "Recuperar acesso — Vemprapay",
-    description: "Recupere o acesso à sua conta Vemprapay com um código enviado por e-mail.",
+    title: "Recuperar acesso — VetzPay",
+    description: "Recupere o acesso à sua conta VetzPay com um código enviado por e-mail.",
   },
 };
 
@@ -72,9 +72,9 @@ export default function Auth() {
         <div className="relative grid min-h-[100dvh] grid-cols-[minmax(0,1fr)] lg:h-full lg:min-h-0 lg:grid-cols-[minmax(0,50%)_minmax(0,50%)]">
           {/* ═══ ESQUERDA — formulário ═══ */}
           <div role="main" className="auth-form-panel relative z-10 flex min-h-[100dvh] flex-col px-5 py-6 sm:px-10 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:px-14 lg:py-7 xl:px-20">
-            <a href="/" className="auth-brand inline-flex w-fit items-center gap-2.5 opacity-95 transition-opacity hover:opacity-100" aria-label="Vemprapay, página inicial">
-              <VenxpayLogo size={32} />
-              <span className="text-[19px] font-heading font-extrabold tracking-[-0.035em] text-foreground">vempra<span className="text-primary">pay</span></span>
+            <a href="/" className="auth-brand inline-flex w-fit items-center gap-2.5 opacity-95 transition-opacity hover:opacity-100" aria-label="VetzPay, página inicial">
+              <VetzPayLogo size={32} />
+              <span className="text-[19px] font-heading font-extrabold tracking-[-0.035em] text-foreground">vetz<span className="text-primary">pay</span></span>
             </a>
 
             <div className="flex flex-1 flex-col">

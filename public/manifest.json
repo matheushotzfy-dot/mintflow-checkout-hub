@@ -1,11 +1,11 @@
 {
-  "name": "Vemprapay",
-  "short_name": "Vemprapay",
-  "description": "Gateway de pagamentos para produtos digitais",
+  "name": "VetzPay",
+  "short_name": "VetzPay",
+  "description": "API Pix e gateway de pagamentos",
   "start_url": "/dashboard",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#0fa968",
+  "background_color": "#0B0B14",
+  "theme_color": "#0B0B14",
   "orientation": "portrait-primary",
   "icons": [
     {

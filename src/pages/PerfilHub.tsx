@@ -34,7 +34,7 @@ export default function PerfilHub() {
 
   return (
     <div className="space-y-5 pb-10 md:space-y-6">
-      <Seo title="Minha conta | Vemprapay" description="Seus dados, a verificação da conta e a segurança do acesso." path="/perfil" noindex />
+      <Seo title="Minha conta | VetzPay" description="Seus dados, a verificação da conta e a segurança do acesso." path="/perfil" noindex />
       <PageHead
         title="Minha conta"
         subtitle="Seus dados, a verificação da conta e a segurança do acesso."

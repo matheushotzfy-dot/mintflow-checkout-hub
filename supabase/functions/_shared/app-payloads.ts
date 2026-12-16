@@ -90,7 +90,7 @@ export function utmifyPlan(token: string | null | undefined, event: string, p: A
   const u = (k: string) => { const v = text(utm[k]); return v ? v.slice(0, 500) : null; };
   const body = {
     orderId: String(tx.id),
-    platform: "Vemprapay",
+    platform: "VetzPay",
     paymentMethod: UTMIFY_METHOD[text(tx.payment_method).toLowerCase()] ?? "credit_card",
     status,
     createdAt: created,
@@ -172,7 +172,7 @@ export function notazzPlan(apiKey: string | null | undefined, event: string, p: 
     METHOD: "create_nfse",
     API_KEY: key,
     EXTERNAL_ID: String(tx.id),
-    REQUEST_ORIGIN: "Vemprapay",
+    REQUEST_ORIGIN: "VetzPay",
     DESTINATION_NAME: text(c.name) || "Cliente",
     DESTINATION_TAXID: doc,
     DESTINATION_TAXTYPE: doc.length === 14 ? "J" : "F",

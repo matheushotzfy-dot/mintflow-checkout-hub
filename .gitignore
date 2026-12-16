@@ -24,7 +24,7 @@ dist-ssr
 *.sw?
 
 # Dados do servidor próprio (domínios e SMTP): cada servidor tem o seu, fora do git
-deploy/servidor/vemprapay.env
+deploy/servidor/vetzpay.env
 
 # Python
 __pycache__/

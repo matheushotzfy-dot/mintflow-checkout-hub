@@ -3,12 +3,12 @@
  * o resto da página segue o tema. Prefixo vr-; nenhuma classe aqui contém "border" de propósito
  * (uma regra legada recolore qualquer classe com esse trecho): contornos vão em box-shadow.
  */
-.vr-arena { --glow: 158 70% 42%; }
+.vr-arena { --glow: 252 70% 59.8%; }
 
 .vr-chip {
   display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 13px; border-radius: 9999px;
   font-size: 13px; font-weight: 700; white-space: nowrap; color: hsl(var(--vw-metal));
-  background: hsl(var(--vw-ink) / .5); box-shadow: inset 0 0 0 1px hsl(150 30% 92% / .16);
+  background: hsl(var(--vw-ink) / .5); box-shadow: inset 0 0 0 1px hsl(252 30% 92% / .16);
 }
 .vr-chip > i { width: 7px; height: 7px; border-radius: 9999px; background: hsl(var(--vw-dim)); }
 .vr-chip[data-phase="live"] > i { background: hsl(var(--glow)); box-shadow: 0 0 0 4px hsl(var(--glow) / .22); animation: vr-pulse 2.2s ease-in-out infinite; }
@@ -18,7 +18,7 @@
 .vr-clock { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .vr-clock > div {
   min-width: 0; padding: 12px 6px 10px; text-align: center; border-radius: 16px;
-  background: hsl(var(--vw-ink) / .55); box-shadow: inset 0 0 0 1px hsl(150 30% 92% / .12);
+  background: hsl(var(--vw-ink) / .55); box-shadow: inset 0 0 0 1px hsl(252 30% 92% / .12);
 }
 .vr-clock b { display: block; font-size: 28px; line-height: 1; font-weight: 800; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: hsl(var(--vw-metal)); }
 .vr-clock span { display: block; margin-top: 6px; font-size: 12.5px; font-weight: 500; color: hsl(var(--vw-dim)); }
@@ -27,8 +27,8 @@
 .vr-step {
   position: relative; display: flex; align-items: flex-start; justify-content: center; padding-top: 14px;
   border-radius: 18px 18px 0 0; color: hsl(var(--vw-metal));
-  background: linear-gradient(180deg, hsl(150 30% 92% / .2), hsl(150 30% 92% / .05));
-  box-shadow: inset 0 1px 0 hsl(150 30% 92% / .34);
+  background: linear-gradient(180deg, hsl(252 30% 92% / .2), hsl(252 30% 92% / .05));
+  box-shadow: inset 0 1px 0 hsl(252 30% 92% / .34);
 }
 .vr-step[data-rank="1"] {
   background: linear-gradient(180deg, hsl(var(--glow) / .5), hsl(var(--glow) / .06));
@@ -38,10 +38,10 @@
 .vr-step[data-rank="1"] > b { font-size: 52px; }
 
 .vr-face { position: relative; flex-shrink: 0; border-radius: 9999px; overflow: hidden; display: grid; place-items: center; font-weight: 800; }
-.vr-face[data-tone="dark"] { color: hsl(var(--vw-metal)); background: hsl(150 30% 92% / .12); }
+.vr-face[data-tone="dark"] { color: hsl(var(--vw-metal)); background: hsl(252 30% 92% / .12); }
 .vr-face[data-tone="light"] { color: hsl(var(--muted-foreground)); background: hsl(var(--muted)); }
 .vr-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.vr-ring { padding: 3px; border-radius: 9999px; background: hsl(150 30% 92% / .22); }
+.vr-ring { padding: 3px; border-radius: 9999px; background: hsl(252 30% 92% / .22); }
 .vr-ring[data-first="true"] { background: hsl(var(--glow)); box-shadow: 0 0 34px hsl(var(--glow) / .55); }
 .vr-me { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 9999px; font-size: 11.5px; font-weight: 700; background: hsl(var(--glow) / .22); color: hsl(var(--vw-metal)); }
 

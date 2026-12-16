@@ -3,12 +3,12 @@
 #   sudo bash deploy/servidor/backup.sh              faz um backup agora
 #   sudo bash deploy/servidor/backup.sh --instalar   agenda para rodar todo dia às 04:10 (systemd)
 #
-# Onde fica: /opt/vemprapay/backups
+# Onde fica: /opt/vetzpay/backups
 #   banco_AAAA-MM-DD_HHMMSS.dump  o banco inteiro (formato do pg_restore); guarda os últimos 14
 #   arquivos/                    espelho dos arquivos enviados (imagens, documentos, vídeos)
 #   chaves_....tar.gpg           .env e .env.functions, só quando há senha de backup
 #
-# Configuração opcional em /opt/vemprapay/backup.conf (NOME=valor):
+# Configuração opcional em /opt/vetzpay/backup.conf (NOME=valor):
 #   BACKUP_MANTER=14                         quantos backups do banco guardar
 #   BACKUP_SENHA_ARQUIVO=/root/.senha-backup arquivo com uma senha; com ela os backups do banco e as chaves são
 #                                            criptografados (AES-256). Guarde a senha fora do servidor: sem ela
@@ -22,9 +22,9 @@
 AQUI="$(cd "$(dirname "$0")" && pwd)"
 
 if [ "${1:-}" = "--instalar" ]; then
-  cat > /etc/systemd/system/vemprapay-backup.service <<UNIT
+  cat > /etc/systemd/system/vetzpay-backup.service <<UNIT
 [Unit]
-Description=Backup da Vemprapay (banco e arquivos)
+Description=Backup da VetzPay (banco e arquivos)
 After=docker.service
 
 [Service]
@@ -33,9 +33,9 @@ Environment=BASE_DIR=$BASE_DIR
 ExecStart=/usr/bin/env bash $AQUI/backup.sh
 Nice=10
 UNIT
-  cat > /etc/systemd/system/vemprapay-backup.timer <<'UNIT'
+  cat > /etc/systemd/system/vetzpay-backup.timer <<'UNIT'
 [Unit]
-Description=Backup diário da Vemprapay
+Description=Backup diário da VetzPay
 
 [Timer]
 OnCalendar=*-*-* 04:10:00
@@ -46,10 +46,10 @@ Persistent=true
 WantedBy=timers.target
 UNIT
   systemctl daemon-reload
-  systemctl enable --now vemprapay-backup.timer
+  systemctl enable --now vetzpay-backup.timer
   echo "Backup diário agendado. Próxima execução:"
-  systemctl list-timers vemprapay-backup.timer --no-pager | sed -n '2p'
-  echo "Para ver o resultado do último: journalctl -u vemprapay-backup.service -n 30 --no-pager"
+  systemctl list-timers vetzpay-backup.timer --no-pager | sed -n '2p'
+  echo "Para ver o resultado do último: journalctl -u vetzpay-backup.service -n 30 --no-pager"
   exit 0
 fi
 

@@ -3,7 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CookieConsent, openCookieSettings } from "@/components/CookieConsent";
 
-const KEY = "venxpay-cookie-consent-v1";
+const KEY = "vetzpay-cookie-consent-v1";
 const show = () => render(<MemoryRouter><CookieConsent /></MemoryRouter>);
 
 beforeEach(() => { localStorage.clear(); vi.useFakeTimers(); });
@@ -26,7 +26,7 @@ describe("aviso de cookies", () => {
 
   it("recusar grava só os necessários, com data, e avisa a página", async () => {
     const heard = vi.fn();
-    window.addEventListener("venxpay:cookie-consent", heard);
+    window.addEventListener("vetzpay:cookie-consent", heard);
     show();
     await act(async () => { await vi.advanceTimersByTimeAsync(700); });
     fireEvent.click(screen.getByRole("button", { name: "Recusar todos" }));
@@ -35,7 +35,7 @@ describe("aviso de cookies", () => {
     expect(typeof saved.timestamp).toBe("string");
     expect(heard).toHaveBeenCalledTimes(1);
     expect(screen.queryByText("Sua privacidade importa")).toBeNull();
-    window.removeEventListener("venxpay:cookie-consent", heard);
+    window.removeEventListener("vetzpay:cookie-consent", heard);
   });
 
   it("o rodapé reabre as preferências; Esc volta ao aviso compacto e salvar guarda a escolha", async () => {

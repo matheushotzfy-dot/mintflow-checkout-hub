@@ -1,6 +1,6 @@
 import { Check, ChevronDown, IdCard, Lock, LockKeyhole, Phone, Store, User, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { VenxpayLogo } from "@/components/VenxpayLogo";
+import { VetzPayLogo } from "@/components/VetzPayLogo";
 import { AFTER_SIGNUP, SIGNUP_STEPS, STEP_REASONS, type AccountPreview } from "@/features/auth/authModel";
 import { Tight } from "@/components/landing-vp/Tight";
 
@@ -43,8 +43,8 @@ const PATH = ["Cadastro", "Documentos", "Aprovação", "Primeira venda"] as cons
 function Brand() {
   return (
     <div className="relative flex items-center gap-2.5">
-      <span className="vp-auth-logo-tile"><VenxpayLogo size={30} plate={false} /></span>
-      <span className="text-[19px] font-extrabold tracking-[-0.035em]">vemprapay</span>
+      <span className="vp-auth-logo-tile"><VetzPayLogo size={30} plate={false} /></span>
+      <span className="text-[19px] font-extrabold tracking-[-0.035em]">vetzpay</span>
     </div>
   );
 }
@@ -187,7 +187,7 @@ export function AuthAside({ mode = "login", step = 1, preview, className }: Auth
   const created = !!preview?.created;
 
   return (
-    <aside className={cn("vp-auth-aside relative isolate flex h-full flex-col overflow-hidden px-10 py-9 xl:px-14", className)} aria-label="Sobre a Vemprapay" data-mode={mode}>
+    <aside className={cn("vp-auth-aside relative isolate flex h-full flex-col overflow-hidden px-10 py-9 xl:px-14", className)} aria-label="Sobre a VetzPay" data-mode={mode}>
       <Brand />
 
       {mode === "login" && (

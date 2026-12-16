@@ -108,7 +108,7 @@ export default function Assinaturas() {
 
   return (
     <div className="vp-fade space-y-5 pb-6 md:space-y-6">
-      <Seo title="Assinaturas | Vemprapay" description="Planos recorrentes e assinantes." path="/vendas/assinaturas" noindex />
+      <Seo title="Assinaturas | VetzPay" description="Planos recorrentes e assinantes." path="/vendas/assinaturas" noindex />
 
       <SectionTabs section="sales" />
       <PageHead

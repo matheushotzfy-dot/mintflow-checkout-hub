@@ -1,21 +1,21 @@
 /* Only the public landing opts into this art direction. Status and 404 keep their own skin. */
 .vp-site.lp.lp-premium {
   --lp-paper: 0 0% 100%;
-  --lp-soft: 150 22% 97%;
-  --lp-line: 153 15% 87%;
+  --lp-soft: 236 22% 97%;
+  --lp-line: 236 15% 87%;
   --lp-copy: 220 17% 38%;
-  --lp-green: 158 100% 25%;
-  --lp-deep: 161 84% 9%;
+  --lp-green: 252 100% 44.5%;
+  --lp-deep: 252 70% 10%;
   --foreground: 222 47% 11%;
   --muted-foreground: 220 17% 38%;
-  --primary: 158 100% 33%;
+  --primary: 252 100% 51.7%;
   --primary-foreground: 0 0% 100%;
-  --accent: 150 50% 94%;
-  --accent-foreground: 158 100% 22%;
+  --accent: 252 50% 94%;
+  --accent-foreground: 252 100% 41.8%;
   color: hsl(var(--lp-ink));
   background: hsl(var(--lp-paper));
 }
-.lp-premium .lp-sky { position: absolute; height: 860px; bottom: auto; background: linear-gradient(115deg, hsl(var(--lp-deep)), hsl(160 96% 15%)); }
+.lp-premium .lp-sky { position: absolute; height: 860px; bottom: auto; background: linear-gradient(115deg, hsl(var(--lp-deep)), hsl(252 70% 16%)); }
 .lp-premium .lp-sky::after { background: linear-gradient(0deg, hsl(var(--lp-deep) / .4), transparent 70%); }
 .lp-premium .lp-sky-b, .lp-premium .lp-sky-c, .lp-premium .lp-sky-beam { display: none; }
 .lp-premium .lp-sky-a { opacity: .65; }
@@ -25,7 +25,7 @@
 .lp-premium .lp-nav:not([data-top]) .lp-wordmark b { color: hsl(var(--lp-green)); }
 .lp-premium .lp-nav:not([data-top]) a.lp-navlink { color: hsl(var(--lp-copy)); }
 .lp-premium .lp-nav:not([data-top]) :is(.lp-menu-btn, .lp-btn-text) { color: hsl(var(--lp-ink)); }
-.lp-premium .lp-nav:not([data-top]) .lp-logo { --primary: 158 100% 33%; --primary-foreground: 0 0% 100%; }
+.lp-premium .lp-nav:not([data-top]) .lp-logo { --primary: 252 100% 51.7%; --primary-foreground: 0 0% 100%; }
 .lp-premium .lp-nav:not([data-top]) .lp-btn:not(.lp-btn-text) { background: hsl(var(--lp-green)); color: hsl(var(--lp-paper)); }
 .lp-premium .lp-nav[data-open] .lp-menu { background: hsl(var(--lp-paper)); }
 .lp-premium .lp-nav[data-open] .lp-menu-link { color: hsl(var(--lp-ink)); --lp-shadow: 0 1px 0 hsl(var(--lp-line)); }
@@ -65,7 +65,7 @@
 .lp-premium .lp-rows > div { border-color: hsl(var(--lp-line)); padding-block: .7rem; column-gap: 1rem; }
 .lp-premium .lp-rows dt { color: hsl(var(--lp-ink)); font-size: .83rem; }
 .lp-premium .lp-rows dd { color: hsl(var(--lp-copy)); font-size: .84rem; line-height: 1.6; }
-.lp-premium .lp-stage::before { border-radius: 28px; inset: 0 0 2rem; background: linear-gradient(145deg, hsl(150 30% 93%), hsl(158 25% 88%)); border: 1px solid hsl(var(--lp-line)); }
+.lp-premium .lp-stage::before { border-radius: 28px; inset: 0 0 2rem; background: linear-gradient(145deg, hsl(252 30% 93%), hsl(236 25% 88%)); border: 1px solid hsl(var(--lp-line)); }
 .lp-premium .lp-stage { padding: 2rem 1.25rem 3rem; }
 .lp-premium .lp-tilt { transform: perspective(1600px) rotateY(calc(var(--dir) * (-6deg + var(--t) * 2deg))) rotateX(calc(3deg - var(--t) * 3deg)); }
 .lp-premium .lp-tilt::before { filter: none; background: transparent; }
@@ -103,7 +103,7 @@
 .lp-premium .lp-faq summary i::before, .lp-premium .lp-faq summary i::after { background: hsl(var(--lp-green)); }
 .lp-premium .lp-closing { background: hsl(var(--lp-paper)); padding: 0 1.25rem 3rem; }
 .lp-premium .lp-closing::before { display: none; }
-.lp-premium .lp-closing-grid { max-width: 1136px; padding: 3.5rem; border-radius: 28px; background: radial-gradient(ellipse at 100% 0, hsl(155 85% 25%), transparent 65%), hsl(var(--lp-deep)); }
+.lp-premium .lp-closing-grid { max-width: 1136px; padding: 3.5rem; border-radius: 28px; background: radial-gradient(ellipse at 100% 0, hsl(252 85% 44.5%), transparent 65%), hsl(var(--lp-deep)); }
 .lp-premium .lp-closing .lp-h2 { color: hsl(var(--lp-paper)); font-size: clamp(2rem, 3.5vw, 3rem); }
 .lp-premium .lp-closing .lp-body { color: hsl(var(--lp-paper) / .76); font-size: .9rem; }
 .lp-premium .lp-closing .lp-eyebrow { color: hsl(var(--lp-mint)); }

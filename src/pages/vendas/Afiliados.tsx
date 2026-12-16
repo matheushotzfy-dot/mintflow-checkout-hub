@@ -200,7 +200,7 @@ export default function Afiliados() {
 
   return (
     <div className="vp-fade space-y-5 pb-6 md:space-y-6">
-      <Seo title="Afiliados | Vemprapay" description="Programa de afiliados, seus links e produtos para divulgar." path="/vendas/afiliados" noindex />
+      <Seo title="Afiliados | VetzPay" description="Programa de afiliados, seus links e produtos para divulgar." path="/vendas/afiliados" noindex />
 
       <SectionTabs section="growth" />
       <header>

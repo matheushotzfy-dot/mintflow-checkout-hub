@@ -175,7 +175,7 @@ export default function Webhooks() {
 
   return (
     <div className="vp-fade space-y-5 pb-6 md:space-y-6">
-      <Seo title="Webhooks | Vemprapay" description="Receba pagamentos, reembolsos e saques no seu sistema, em tempo real." path="/integracoes?tab=webhooks" noindex />
+      <Seo title="Webhooks | VetzPay" description="Receba pagamentos, reembolsos e saques no seu sistema, em tempo real." path="/integracoes?tab=webhooks" noindex />
 
       {!noEndpoints && (
         <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">

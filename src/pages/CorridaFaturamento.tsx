@@ -91,7 +91,7 @@ export default function CorridaFaturamento() {
     { icon: ReceiptText, title: "O que conta", text: `O valor líquido das vendas aprovadas entre ${formatRaceDate(race.starts_at)} e ${formatRaceDate(race.ends_at)}, já descontadas as taxas.` },
     { icon: Gift, title: "Como se ganha", text: "Cada prêmio é de uma colocação (1º, 2º, 3º) ou de uma meta de faturamento. Em colocação, vale a posição em que a temporada termina; em meta, quem bater o valor leva." },
     { icon: Eye, title: "Quem vê o quê", text: "Os participantes aparecem pelo nome, com valores arredondados para baixo em milhares de reais. Só você vê o seu valor exato." },
-    { icon: Bell, title: "Atualização", text: "O ranking atualiza a cada minuto e na hora em que a Vemprapay muda algo na temporada. Dúvidas sobre a entrega do prêmio?" },
+    { icon: Bell, title: "Atualização", text: "O ranking atualiza a cada minuto e na hora em que a VetzPay muda algo na temporada. Dúvidas sobre a entrega do prêmio?" },
   ];
 
   return (
