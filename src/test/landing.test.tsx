@@ -168,7 +168,7 @@ describe("página", () => {
     expect(shown()[0].textContent).toContain("compare_digest");
     expect(LANDING_VERIFY).toBe(VERIFY_SNIPPET);
     for (const key of ALL_EVENTS) expect(hooks.textContent).toContain(key);
-    for (const h of ["X-VetzPay-Signature", "X-VetzPay-Event", "X-VetzPay-Delivery", "X-VetzPay-Timestamp"]) expect(hooks.textContent).toContain(h);
+    for (const h of ["X-CoinPag-Signature", "X-CoinPag-Event", "X-CoinPag-Delivery", "X-CoinPag-Timestamp"]) expect(hooks.textContent).toContain(h);
     expect(hooks.textContent).not.toMatch(/mesmo instante|na hora/);
   });
 

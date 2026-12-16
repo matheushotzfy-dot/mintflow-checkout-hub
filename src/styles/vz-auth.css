@@ -1,5 +1,5 @@
 /*
- * VetzPay: entrar, criar conta e recuperar (`/auth`), e as entradas do aluno, do admin e da equipe.
+ * CoinPag: entrar, criar conta e recuperar (`/auth`), e as entradas do aluno, do admin e da equipe.
  * Prefixo `vza-`. Nenhum nome de classe aqui tem a palavra "border" (a regra legada `[class*="border"]` repinta a cor).
  * As regras globais antigas de `input`/`button` usam !important com especificidade até (0,3,1): por isso os campos e
  * botões daqui começam com `html .vza` e repetem a classe. Sombras não são usadas (a camada "Superfícies planas" zera

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Menu, X } from "lucide-react";
-import { VetzPayLogo } from "@/components/VetzPayLogo";
+import { CoinPagLogo } from "@/components/CoinPagLogo";
 import { NAV_LINKS } from "./landingData";
 
 export interface SiteNavProps { onLogin: () => void; onSignup: () => void }
@@ -27,7 +27,7 @@ function useActiveSection(): string | null {
 export function Wordmark() {
   return (
     <span className="vzl-brand">
-      <VetzPayLogo size={26} />
+      <CoinPagLogo size={26} />
       <span className="vzl-wordmark">coin<b>pag</b></span>
     </span>
   );

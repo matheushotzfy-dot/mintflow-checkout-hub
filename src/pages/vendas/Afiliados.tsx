@@ -201,7 +201,7 @@ export default function Afiliados() {
   return (
     <div className="vzi vzi-in space-y-6 pb-6">
       <span className="vzi-aura" aria-hidden />
-      <Seo title="Afiliados | VetzPay" description="Programa de afiliados, seus links e produtos para divulgar." path="/vendas/afiliados" noindex />
+      <Seo title="Afiliados | CoinPag" description="Programa de afiliados, seus links e produtos para divulgar." path="/vendas/afiliados" noindex />
 
       <MarketingHead
         title="Afiliados"

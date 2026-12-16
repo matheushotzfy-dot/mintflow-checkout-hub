@@ -65,7 +65,7 @@ export default function Checkout() {
 
   return (
     <div className="vzv-page vp-fade">
-      <Seo title="Checkouts | VetzPay" description="A página de pagamento de cada produto." path="/vendas/checkout" noindex />
+      <Seo title="Checkouts | CoinPag" description="A página de pagamento de cada produto." path="/vendas/checkout" noindex />
 
       <SectionTabs section="products" />
       <VzvHead

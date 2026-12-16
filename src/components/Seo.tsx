@@ -1,7 +1,7 @@
 import { Helmet } from "react-helmet-async";
 
 /** Endereço do site. Em servidor próprio vem de VITE_SITE_URL; sem ela, o domínio atual. */
-const SITE_URL = String(import.meta.env.VITE_SITE_URL || "https://vetzpay.com.br").replace(/\/+$/, "");
+const SITE_URL = String(import.meta.env.VITE_SITE_URL || "https://coinpag.com.br").replace(/\/+$/, "");
 /** Imagem das prévias de link (WhatsApp, Instagram, X). 1200×630, em `public/`. */
 const DEFAULT_IMAGE = `${SITE_URL}/og-image.jpg`;
 

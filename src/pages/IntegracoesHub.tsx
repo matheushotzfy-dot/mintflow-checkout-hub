@@ -32,7 +32,7 @@ export default function IntegracoesHub() {
   return (
     <div className="vzi pb-6">
       <span className="vzi-aura" aria-hidden />
-      <Seo title="Integrações | VetzPay" description="Webhooks, chaves de API, documentação e apps conectados." path="/integracoes" noindex />
+      <Seo title="Integrações | CoinPag" description="Webhooks, chaves de API, documentação e apps conectados." path="/integracoes" noindex />
 
       <header className="vzi-head">
         <div className="min-w-0">

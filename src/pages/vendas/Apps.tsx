@@ -219,7 +219,7 @@ export default function Apps() {
 
   return (
     <div className="vzi vzi-in space-y-5">
-      <Seo title="Apps | VetzPay" description="Conecte suas ferramentas e envie cada venda automaticamente." path="/integracoes?tab=apps" noindex />
+      <Seo title="Apps | CoinPag" description="Conecte suas ferramentas e envie cada venda automaticamente." path="/integracoes?tab=apps" noindex />
 
       <Bar
         title="Apps"

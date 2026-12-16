@@ -156,7 +156,7 @@ export default function AdminLogin() {
       )}
     >
       <Helmet>
-        <title>Administração, VetzPay</title>
+        <title>Administração, CoinPag</title>
         <meta name="robots" content="noindex,nofollow" />
       </Helmet>
 

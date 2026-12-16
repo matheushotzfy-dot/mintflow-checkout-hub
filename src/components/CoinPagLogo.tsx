@@ -2,10 +2,9 @@ import { useId } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * VetzPay logomark: tile violeta com um "V" de duas hastes. A haste da direita é mais curta e "lança" um losango
- * ciano (o pagamento saindo). SVG inline, cores pelos tokens, nítido em qualquer tamanho.
+ * CoinPag logomark: tile violeta com um "C" de moeda e um losango ciano (Pix) entrando na abertura. SVG inline, cores pelos tokens, nítido em qualquer tamanho.
  */
-export interface VetzPayLogoProps {
+export interface CoinPagLogoProps {
   className?: string;
   size?: number;
   withWordmark?: boolean;
@@ -15,13 +14,13 @@ export interface VetzPayLogoProps {
   plate?: boolean;
 }
 
-export function VetzPayLogo({ className, size = 32, withWordmark = false, plate = true }: VetzPayLogoProps) {
+export function CoinPagLogo({ className, size = 32, withWordmark = false, plate = true }: CoinPagLogoProps) {
   const uid = useId().replace(/:/g, "");
   const gid = `vz-tile-${uid}`;
   const ink = plate ? "#FFFFFF" : "hsl(var(--primary))";
   return (
     <span className={cn("inline-flex items-center gap-2.5 select-none", className)}>
-      <svg width={size} height={size} viewBox="0 0 64 64" fill="none" role="img" aria-label="VetzPay" className="shrink-0">
+      <svg width={size} height={size} viewBox="0 0 64 64" fill="none" role="img" aria-label="CoinPag" className="shrink-0">
         {plate && (
           <>
             <defs>
@@ -35,20 +34,18 @@ export function VetzPayLogo({ className, size = 32, withWordmark = false, plate 
             <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="16.25" stroke="#FFFFFF" strokeOpacity="0.16" strokeWidth="1.5" />
           </>
         )}
-        <g transform="translate(-1.5 1.5)">
-          <path d="M16.5 17.5 L30.5 46" stroke={ink} strokeWidth="8.5" strokeLinecap="round" />
-          <path d="M30.5 46 L41.5 24.5" stroke={ink} strokeWidth="8.5" strokeLinecap="round" />
-          <rect x="43" y="10" width="9" height="9" rx="1.8" transform="rotate(45 47.5 14.5)" fill="#38E1FF" />
-        </g>
+        {/* "C" de moeda com o losango do Pix entrando na abertura. */}
+        <path d="M39.28 41.70 A14.5 14.5 0 1 1 39.28 22.30" stroke={ink} strokeWidth="8.5" strokeLinecap="round" />
+        <rect x="40" y="27" width="10" height="10" rx="2" transform="rotate(45 45 32)" fill="#38E1FF" />
       </svg>
       {withWordmark && (
         <span className="font-display font-semibold tracking-[-0.04em] text-[1.15em] leading-none text-foreground">
-          vetz<span className="text-primary">pay</span>
+          coin<span className="text-primary">pag</span>
         </span>
       )}
     </span>
   );
 }
 
-export const VenxpayLogo = VetzPayLogo;
-export default VetzPayLogo;
+export const VenxpayLogo = CoinPagLogo;
+export default CoinPagLogo;

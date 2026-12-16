@@ -382,7 +382,7 @@ export function validateField(field: SignupField, form: SignupForm): string {
     case "companyName": return form.accountType === "cnpj" ? validateCompanyName(form.companyName) : "";
     case "segment": return form.segment ? "" : "Escolha o que você vende.";
     case "monthlyRevenue": return form.monthlyRevenue ? "" : "Escolha uma faixa de faturamento.";
-    case "referralSource": return form.referralSource ? "" : "Diga onde conheceu a VetzPay.";
+    case "referralSource": return form.referralSource ? "" : "Diga onde conheceu a CoinPag.";
     case "password": return validatePassword(form.password);
     case "confirmPassword": return validatePasswordConfirmation(form.password, form.confirmPassword);
     case "acceptTerms": return form.acceptTerms ? "" : "Aceite os Termos de Uso e a Política de Privacidade para criar a conta.";

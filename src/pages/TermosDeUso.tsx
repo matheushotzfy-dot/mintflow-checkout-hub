@@ -2,7 +2,7 @@ import { LegalDoc } from "@/components/landing-vp/LegalDoc";
 import { Seo } from "@/components/Seo";
 
 const LAST_UPDATED = "01 de Abril de 2026";
-const COMPANY_NAME = "VetzPay";
+const COMPANY_NAME = "CoinPag";
 
 const sections = [
  {
@@ -48,7 +48,7 @@ const sections = [
  {
  id: "geral",
  title: "9. Disposições Gerais",
- content: `9.1. Estes Termos são regidos pela legislação brasileira.\n\n9.2. Fica eleito o foro da Comarca de São Paulo/SP para dirimir quaisquer controvérsias.\n\n9.3. A ${COMPANY_NAME} reserva-se o direito de alterar estes Termos a qualquer momento, notificando os usuários através da Plataforma.\n\n9.4. A invalidade de qualquer cláusula não afeta a validade das demais.\n\n9.5. Dúvidas ou reclamações podem ser direcionadas ao e-mail: suporte@vetzpay.com.br`,
+ content: `9.1. Estes Termos são regidos pela legislação brasileira.\n\n9.2. Fica eleito o foro da Comarca de São Paulo/SP para dirimir quaisquer controvérsias.\n\n9.3. A ${COMPANY_NAME} reserva-se o direito de alterar estes Termos a qualquer momento, notificando os usuários através da Plataforma.\n\n9.4. A invalidade de qualquer cláusula não afeta a validade das demais.\n\n9.5. Dúvidas ou reclamações podem ser direcionadas ao e-mail: suporte@coinpag.com.br`,
  },
 ];
 
@@ -56,8 +56,8 @@ export default function TermosDeUso() {
  return (
   <>
   <Seo
-   title="Termos de Uso — VetzPay"
-   description="Leia os Termos de Uso da VetzPay: condições gerais, regras para vendedores, responsabilidades e políticas da plataforma."
+   title="Termos de Uso — CoinPag"
+   description="Leia os Termos de Uso da CoinPag: condições gerais, regras para vendedores, responsabilidades e políticas da plataforma."
    path="/termos-de-uso"
  />
   <LegalDoc

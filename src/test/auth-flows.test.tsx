@@ -625,7 +625,7 @@ describe("painel ao lado do formulário", () => {
     render(<AuthConsole mode="login" />);
     expect(document.querySelector("img")).toBeNull();
     const code = screen.getByLabelText("Exemplo de aviso payment.approved");
-    expect(code.textContent).toContain("X-VetzPay-Signature");
+    expect(code.textContent).toContain("X-CoinPag-Signature");
     expect(code.textContent).toContain('"event": "payment.approved"');
     expect(screen.getByText("Exemplo")).toBeTruthy();
   });

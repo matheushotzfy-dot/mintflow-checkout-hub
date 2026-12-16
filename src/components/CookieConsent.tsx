@@ -16,7 +16,7 @@ import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import "@/styles/vz-landing.css";
 
-const STORAGE_KEY = "vetzpay-cookie-consent-v1";
+const STORAGE_KEY = "coinpag-cookie-consent-v1";
 
 export type CookiePreferences = {
   necessary: true; // sempre true (base legal: legítimo interesse / execução de contrato)
@@ -48,11 +48,11 @@ function saveConsent(prefs: Omit<CookiePreferences, "timestamp" | "version" | "n
     version: 1,
   };
   localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
-  window.dispatchEvent(new CustomEvent("vetzpay:cookie-consent", { detail: value }));
+  window.dispatchEvent(new CustomEvent("coinpag:cookie-consent", { detail: value }));
 }
 
 export function openCookieSettings() {
-  window.dispatchEvent(new Event("vetzpay:open-cookie-settings"));
+  window.dispatchEvent(new Event("coinpag:open-cookie-settings"));
 }
 
 type Category = { key: "necessary" | "analytics" | "marketing"; icon: typeof Shield; title: string; desc: string; locked?: boolean };
@@ -103,8 +103,8 @@ export function CookieConsent() {
       setManaging(true);
       setVisible(true);
     };
-    window.addEventListener("vetzpay:open-cookie-settings", handler);
-    return () => window.removeEventListener("vetzpay:open-cookie-settings", handler);
+    window.addEventListener("coinpag:open-cookie-settings", handler);
+    return () => window.removeEventListener("coinpag:open-cookie-settings", handler);
   }, []);
 
   // Ao abrir as preferências o foco vai para o painel; Esc volta para o aviso compacto.

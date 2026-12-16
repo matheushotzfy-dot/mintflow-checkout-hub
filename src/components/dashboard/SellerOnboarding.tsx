@@ -114,7 +114,7 @@ export function SellerOnboarding() {
       {
         id: "ativacao",
         label: "Liberação final",
-        desc: inReview ? "Em análise pelo nosso time" : "Aprovação da equipe VetzPay",
+        desc: inReview ? "Em análise pelo nosso time" : "Aprovação da equipe CoinPag",
         icon: ShieldCheck,
         to: "/perfil?tab=identidade",
         state: "pending",

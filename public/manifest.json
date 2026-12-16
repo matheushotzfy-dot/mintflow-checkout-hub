@@ -1,6 +1,6 @@
 {
-  "name": "VetzPay",
-  "short_name": "VetzPay",
+  "name": "CoinPag",
+  "short_name": "CoinPag",
   "description": "API Pix e gateway de pagamentos",
   "start_url": "/dashboard",
   "display": "standalone",

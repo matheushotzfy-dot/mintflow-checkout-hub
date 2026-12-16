@@ -1,7 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { Tables } from "@/integrations/supabase/types";
-import { VetzPayLogo } from "@/components/VetzPayLogo";
+import { CoinPagLogo } from "@/components/CoinPagLogo";
 import { cn, deriveTransactionStatus, isApprovedTransaction } from "@/lib/utils";
 import { Money } from "./Money";
 import { Avatar, MethodMark, StatusPill } from "@/components/seller-ui/tx";
@@ -32,7 +32,7 @@ export function Statement({ items, products, hidden, loading, onOpen, onCreateLi
         <div className="space-y-2.5 p-5">{Array.from({ length: 5 }, (_, i) => <div key={i} className="vp-skel h-10" />)}</div>
       ) : items.length === 0 ? (
         <div className="grid flex-1 place-items-center px-6 py-14 text-center">
-          <span className="vzs-glyph"><VetzPayLogo size={22} plate={false} /></span>
+          <span className="vzs-glyph"><CoinPagLogo size={22} plate={false} /></span>
           <p className="mt-4 text-[15px] font-semibold tracking-[-0.01em] text-foreground">Suas vendas aparecem aqui</p>
           <p className="mt-1 max-w-[360px] text-[13.5px] leading-relaxed text-muted-foreground">Crie um link de pagamento para receber o primeiro Pix ou cartão.</p>
           <button type="button" onClick={onCreateLink} className="vp-cta mt-5">Criar link de pagamento</button>

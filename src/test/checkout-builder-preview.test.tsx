@@ -55,15 +55,15 @@ describe("conversa construtor → prévia", () => {
 
   it("só confia na página que abriu a prévia, na mesma origem", () => {
     const parent = {};
-    expect(isTrustedPreviewMessage({ origin: "https://vetzpay.com.br", source: parent as Window }, { origin: "https://vetzpay.com.br", parent })).toBe(true);
-    expect(isTrustedPreviewMessage({ origin: "https://evil.com", source: parent as Window }, { origin: "https://vetzpay.com.br", parent })).toBe(false);
-    expect(isTrustedPreviewMessage({ origin: "https://vetzpay.com.br", source: {} as Window }, { origin: "https://vetzpay.com.br", parent })).toBe(false);
+    expect(isTrustedPreviewMessage({ origin: "https://coinpag.com.br", source: parent as Window }, { origin: "https://coinpag.com.br", parent })).toBe(true);
+    expect(isTrustedPreviewMessage({ origin: "https://evil.com", source: parent as Window }, { origin: "https://coinpag.com.br", parent })).toBe(false);
+    expect(isTrustedPreviewMessage({ origin: "https://coinpag.com.br", source: {} as Window }, { origin: "https://coinpag.com.br", parent })).toBe(false);
   });
 });
 
 describe("prévia ao vivo no construtor", () => {
   it("abre a página de prévia e manda o estado quando ela avisa que está pronta", () => {
-    render(<CheckoutLivePreview device="mobile" payload={update()} host="vetzpay.com.br/pay/esc10x" />);
+    render(<CheckoutLivePreview device="mobile" payload={update()} host="coinpag.com.br/pay/esc10x" />);
     const frame = screen.getByTitle("Prévia do checkout no celular") as HTMLIFrameElement;
     expect(frame.getAttribute("src")).toBe(PREVIEW_PATH);
     const post = vi.spyOn(frame.contentWindow!, "postMessage");
@@ -76,9 +76,9 @@ describe("prévia ao vivo no construtor", () => {
   });
 
   it("computador mostra a barra com o endereço do checkout", () => {
-    render(<CheckoutLivePreview device="desktop" payload={update()} host="vetzpay.com.br/pay/esc10x" />);
+    render(<CheckoutLivePreview device="desktop" payload={update()} host="coinpag.com.br/pay/esc10x" />);
     expect(screen.getByTitle("Prévia do checkout no computador")).toBeInTheDocument();
-    expect(screen.getByText("vetzpay.com.br/pay/esc10x")).toBeInTheDocument();
+    expect(screen.getByText("coinpag.com.br/pay/esc10x")).toBeInTheDocument();
   });
 
   it("aberta fora do construtor, a página só explica para que serve", () => {

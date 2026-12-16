@@ -1,5 +1,5 @@
 /**
- * Peças de apresentação da frente "Vendas e produtos" da VetzPay (prefixo `vzv-`, estilo em `src/styles/vz-vendas.css`).
+ * Peças de apresentação da frente "Vendas e produtos" da CoinPag (prefixo `vzv-`, estilo em `src/styles/vz-vendas.css`).
  * Só visual: nenhuma regra de negócio mora aqui. Vendas, Links, Disputas, Produtos e Checkouts montam as telas com elas.
  */
 import "@/styles/vz-vendas.css";

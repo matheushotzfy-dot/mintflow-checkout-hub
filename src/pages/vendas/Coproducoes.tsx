@@ -246,7 +246,7 @@ export default function Coproducoes() {
   return (
     <div className="vzi vzi-in space-y-6 pb-6">
       <span className="vzi-aura" aria-hidden />
-      <Seo title="Coproduções | VetzPay" description="Divida as vendas de um produto com outro produtor." path="/vendas/coproducoes" noindex />
+      <Seo title="Coproduções | CoinPag" description="Divida as vendas de um produto com outro produtor." path="/vendas/coproducoes" noindex />
 
       <MarketingHead
         title="Coproduções"

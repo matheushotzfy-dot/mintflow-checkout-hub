@@ -1,6 +1,6 @@
 /**
  * Auth — entrada, cadastro e recuperação de senha.
- * Desenho VetzPay: coluna do formulário à esquerda e, no computador, um painel técnico à direita (`AuthConsole`).
+ * Desenho CoinPag: coluna do formulário à esquerda e, no computador, um painel técnico à direita (`AuthConsole`).
  * A lógica de cada fluxo mora em `src/features/auth/` (`LoginForm`, `SignupFlow`, `RecoveryFlow`);
  * aqui ficam só o modo da tela, o endereço (`?mode=signup`) e a moldura. Estilo em `src/styles/vz-auth.css` (prefixo `vza-`).
  * @module Auth
@@ -9,7 +9,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Lock, Moon, Sun } from "lucide-react";
-import { VetzPayLogo } from "@/components/VetzPayLogo";
+import { CoinPagLogo } from "@/components/CoinPagLogo";
 import { Seo } from "@/components/Seo";
 import { useTheme } from "@/hooks/useTheme";
 import { AuthConsole } from "@/features/auth/AuthConsole";
@@ -72,7 +72,7 @@ export default function Auth() {
       <div role="main" className="vza-main">
         <header className="vza-top">
           <a href="/" className="vza-brand" aria-label="CoinPag, página inicial">
-            <VetzPayLogo size={26} withWordmark />
+            <CoinPagLogo size={26} withWordmark />
           </a>
           <button type="button" onClick={toggleTheme} className="vza-icon-btn" aria-label={dark ? "Usar tema claro" : "Usar tema escuro"} title={dark ? "Tema claro" : "Tema escuro"}>
             {dark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}

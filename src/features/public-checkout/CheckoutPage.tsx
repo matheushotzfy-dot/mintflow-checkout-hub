@@ -229,7 +229,7 @@ export function CheckoutExperience({ slug, product, bumps, pixels, processor, pr
 
         <div className="ck-sr" role="status" aria-live="polite">{announce}</div>
         <footer className="ck-foot">
-          <span>Checkout VetzPay</span>
+          <span>Checkout CoinPag</span>
           <span className="ck-foot-links">
             <a href="/termos-de-uso" target="_blank" rel="noopener noreferrer">Termos de Uso</a>
             <a href="/politica-de-privacidade" target="_blank" rel="noopener noreferrer">Política de Privacidade</a>

@@ -4,7 +4,7 @@
  * Estilo em `src/styles/vz-auth.css` (prefixo `vza-`).
  */
 import type { ReactNode } from "react";
-import { VetzPayLogo } from "@/components/VetzPayLogo";
+import { CoinPagLogo } from "@/components/CoinPagLogo";
 import "@/styles/vz-auth.css";
 
 interface AuthFrameProps {
@@ -20,7 +20,7 @@ interface AuthFrameProps {
 }
 
 export function AuthFrame({ tag, right, homeHref, footer, children, className }: AuthFrameProps) {
-  const brand = <VetzPayLogo size={26} withWordmark />;
+  const brand = <CoinPagLogo size={26} withWordmark />;
   return (
     <div className={className ? `vza vza-solo ${className}` : "vza vza-solo"}>
       <header className="vza-top">

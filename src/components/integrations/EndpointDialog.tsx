@@ -60,7 +60,7 @@ export function EndpointDialog({ target, existingUrls, onOpenChange, onSave }: {
             <div>
               <FieldLabel htmlFor="wh-url">URL do seu servidor</FieldLabel>
               <input id="wh-url" type="url" inputMode="url" autoComplete="off" spellCheck={false} className="vp-field font-mono !text-[14px]" value={url} autoFocus={!edit}
-                onChange={(e) => { setUrl(e.target.value); setError(null); }} placeholder="https://seusite.com/webhooks/vetzpay" aria-invalid={touched && !!urlError} aria-describedby="wh-url-hint" />
+                onChange={(e) => { setUrl(e.target.value); setError(null); }} placeholder="https://seusite.com/webhooks/coinpag" aria-invalid={touched && !!urlError} aria-describedby="wh-url-hint" />
               {touched && urlError ? <p id="wh-url-hint" role="alert" className="mt-1.5 text-[12.5px] font-medium text-destructive">{urlError}</p> : <FieldHint><span id="wh-url-hint">Precisa ser https e acessível pela internet. Se responder com 2xx, contamos como entregue.</span></FieldHint>}
             </div>
 
@@ -117,7 +117,7 @@ export function WebhookSecretDialog({ value, onClose, onTest }: { value: Reveale
           <p className="rounded-[16px] bg-warning/15 px-4 py-3 text-[13.5px] font-medium leading-snug text-warning">
             {value?.rotated
               ? "A chave anterior parou de valer agora. Coloque esta no seu servidor antes de receber os próximos eventos."
-              : "Copie a chave de assinatura agora. Ela só aparece inteira desta vez e serve para conferir que cada evento veio da VetzPay."}
+              : "Copie a chave de assinatura agora. Ela só aparece inteira desta vez e serve para conferir que cada evento veio da CoinPag."}
           </p>
           <div className="vzi-secret">
             <div className="vzi-secret-head">

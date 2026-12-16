@@ -10,7 +10,7 @@ Deno.test("admin-create-staff: OPTIONS preflight returns CORS headers", async ()
   const res = await fetch(ENDPOINT, {
     method: "OPTIONS",
     headers: {
-      Origin: "https://vetzpay.com.br",
+      Origin: "https://coinpag.com.br",
       "Access-Control-Request-Method": "POST",
       "Access-Control-Request-Headers": "authorization,content-type",
     },

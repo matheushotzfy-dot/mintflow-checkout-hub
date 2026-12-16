@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════
-   VetzPay: landing e páginas públicas (prefixo vzl-).
+   CoinPag: landing e páginas públicas (prefixo vzl-).
    Sempre escura: os tokens escuros da identidade são redeclarados em `.vzl` (e o <html> ganha `vp-noir`
    enquanto a página está montada, para portais). Regras legadas do index.css que importam aqui:
    - "Superfícies planas" zera box-shadow (0,3,0 !important): por isso contorno é sempre `border` de verdade;

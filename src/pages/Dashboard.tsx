@@ -73,7 +73,7 @@ export default function Dashboard() {
 
   return (
     <>
-      <Seo title="Início | VetzPay" description="Saldo, vendas e extrato da sua conta VetzPay." path="/dashboard" noindex />
+      <Seo title="Início | CoinPag" description="Saldo, vendas e extrato da sua conta CoinPag." path="/dashboard" noindex />
       <HomeView
         firstName={firstName}
         alert={statsError && (

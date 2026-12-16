@@ -1,4 +1,4 @@
-# VetzPay
+# CoinPag
 
 Gateway de pagamentos: site e painel em React (Vite, TypeScript, Tailwind), backend em Supabase.
 

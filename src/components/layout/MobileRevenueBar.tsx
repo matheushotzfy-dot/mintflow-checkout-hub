@@ -14,7 +14,7 @@ import { useKycStatus } from "@/hooks/useKycStatus";
 import { useSignOut } from "@/hooks/useSignOut";
 import type { KycKey } from "@/components/account/accountMeta";
 import { GlobalSearchDialog } from "./GlobalSearchDialog";
-import { VetzPayLogo } from "@/components/VetzPayLogo";
+import { CoinPagLogo } from "@/components/CoinPagLogo";
 import { Money } from "@/components/home/Money";
 import { activeSection } from "@/components/seller-shell/navConfig";
 
@@ -38,7 +38,7 @@ export function MobileRevenueBar() {
       <div className="vzs-mtop relative z-20 lg:hidden">
         <div className="flex h-14 items-center gap-1.5 px-4">
           <Link to="/dashboard" className="flex shrink-0 items-center gap-2" aria-label="Início">
-            <VetzPayLogo size={26} />
+            <CoinPagLogo size={26} />
           </Link>
           <span aria-hidden className="vzs-mtop-sep" />
           <span className="min-w-0 truncate text-[14px] font-semibold tracking-[-0.01em] text-foreground">{here?.short ?? here?.label ?? "CoinPag"}</span>

@@ -172,7 +172,7 @@ function Detail({ d, endpoint, onResend, resending, id }: { d: DeliveryRow; endp
       <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
         <p className="min-w-0 text-[12px] leading-relaxed text-muted-foreground">
           Tentativa {Math.min(Math.max(d.attempt, 1), MAX_ATTEMPTS)} de {MAX_ATTEMPTS}, {when.charAt(0).toLowerCase() + when.slice(1)}.{" "}
-          <button type="button" onClick={() => { void copyText(d.id, "ID copiado."); }} className="vzi-mono underline-offset-2 hover:underline" title="Copiar o ID da entrega (X-VetzPay-Delivery)">{d.id.slice(0, 8)}</button>
+          <button type="button" onClick={() => { void copyText(d.id, "ID copiado."); }} className="vzi-mono underline-offset-2 hover:underline" title="Copiar o ID da entrega (X-CoinPag-Delivery)">{d.id.slice(0, 8)}</button>
         </p>
         {canResend && (
           <button type="button" className="vzi-btn" data-size="sm" disabled={resending || !endpoint.is_active} onClick={onResend}

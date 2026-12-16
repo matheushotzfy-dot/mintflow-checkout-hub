@@ -175,7 +175,7 @@ export default function Webhooks() {
 
   return (
     <div className="vzi vzi-in space-y-5">
-      <Seo title="Webhooks | VetzPay" description="Receba pagamentos, reembolsos e saques no seu sistema." path="/integracoes?tab=webhooks" noindex />
+      <Seo title="Webhooks | CoinPag" description="Receba pagamentos, reembolsos e saques no seu sistema." path="/integracoes?tab=webhooks" noindex />
 
       <Bar
         title="Webhooks"

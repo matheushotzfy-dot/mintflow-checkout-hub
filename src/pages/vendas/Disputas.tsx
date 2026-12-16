@@ -46,7 +46,7 @@ export default function Disputas() {
 
   return (
     <div className="vzv-page vp-fade">
-      <Seo title="Disputas | VetzPay" description="Contestações das suas vendas e a sua defesa." path="/vendas/disputas" noindex />
+      <Seo title="Disputas | CoinPag" description="Contestações das suas vendas e a sua defesa." path="/vendas/disputas" noindex />
       <SectionTabs section="sales" />
       <VzvHead
         trail="Vendas / Disputas"

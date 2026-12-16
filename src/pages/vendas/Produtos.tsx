@@ -188,7 +188,7 @@ export default function Produtos() {
 
   return (
     <div className="vzv-page vp-fade">
-      <Seo title="Produtos | VetzPay" description="Gerencie seu catálogo, checkouts e área de membros." path="/vendas/produtos" noindex />
+      <Seo title="Produtos | CoinPag" description="Gerencie seu catálogo, checkouts e área de membros." path="/vendas/produtos" noindex />
 
       <SectionTabs section="products" />
       <VzvHead

@@ -2,7 +2,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Bell, ChevronDown, Eye, EyeOff, Moon, Search, Sun } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { VetzPayLogo } from "@/components/VetzPayLogo";
+import { CoinPagLogo } from "@/components/CoinPagLogo";
 import { Money } from "@/components/home/Money";
 import { useSignOut } from "@/hooks/useSignOut";
 import { useTheme } from "@/hooks/useTheme";
@@ -61,7 +61,7 @@ export function SellerTopbar(p: SellerTopbarProps) {
       <div className="vzs-bar">
         <div className="vzs-wrap flex h-14 items-center gap-6">
           <Link to="/dashboard" className="vzs-brand" aria-label="CoinPag, início">
-            <VetzPayLogo size={26} />
+            <CoinPagLogo size={26} />
             <span className="vzs-word">CoinPag</span>
           </Link>
 

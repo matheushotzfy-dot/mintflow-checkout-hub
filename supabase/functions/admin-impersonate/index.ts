@@ -3,8 +3,8 @@ import { isRecentAuth, REAUTH_MESSAGE } from "../_shared/recent-auth.ts";
 import { devOriginsAllowed, isAllowedOrigin } from "../_shared/security.ts";
 
 const ALLOWED_ORIGINS = new Set([
-  "https://vetzpay.com.br",
-  "https://www.vetzpay.com.br",
+  "https://coinpag.com.br",
+  "https://www.coinpag.com.br",
 ]);
 // Desenvolvimento e Lovable: só com ALLOW_DEV_ORIGINS ligado (o padrão; em servidor próprio fica desligado).
 const DEV_ORIGINS = new Set([

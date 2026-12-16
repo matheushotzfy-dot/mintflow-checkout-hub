@@ -14,7 +14,7 @@ import type { Plugin } from "vite";
  *
  * Sem `VITE_SITE_URL` e com o backend atual, a saída é idêntica à de antes.
  */
-export const LEGACY_SITE = "https://vetzpay.com.br";
+export const LEGACY_SITE = "https://coinpag.com.br";
 export const LEGACY_API = "https://glccldyjevnmoogakqxw.supabase.co";
 
 /** Só fazem sentido enquanto o backend é um projeto hospedado em *.supabase.co e o site roda dentro do Lovable. */
@@ -73,7 +73,7 @@ export function siteEnv(env: Record<string, string | undefined>): Plugin {
   let outDir = "dist";
   let building = false;
   return {
-    name: "vetzpay-site-env",
+    name: "coinpag-site-env",
     configResolved(config) {
       outDir = path.resolve(config.root, config.build.outDir);
       building = config.command === "build";

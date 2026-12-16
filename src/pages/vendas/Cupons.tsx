@@ -152,7 +152,7 @@ export default function Cupons() {
   return (
     <div className="vzi vzi-in space-y-6 pb-6">
       <span className="vzi-aura" aria-hidden />
-      <Seo title="Cupons | VetzPay" description="Códigos de desconto para o seu checkout." path="/vendas/cupons" noindex />
+      <Seo title="Cupons | CoinPag" description="Códigos de desconto para o seu checkout." path="/vendas/cupons" noindex />
 
       <MarketingHead
         title="Cupons"

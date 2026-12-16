@@ -2,7 +2,7 @@
 # Traz o banco exportado do Lovable para o Supabase deste servidor.
 #   sudo bash deploy/banco/restaurar.sh [caminho/do/arquivo.backup]
 #   sudo bash deploy/banco/restaurar.sh --so-ajustes     (só refaz a etapa 4; serve depois de trocar de domínio)
-# Sem o caminho, usa o arquivo .backup mais novo de /opt/vetzpay/importacao.
+# Sem o caminho, usa o arquivo .backup mais novo de /opt/coinpag/importacao.
 #
 # Em quatro etapas, parando no primeiro problema:
 #   1. Rascunho: restaura a exportação INTEIRA num banco à parte ("lovable_export"), só para consulta.
@@ -20,7 +20,7 @@ usar_banco
 
 RASCUNHO="${RASCUNHO:-lovable_export}"
 TRAB="${TRAB:-$BASE_DIR/importacao/trabalho}"
-MARCA="vetzpay: papel temporario da importacao"
+MARCA="coinpag: papel temporario da importacao"
 SO_AJUSTES=0
 if [ "${1:-}" = "--so-ajustes" ]; then SO_AJUSTES=1; shift; fi
 ARQ="${1:-}"
@@ -38,10 +38,10 @@ ajustes() {
   API_DOMAIN="$(ler_env API_DOMAIN)"; SITE_DOMAIN="$(ler_env SITE_DOMAIN)"
   [ -n "$API_DOMAIN" ] && [ -n "$SITE_DOMAIN" ] || falha "faltam API_DOMAIN ou SITE_DOMAIN em $SUPA/.env."
   # A senha vai pelo ambiente e o psql a lê com \getenv: não aparece na linha de comando nem em log.
-  VETZPAY_CRON_SECRET="$CRON_SECRET" PGOPTIONS="-c client_min_messages=notice" psql -X -v ON_ERROR_STOP=1 -q \
+  COINPAG_CRON_SECRET="$CRON_SECRET" PGOPTIONS="-c client_min_messages=notice" psql -X -v ON_ERROR_STOP=1 -q \
     -v funcoes_url="${FUNCOES_URL_INTERNA:-http://api-gw:8000/functions/v1}" \
     -v antigo_api="${ANTIGO_API:-https://glccldyjevnmoogakqxw.supabase.co}" -v novo_api="https://$API_DOMAIN" \
-    -v antigo_site="${ANTIGO_SITE:-https://vetzpay.com.br}" -v novo_site="https://$SITE_DOMAIN" \
+    -v antigo_site="${ANTIGO_SITE:-https://coinpag.com.br}" -v novo_site="https://$SITE_DOMAIN" \
     -f "$AQUI/pos-restauracao.sql" > "$TRAB/ajustes.bruto" 2>&1 \
     || { sed 's/^psql:[^ ]* //' "$TRAB/ajustes.bruto" | tail -8; falha "os ajustes do servidor novo não foram aplicados (nada ficou pela metade: é tudo ou nada)."; }
   sed -n 's/^psql:[^ ]* NOTICE:  /  /p' "$TRAB/ajustes.bruto" | grep -v 'already exists' | tee -a "$TRAB/ajustes.log"

@@ -8,7 +8,7 @@ const ROWS: Array<{ to: string; title: string; desc: string; icon: LucideIcon }>
 ];
 
 /**
- * Atalhos para quem integra. Só afirma o que existe: os webhooks assinados (cabeçalhos `X-VetzPay-*`)
+ * Atalhos para quem integra. Só afirma o que existe: os webhooks assinados (cabeçalhos `X-CoinPag-*`)
  * e as chaves; a API pública de cobranças ainda não está aberta, então aparece como "em breve".
  */
 export function DevShortcuts() {
@@ -32,7 +32,7 @@ export function DevShortcuts() {
       </nav>
       <div className="vzs-h-push border-t border-border p-[18px] sm:p-5">
         <p className="vzs-mono-label mb-2">como um webhook chega</p>
-        <pre className="vzs-h-code" aria-label="Exemplo de cabeçalhos e corpo de um webhook"><span className="k">X-VetzPay-Event</span>: <span className="s">payment.approved</span>{"\n"}<span className="k">X-VetzPay-Signature</span>: t=…,v1=…{"\n"}{"{ "}<span className="s">"event"</span>: "payment.approved", <span className="s">"data"</span>: {"{ … } }"}</pre>
+        <pre className="vzs-h-code" aria-label="Exemplo de cabeçalhos e corpo de um webhook"><span className="k">X-CoinPag-Event</span>: <span className="s">payment.approved</span>{"\n"}<span className="k">X-CoinPag-Signature</span>: t=…,v1=…{"\n"}{"{ "}<span className="s">"event"</span>: "payment.approved", <span className="s">"data"</span>: {"{ … } }"}</pre>
       </div>
     </section>
   );

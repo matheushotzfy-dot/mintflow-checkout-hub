@@ -78,7 +78,7 @@ export default function ManagerLogin() {
       )}
     >
       <Helmet>
-        <title>Equipe · VetzPay</title>
+        <title>Equipe · CoinPag</title>
         <meta name="robots" content="noindex,nofollow" />
       </Helmet>
       <div className="vza-flow">

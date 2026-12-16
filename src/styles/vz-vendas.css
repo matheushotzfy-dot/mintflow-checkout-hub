@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════
-   VetzPay, frente "Vendas e produtos" (prefixo vzv-).
+   CoinPag, frente "Vendas e produtos" (prefixo vzv-).
    Vendas, Links de pagamento, Disputas, Produtos, Checkouts e o detalhe da venda.
    Só tokens do tema (funciona no escuro e no claro). Nada de "border" no nome de classe
    (a regra legada [class*="border"] repinta). Seletores com `html` na frente para vencer o legado.
@@ -449,7 +449,7 @@ html .vzv-ed-step[aria-current="page"] .vzv-ed-step-n { color: hsl(var(--primary
   html .vzv-ed-step[aria-current="page"]::before { content: ""; position: absolute; left: -12px; top: 8px; bottom: 8px; width: 2px; border-radius: 0 2px 2px 0; background: hsl(var(--primary)); }
 }
 .vzv-ed-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 32px; padding-top: 18px; border-top: 1px solid hsl(var(--border)); }
-/* Conteúdo das etapas: títulos e painéis na linguagem da VetzPay */
+/* Conteúdo das etapas: títulos e painéis na linguagem da CoinPag */
 .vzv-ed .pe-main h2 { font-size: 22px !important; font-weight: 600 !important; letter-spacing: -0.02em !important; line-height: 1.2 !important; }
 .vzv-ed .pe-main h2 + p { font-size: 14px !important; }
 .vzv-ed .pe-main h3 { font-size: 15px !important; font-weight: 600 !important; letter-spacing: -0.01em !important; }

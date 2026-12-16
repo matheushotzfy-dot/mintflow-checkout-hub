@@ -63,7 +63,7 @@ export const PIX_FLOW = [
   {
     n: "03",
     t: "Webhook assinado",
-    d: "O evento vai para o seu endpoint com X-VetzPay-Signature. Se falhar, a entrega é tentada de novo.",
+    d: "O evento vai para o seu endpoint com X-CoinPag-Signature. Se falhar, a entrega é tentada de novo.",
     tag: "POST /seu-endpoint",
   },
   {
@@ -84,7 +84,7 @@ export const PIX_FLOW = [
 export const FLOW_LOG = [
   { at: "21:08:05", ev: "payment.created", note: "Pix de R$ 197,00 gerado" },
   { at: "21:10:32", ev: "payment.approved", note: "Pago. Líquido R$ 186,20" },
-  { at: "21:10:32", ev: "webhook", note: "POST /webhooks/vetzpay, resposta 200" },
+  { at: "21:10:32", ev: "webhook", note: "POST /webhooks/coinpag, resposta 200" },
 ] as const;
 
 /** Como a entrega dos webhooks funciona. Mesmas regras de `webhookMeta.ts` e do worker. */
@@ -92,7 +92,7 @@ export const DELIVERY_FACTS = [
   ["Assinatura", "HMAC-SHA256 de \"t.corpo\" com o segredo whsec_ do endpoint. Vale por 5 minutos."],
   ["Fila", "Os envios saem por uma fila processada a cada minuto."],
   ["Tentativas", "Até 5 por entrega, esperando 10 s, 30 s, 2 min e 10 min."],
-  ["Repetidos", "Todas as tentativas levam o mesmo X-VetzPay-Delivery."],
+  ["Repetidos", "Todas as tentativas levam o mesmo X-CoinPag-Delivery."],
   ["Resposta", "Status 2xx em até 10 segundos conta como entregue."],
   ["No painel", "Teste com qualquer evento, resposta de cada tentativa e reenvio."],
 ] as const;
@@ -154,11 +154,11 @@ export const FAQ = [
   },
   {
     q: "Como confiro que o webhook veio da CoinPag?",
-    a: "Cada envio traz o cabeçalho X-VetzPay-Signature com t (a hora em segundos) e v1, o HMAC-SHA256 de \"t.corpo\" feito com o segredo whsec_ do endpoint. Recalcule com o corpo exatamente como chegou, compare em tempo constante e recuse se t tiver mais de 5 minutos.",
+    a: "Cada envio traz o cabeçalho X-CoinPag-Signature com t (a hora em segundos) e v1, o HMAC-SHA256 de \"t.corpo\" feito com o segredo whsec_ do endpoint. Recalcule com o corpo exatamente como chegou, compare em tempo constante e recuse se t tiver mais de 5 minutos.",
   },
   {
     q: "E se o meu servidor estiver fora do ar?",
-    a: "A entrega é tentada até 5 vezes, esperando 10 s, 30 s, 2 min e 10 min. Todas as tentativas usam o mesmo X-VetzPay-Delivery, então guarde esse ID para ignorar repetidos. No painel você vê a resposta de cada tentativa e reenvia as que falharam.",
+    a: "A entrega é tentada até 5 vezes, esperando 10 s, 30 s, 2 min e 10 min. Todas as tentativas usam o mesmo X-CoinPag-Delivery, então guarde esse ID para ignorar repetidos. No painel você vê a resposta de cada tentativa e reenvia as que falharam.",
   },
   {
     q: "Quanto custa?",

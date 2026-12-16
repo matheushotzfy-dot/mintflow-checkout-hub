@@ -1,7 +1,7 @@
 /**
  * Painel técnico ao lado do formulário (só no computador, a partir de 1024 px).
  * - Entrar: o aviso (webhook `payment.approved`) que o servidor do vendedor recebe quando um Pix é pago, no formato
- *   real do worker (cabeçalhos `X-VetzPay-*`, corpo `{event, created_at, data}`), com a etiqueta "Exemplo".
+ *   real do worker (cabeçalhos `X-CoinPag-*`, corpo `{event, created_at, data}`), com a etiqueta "Exemplo".
  * - Criar conta: a ficha do cadastro montada enquanto a pessoa digita (`buildAccountPreview`: documento só com o fim,
  *   senha só como força). Fica no navegador; é `aria-hidden` porque repete o formulário.
  * - Recuperar: as três etapas reais da recuperação, com a atual acesa.
@@ -62,8 +62,8 @@ function Window({ bar, chip, children, foot, hidden }: { bar: ReactNode; chip?: 
 /* ───────────────────────── entrar: um webhook de exemplo ───────────────────────── */
 
 const WEBHOOK_LINES: Line[] = [
-  { toks: [{ t: "head", v: "X-VetzPay-Event" }, p(": "), { t: "plain", v: "payment.approved" }] },
-  { toks: [{ t: "head", v: "X-VetzPay-Signature" }, p(": "), { t: "plain", v: "t=1764018632,v1=9c41…e07b" }] },
+  { toks: [{ t: "head", v: "X-CoinPag-Event" }, p(": "), { t: "plain", v: "payment.approved" }] },
+  { toks: [{ t: "head", v: "X-CoinPag-Signature" }, p(": "), { t: "plain", v: "t=1764018632,v1=9c41…e07b" }] },
   { toks: [{ t: "head", v: "Content-Type" }, p(": "), { t: "plain", v: "application/json" }] },
   { toks: [] },
   { toks: [p("{")] },

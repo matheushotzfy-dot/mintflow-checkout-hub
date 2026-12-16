@@ -122,7 +122,7 @@ export function InviteDialog({ target, products, ownEmail, onOpenChange, onSave 
                 <section>
                   <label htmlFor="co-email" className="co-step"><span aria-hidden>2</span>Com quem</label>
                   <input id="co-email" type="email" autoComplete="off" inputMode="email" className="vp-field mt-3" value={email}
-                    onChange={(e) => { setEmail(e.target.value); setError(null); }} placeholder="E-mail da conta do parceiro na VetzPay"
+                    onChange={(e) => { setEmail(e.target.value); setError(null); }} placeholder="E-mail da conta do parceiro na CoinPag"
                     aria-invalid={touched && !!emailMsg} aria-describedby="co-email-hint" />
                   <p id="co-email-hint" role={touched && emailMsg ? "alert" : undefined} className={cn("mt-1.5 text-[12.5px] leading-snug", touched && emailMsg ? "font-medium text-destructive" : "text-muted-foreground")}>
                     {touched && emailMsg ? emailMsg : "Ele vê o convite em Coproduções quando entrar com este e-mail. Não mandamos aviso por e-mail."}

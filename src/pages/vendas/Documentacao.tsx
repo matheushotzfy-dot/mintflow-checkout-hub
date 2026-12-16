@@ -64,7 +64,7 @@ export default function Documentacao({ standalone = false }: { standalone?: bool
 
   return (
     <div className={cn("vzi space-y-6", !standalone && "vzi-in")}>
-      {!standalone && <Seo title="Documentação da API | VetzPay" description="Como receber eventos por webhook e criar cobranças por API." path="/integracoes?tab=api" noindex />}
+      {!standalone && <Seo title="Documentação da API | CoinPag" description="Como receber eventos por webhook e criar cobranças por API." path="/integracoes?tab=api" noindex />}
 
       <Bar
         as={standalone ? "h1" : "h2"}
@@ -124,7 +124,7 @@ export default function Documentacao({ standalone = false }: { standalone?: bool
               <Steps items={[
                 { title: "Cadastre o endereço", body: <>Em Webhooks, clique em Novo endpoint, cole a URL <C>https</C> do seu servidor e escolha os eventos.</> },
                 { title: "Guarde a chave secreta", body: <>Ela começa com <C>whsec_</C> e aparece uma única vez. Sem ela você não consegue conferir a assinatura.</> },
-                { title: "Confira a assinatura e responda", body: <>Valide o cabeçalho <C>X-VetzPay-Signature</C> e responda com status 2xx em até 10 segundos.</> },
+                { title: "Confira a assinatura e responda", body: <>Valide o cabeçalho <C>X-CoinPag-Signature</C> e responda com status 2xx em até 10 segundos.</> },
                 { title: "Envie um teste", body: "No endpoint, use Enviar teste e acompanhe a entrega no histórico." },
               ]} />
             </Sub>
@@ -146,7 +146,7 @@ export default function Documentacao({ standalone = false }: { standalone?: bool
             </Sub>
           </DocSection>
 
-          <DocSection id="webhooks" n={n("webhooks")} title="Webhooks" status={{ label: "Disponível", tone: "ok" }} intro="Quando algo acontece na sua conta, a gente envia um POST com JSON para o endereço que você cadastrou. Cada envio vai assinado, para você ter certeza de que veio da VetzPay.">
+          <DocSection id="webhooks" n={n("webhooks")} title="Webhooks" status={{ label: "Disponível", tone: "ok" }} intro="Quando algo acontece na sua conta, a gente envia um POST com JSON para o endereço que você cadastrou. Cada envio vai assinado, para você ter certeza de que veio da CoinPag.">
             <Sub title="Eventos">
               {EVENT_GROUPS.map((g) => (
                 <div key={g.label} className="space-y-2">
@@ -190,7 +190,7 @@ export default function Documentacao({ standalone = false }: { standalone?: bool
                 { name: "Novas tentativas", desc: `Até ${MAX_ATTEMPTS} tentativas no total, esperando ${RETRY_PLAN} entre elas. Depois disso a entrega fica como falhou e aparece em Webhooks, na aba Entregas.` },
                 { name: "Endereço", desc: "Só https e público. localhost, redes internas e IPs privados não são aceitos." },
                 { name: "Redirecionamentos", desc: "Não são seguidos. Cadastre o endereço final." },
-                { name: "Repetidos", desc: "O mesmo evento pode chegar mais de uma vez. Use o X-VetzPay-Delivery para ignorar o que você já tratou." },
+                { name: "Repetidos", desc: "O mesmo evento pode chegar mais de uma vez. Use o X-CoinPag-Delivery para ignorar o que você já tratou." },
                 { name: "Ordem", desc: "A ordem de chegada pode variar, principalmente quando há nova tentativa. Use o created_at do evento para decidir." },
               ]} />
             </Sub>
