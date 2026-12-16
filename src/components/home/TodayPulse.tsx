@@ -49,7 +49,7 @@ export function TodayPulse(p: TodayPulseProps) {
               </span>
             </div>
 
-            <div className="vzs-h-push pt-5">
+            <div className="vzs-h-push flex flex-1 flex-col pt-5">
               <div className="vzs-h-bars" role="img" aria-label={empty ? "Sem vendas hoje" : "Vendas por hora de hoje"}>
                 {p.hours.map((h, i) => {
                   const pct = max > 0 && h.revenue > 0 ? Math.max(10, Math.round((h.revenue / max) * 100)) : 0;

@@ -135,7 +135,7 @@ function Panel({ onClose }: { onClose: () => void }) {
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-border/70">
           {showPinned && (
             <section aria-label="Avisos da equipe" className="space-y-2.5 px-4 pb-1 pt-4">
-              <p className="vzs-mono-label px-1">ficam aqui até você confirmar</p>
+              <p className="vzs-mono-label px-1">Ficam aqui até você confirmar</p>
               {pinnedList.map((n) => (
                 <PinnedNotice key={n.id} compact notice={n} busy={ackId === n.id} error={ackError?.id === n.id ? ackError.text : null}
                   onAck={() => void ack(n)} onOpen={(path) => { onClose(); navigate(path); }} />
