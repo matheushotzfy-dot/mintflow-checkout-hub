@@ -1,0 +1,138 @@
+import { usePrivacyMode } from "@/hooks/usePrivacyMode";
+import { useCallback, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { differenceInDays, format } from "date-fns";
+import { ptBR } from "date-fns/locale";
+import { CalendarDays, ChevronDown, FileCheck2, PackageSearch } from "lucide-react";
+import { toast } from "sonner";
+import type { Tables } from "@/integrations/supabase/types";
+import { useProfile } from "@/hooks/useProfile";
+import { useKycStatus } from "@/hooks/useKycStatus";
+import { useDashboardStats, useLedgerBalance, useProducts, useTransactions, type DashboardBucket } from "@/hooks/useQueryData";
+import { PeriodPicker } from "@/components/PeriodPicker";
+import { buildPeriod, periodLabel, type PeriodValue } from "@/components/period/periodMeta";
+import { TransactionDetailPanel } from "@/components/transactions/TransactionDetailPanel";
+import { SellerOnboarding } from "@/components/dashboard/SellerOnboarding";
+import { Seo } from "@/components/Seo";
+import { HomeView } from "@/components/home/HomeView";
+import { saoPauloHour } from "@/components/home/time";
+import type { SalesPoint } from "@/components/home/RevenueChart";
+import type { PendingTask } from "@/components/home/PendingTasks";
+import { buildSeries } from "@/components/home/series";
+import { PixChargeDialog } from "@/features/pix-charge/PixChargeDialog";
+
+const rate = (a: number, t: number) => (t > 0 ? Math.round((a / t) * 100) : 0);
+export default function Dashboard() {
+  const navigate = useNavigate();
+  const { profile } = useProfile();
+  const kyc = useKycStatus();
+  const privacy = usePrivacyMode();
+  const [period, setPeriod] = useState<PeriodValue>(() => buildPeriod("30d"));
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [detail, setDetail] = useState<Tables<"transactions"> | null>(null);
+  const [pixOpen, setPixOpen] = useState(false);
+
+  const { start, end, bucket } = useMemo(() => {
+    const s = new Date(period.from); s.setHours(0, 0, 0, 0);
+    const e = new Date(period.to); e.setHours(23, 59, 59, 999);
+    const span = differenceInDays(e, s) + 1;
+    return { start: s, end: e, bucket: (span <= 1 ? "hour" : span > 60 ? "month" : "day") as DashboardBucket };
+  }, [period]);
+  const today = useMemo(() => { const s = new Date(); s.setHours(0, 0, 0, 0); const e = new Date(); e.setHours(23, 59, 59, 999); return { s, e }; }, []);
+
+  const { data: stats, isPending: statsLoading, isError: statsError, refetch } = useDashboardStats(start, end, bucket);
+  const { data: todayStats, isPending: todayPending, isError: todayError, refetch: refetchToday } = useDashboardStats(today.s, today.e, "hour");
+  const { data: balance = 0 } = useLedgerBalance();
+  const { data: txs = [], isPending: txLoading } = useTransactions(12);
+  const { data: products = [] } = useProducts();
+
+  const productNames = useMemo(() => Object.fromEntries((products as Array<{ id: string; name: string | null }>).map((p) => [p.id, p.name || "Produto"])), [products]);
+  const series = useMemo(() => buildSeries(stats?.series ?? [], start, end, bucket), [stats, start, end, bucket]);
+
+  const cur = stats?.current;
+  const revenue = Number(cur?.revenue ?? 0);
+  const prev = Number(stats?.previous?.revenue ?? 0);
+  const trend = prev > 0 ? Math.round(((revenue - prev) / prev) * 100) : undefined;
+  const approved = Number(cur?.approved_count ?? 0);
+
+  const locked = !kyc.approved;
+  const guard = useCallback((to: string) => {
+    if (locked) { toast.warning("Conclua a verificação da conta para liberar esta função."); navigate("/perfil?tab=identidade&scrollTo=kyc"); return; }
+    navigate(to);
+  }, [locked, navigate]);
+
+  const tasks: PendingTask[] = [];
+  const inReview = (products as Array<{ status?: string }>).filter((p) => p.status === "pending_review").length;
+  if (inReview > 0) tasks.push({ id: "review", title: `${inReview} ${inReview === 1 ? "produto em análise" : "produtos em análise"}`, desc: "Nossa equipe está revisando", icon: PackageSearch, tone: "info", onClick: () => navigate("/vendas/produtos") });
+  if (kyc.approved && products.length === 0) tasks.push({ id: "first", title: "Crie seu primeiro produto", desc: "Leva poucos minutos", icon: FileCheck2, tone: "info", onClick: () => navigate("/vendas/produtos") });
+
+
+  const todayHours = useMemo(() => buildSeries(todayStats?.series ?? [], today.s, today.e, "hour"), [todayStats, today]);
+  const total = Number(cur?.total_count ?? 0);
+  const firstName = (profile?.full_name || "").split(" ")[0] || "Seller";
+
+  return (
+    <>
+      <Seo title="Início | Vemprapay" description="Saldo, vendas e extrato da sua conta Vemprapay." path="/dashboard" noindex />
+      <HomeView
+        firstName={firstName}
+        alert={statsError && (
+          <div role="alert" className="flex items-center justify-between gap-3 rounded-2xl border border-destructive/40 bg-destructive/5 px-4 py-3 text-[13px] text-destructive">
+            <span className="font-semibold">Não foi possível carregar seus números.</span>
+            <button onClick={() => refetch()} className="rounded-full border border-destructive/50 px-3.5 py-1 font-bold transition-colors hover:bg-destructive/10">Tentar novamente</button>
+          </div>
+        )}
+        banner={<SellerOnboarding />}
+        hero={{
+          available: balance,
+          pending: Number(stats?.global?.pending_balance ?? 0),
+          disputed: Number(stats?.global?.disputed_amount ?? 0),
+          trend,
+          hidden: privacy.hidden,
+          onTogglePrivacy: privacy.toggle,
+          onPix: () => { if (locked) guard("/vendas/link-pagamento"); else setPixOpen(true); },
+          onWithdraw: () => guard("/financeiro/saques"),
+          onMore: () => navigate("/integracoes"),
+        }}
+        today={{
+          revenue: Number(todayStats?.current?.revenue ?? 0),
+          orders: Number(todayStats?.current?.approved_count ?? 0),
+          hours: todayHours,
+          nowHour: saoPauloHour(),
+          hidden: privacy.hidden,
+          loading: todayPending,
+          error: todayError && !todayStats,
+          onRetry: () => { void refetchToday(); },
+          onCreateLink: () => guard("/vendas/link-pagamento"),
+        }}
+        tasks={tasks}
+        chart={{
+          data: series, bucket, hidden: privacy.hidden, loading: statsLoading,
+          action: (
+            <PeriodPicker open={pickerOpen} onOpenChange={setPickerOpen} value={period} onChange={setPeriod} align="end" side="bottom"
+              trigger={<button className="vp-chip" aria-label={`Período: ${periodLabel(period)}. Escolher outro`}><CalendarDays className="h-4 w-4 text-muted-foreground" />{periodLabel(period)}<ChevronDown className="h-4 w-4 text-muted-foreground" /></button>} />
+          ),
+        }}
+        performance={{
+          conversion: rate(approved, total),
+          pixRate: rate(Number(cur?.pix_approved ?? 0), Number(cur?.pix_total ?? 0)),
+          cardRate: rate(Number(cur?.card_approved ?? 0), Number(cur?.card_total ?? 0)),
+          ticket: approved > 0 ? revenue / approved : 0,
+          orders: approved,
+          attempts: total,
+          hasData: total > 0,
+          hidden: privacy.hidden,
+          loading: statsLoading,
+        }}
+        statement={{ items: txs, products: productNames, hidden: privacy.hidden, loading: txLoading, onOpen: setDetail, onCreateLink: () => guard("/vendas/link-pagamento") }}
+      />
+
+      <TransactionDetailPanel tx={detail} products={productNames} onClose={() => setDetail(null)} variant="seller" />
+      <PixChargeDialog
+        open={pixOpen}
+        onOpenChange={setPixOpen}
+        onCreateLink={() => guard("/vendas/link-pagamento")}
+      />
+    </>
+  );
+}
