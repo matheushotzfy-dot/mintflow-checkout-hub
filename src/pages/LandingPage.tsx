@@ -1,5 +1,5 @@
 /**
- * LandingPage — página pública da VetzPay (identidade clara, a mesma do painel).
+ * LandingPage — página pública da CoinPag (identidade clara, a mesma do painel).
  * Apresentacional: sem consultas ao banco. Escrita como ficha do produto: o topo diz o que é, cinco capítulos seguem
  * o caminho de uma venda (cobrar, entregar, dividir, sacar, avisar) e cada um traz as regras e uma peça do painel.
  * Só afirma o que o produto faz hoje: nada de taxa de aprovação, prazo de saque ou número que o painel não prove.
@@ -41,7 +41,7 @@ export default function LandingPage() {
     <div id="topo" className="vp-site lp lp-world lp-on-green lp-premium min-h-dvh">
       <Sky />
       <Seo
-        title="VetzPay: gateway de pagamentos para produtos digitais"
+        title="CoinPag: gateway de pagamentos para produtos digitais"
         description="Checkout com Pix, cartão e boleto, área de membros, divisão com coprodutor e afiliado e saque por Pix. Sem mensalidade: a cobrança é por venda aprovada e por saque."
         path="/"
         jsonLd={FAQ_JSONLD}

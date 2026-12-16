@@ -14,7 +14,7 @@ describe("origens de desenvolvimento", () => {
   it("sem a variável, tudo segue como sempre foi (Lovable e localhost entram)", () => {
     withEnv({});
     expect(devOriginsAllowed()).toBe(true);
-    expect(isAllowedOrigin("https://vetzpay.com.br")).toBe(true);
+    expect(isAllowedOrigin("https://coinpag.com.br")).toBe(true);
     expect(isAllowedOrigin("http://localhost:8080")).toBe(true);
     expect(isAllowedOrigin("https://biz-blossom-gate.lovable.app")).toBe(true);
     expect(isAllowedOrigin(`https://id-preview--${PROJECT}.lovable.app`)).toBe(true);
@@ -26,7 +26,7 @@ describe("origens de desenvolvimento", () => {
     expect(devOriginsAllowed()).toBe(false);
     expect(isAllowedOrigin("https://exemplo.com.br")).toBe(true);
     expect(isAllowedOrigin("https://www.exemplo.com.br")).toBe(true);
-    expect(isAllowedOrigin("https://vetzpay.com.br")).toBe(true);
+    expect(isAllowedOrigin("https://coinpag.com.br")).toBe(true);
     expect(isAllowedOrigin("http://localhost:8080")).toBe(false);
     expect(isAllowedOrigin("https://biz-blossom-gate.lovable.app")).toBe(false);
     expect(isAllowedOrigin(`https://id-preview--${PROJECT}.lovable.app`)).toBe(false);

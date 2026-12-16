@@ -97,12 +97,12 @@ export const APPS: AppDef[] = [
   {
     id: "activecampaign", name: "ActiveCampaign", desc: "Contatos e tags de e-mail marketing", category: "Marketing", logo: activecampaignLogo, comingSoon: true,
     events: E("Purchase", "InitiateCheckout", "Refund", "Chargeback"),
-    help: "Cria o contato e aplica uma tag para cada evento, como vetzpay_purchase.",
+    help: "Cria o contato e aplica uma tag para cada evento, como coinpag_purchase.",
     fields: [
       { key: "api_key", target: "api_key", kind: "secret", label: "Chave da API", placeholder: "Cole sua chave", required: true, help: "ActiveCampaign, Settings, Developer, API Key" },
       { key: "api_url", target: "api_url", kind: "url", label: "URL da conta", placeholder: "https://suaconta.api-us1.com", required: true, help: "ActiveCampaign, Settings, Developer, URL" },
     ],
-    test: confirmTest("ActiveCampaign", "Cria o contato teste@vetzpay.com e aplica a tag vetzpay_purchase."),
+    test: confirmTest("ActiveCampaign", "Cria o contato teste@coinpag.com e aplica a tag coinpag_purchase."),
   },
   {
     id: "notazz", name: "Notazz", desc: "Emissão automática de nota fiscal", category: "Fiscal", logo: notazzLogo, events: E("Purchase", "Refund", "Chargeback"),
@@ -121,7 +121,7 @@ export const APPS: AppDef[] = [
       { key: "api_key", target: "api_key", kind: "secret", label: "Chave da API", placeholder: "Cole sua chave", required: true, help: "TheMembers, Integrações, API" },
       { key: "api_url", target: "api_url", kind: "url", label: "URL da API", placeholder: "https://api.themembers.com.br", required: false, help: "Deixe em branco para usar o endereço padrão." },
     ],
-    test: confirmTest("TheMembers", "Registra uma venda de teste para teste@vetzpay.com."),
+    test: confirmTest("TheMembers", "Registra uma venda de teste para teste@coinpag.com."),
   },
   {
     id: "spedy", name: "Spedy", desc: "Emissão automática de nota fiscal", category: "Fiscal", logo: spedyLogo, events: E("Purchase", "Refund", "Chargeback"),
@@ -140,7 +140,7 @@ export const APPS: AppDef[] = [
       { key: "api_key", target: "api_key", kind: "secret", label: "Chave da API", placeholder: "Cole sua chave", required: true, help: "Astron, Configurações, Integrações, API Key" },
       { key: "product_external_id", target: "config", kind: "text", label: "ID do produto na Astron", placeholder: "Opcional", required: false, help: "Sem isso, usamos o ID do produto daqui." },
     ],
-    test: confirmTest("Astron", "Registra uma matrícula de teste para teste@vetzpay.com."),
+    test: confirmTest("Astron", "Registra uma matrícula de teste para teste@coinpag.com."),
   },
   {
     id: "memberkit", name: "MemberKit", desc: "Gestão de assinantes e turmas", category: "Membros", logo: memberkitLogo, comingSoon: true, events: MEMBERS,
@@ -149,7 +149,7 @@ export const APPS: AppDef[] = [
       { key: "api_key", target: "api_key", kind: "secret", label: "Chave da API", placeholder: "Cole sua chave", required: true, help: "MemberKit, Configurações, API" },
       { key: "classroom_id", target: "config", kind: "text", label: "ID da turma", placeholder: "Recomendado", required: false, help: "Indica em qual turma o aluno entra." },
     ],
-    test: confirmTest("MemberKit", "Registra um assinante de teste, teste@vetzpay.com."),
+    test: confirmTest("MemberKit", "Registra um assinante de teste, teste@coinpag.com."),
   },
   {
     id: "smsfunnel", name: "SMSFunnel", desc: "SMS automático para o cliente", category: "Comunicação", logo: smsfunnelLogo, comingSoon: true,
@@ -175,7 +175,7 @@ export const APPS: AppDef[] = [
       { key: "api_key", target: "api_key", kind: "secret", label: "Chave da API", placeholder: "Cole sua chave", required: true, help: "Cademi, Integrações, API" },
       { key: "course_id", target: "config", kind: "text", label: "ID do curso", placeholder: "Recomendado", required: false, help: "Indica em qual curso o aluno entra." },
     ],
-    test: confirmTest("Cademi", "Registra uma matrícula de teste para teste@vetzpay.com."),
+    test: confirmTest("Cademi", "Registra uma matrícula de teste para teste@coinpag.com."),
   },
   { id: "webhooks", name: "Webhooks", desc: "Receba os eventos em qualquer sistema", category: "Avançado", logo: webhooksLogo, fields: [], events: [], help: "Envia cada evento assinado para a URL do seu servidor." },
 ];

@@ -155,7 +155,7 @@ export default function Cupons() {
 
   return (
     <div className="vp-fade space-y-5 pb-6 md:space-y-6">
-      <Seo title="Cupons | VetzPay" description="Códigos de desconto para o seu checkout." path="/vendas/cupons" noindex />
+      <Seo title="Cupons | CoinPag" description="Códigos de desconto para o seu checkout." path="/vendas/cupons" noindex />
 
       <SectionTabs section="growth" />
       <PageHead

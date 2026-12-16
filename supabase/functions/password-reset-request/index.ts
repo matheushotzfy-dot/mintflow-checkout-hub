@@ -17,8 +17,8 @@ const BodySchema = z.object({
 }).strict();
 
 const ALLOWED_REDIRECT_HOSTS = [
-  "vetzpay.com.br",
-  "www.vetzpay.com.br",
+  "coinpag.com.br",
+  "www.coinpag.com.br",
 ];
 // Desenvolvimento e Lovable: só com ALLOW_DEV_ORIGINS ligado (o padrão; em servidor próprio fica desligado).
 const DEV_REDIRECT_HOSTS = [

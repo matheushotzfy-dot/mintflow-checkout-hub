@@ -8,7 +8,7 @@ import { RETRY_PLAN } from "./webhookMeta";
 export const VERIFY_SNIPPET = `import crypto from "node:crypto";
 
 // rawBody: o corpo exatamente como chegou, antes de virar objeto
-export function isFromVetzPay(rawBody, signatureHeader, secret) {
+export function isFromCoinPag(rawBody, signatureHeader, secret) {
   const parts = Object.fromEntries(signatureHeader.split(",").map((p) => p.split("=")));
   const expected = crypto.createHmac("sha256", secret).update(\`\${parts.t}.\${rawBody}\`).digest("hex");
   const fresh = Math.abs(Date.now() / 1000 - Number(parts.t)) < 300;
@@ -18,10 +18,10 @@ export function isFromVetzPay(rawBody, signatureHeader, secret) {
 }`;
 
 const HEADERS: Array<[string, string]> = [
-  ["X-VetzPay-Signature", "t=<hora>,v1=<assinatura>"],
-  ["X-VetzPay-Event", "Nome do evento, como payment.approved"],
-  ["X-VetzPay-Delivery", "ID da entrega, igual em todas as tentativas"],
-  ["X-VetzPay-Timestamp", "Hora do envio em segundos"],
+  ["X-CoinPag-Signature", "t=<hora>,v1=<assinatura>"],
+  ["X-CoinPag-Event", "Nome do evento, como payment.approved"],
+  ["X-CoinPag-Delivery", "ID da entrega, igual em todas as tentativas"],
+  ["X-CoinPag-Timestamp", "Hora do envio em segundos"],
 ];
 
 export function SignatureGuide({ flat = false }: { flat?: boolean } = {}) {

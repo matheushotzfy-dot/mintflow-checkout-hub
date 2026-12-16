@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { VetzPayLogo } from "@/components/VetzPayLogo";
+import { CoinPagLogo } from "@/components/CoinPagLogo";
 import { useTheme } from "@/hooks/useTheme";
 import {
   describeLoginFailure,
@@ -164,14 +164,14 @@ export default function AdminLogin() {
   return (
     <div className="admin-frame eq-login vp-seller-shell flex min-h-[100dvh] flex-col">
       <Helmet>
-        <title>Administração, VetzPay</title>
+        <title>Administração, CoinPag</title>
         <meta name="robots" content="noindex,nofollow" />
       </Helmet>
 
       <header className="flex items-center justify-between px-5 py-4 sm:px-8 sm:py-5">
         <div className="flex items-center gap-3">
-          <VetzPayLogo size={34} />
-          <span className="font-heading text-[20px] font-extrabold tracking-[-0.04em] text-foreground">vetz<span className="text-primary">pay</span></span>
+          <CoinPagLogo size={34} />
+          <span className="font-heading text-[20px] font-extrabold tracking-[-0.04em] text-foreground">coin<span className="text-primary">pag</span></span>
           <span className="eq-tag">admin</span>
         </div>
         <button

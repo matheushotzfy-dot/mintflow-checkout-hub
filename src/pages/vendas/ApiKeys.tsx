@@ -1,5 +1,5 @@
 /**
- * Credenciais de API: chaves para o sistema do vendedor falar com a VetzPay.
+ * Credenciais de API: chaves para o sistema do vendedor falar com a CoinPag.
  * A chave secreta nasce na edge function `generate-api-key` e só aparece uma vez; o banco guarda o hash.
  * Pausar é reversível. Revogar é permanente (o banco recusa reativar) e exige confirmação.
  * Trocar cria uma chave nova com a antiga ainda valendo; só depois de o vendedor trocar no sistema dele é que revoga.
@@ -118,11 +118,11 @@ export default function ApiKeys() {
 
   return (
     <div className="vp-fade space-y-5 pb-6 md:space-y-6">
-      <Seo title="Credenciais de API | VetzPay" description="Crie e gerencie as chaves que conectam o seu sistema à VetzPay." path="/integracoes?tab=keys" noindex />
+      <Seo title="Credenciais de API | CoinPag" description="Crie e gerencie as chaves que conectam o seu sistema à CoinPag." path="/integracoes?tab=keys" noindex />
 
       <PageHead
         title="Credenciais de API"
-        subtitle="As chaves que o seu sistema usa para falar com a VetzPay."
+        subtitle="As chaves que o seu sistema usa para falar com a CoinPag."
         actions={
           <>
             <Link to="/integracoes?tab=api" className="vp-ghost"><BookOpenText className="h-[18px] w-[18px]" />Documentação</Link>

@@ -26,4 +26,4 @@ Disallow: /admin
 Disallow: /manager
 Disallow: /financeiro
 
-Sitemap: https://vetzpay.com.br/sitemap.xml
+Sitemap: https://coinpag.com.br/sitemap.xml

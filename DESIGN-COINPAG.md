@@ -1,16 +1,16 @@
-# VetzPay: guia visual (vale para todas as telas)
+# CoinPag: guia visual (vale para todas as telas)
 
-A VetzPay é uma gateway com foco em **API Pix**. O visual não pode lembrar em nada a versão anterior (Vemprapay verde, menu lateral branco de 272px, tudo em pílula, cartão verde com guilloché). Layout novo de verdade, não só cor trocada.
+A CoinPag é uma gateway com foco em **API Pix**. O visual não pode lembrar em nada a versão anterior (Vemprapay verde, menu lateral branco de 272px, tudo em pílula, cartão verde com guilloché). Layout novo de verdade, não só cor trocada.
 
 ## Identidade
 - **Escuro por padrão** (`html.vp-noir` / `.dark`). O claro existe e precisa funcionar, mas o escuro é a vitrine.
-- Tokens já definidos no fim de `src/index.css` (bloco "VETZPAY: identidade final"). Use SEMPRE os tokens (`hsl(var(--primary))`, `--card`, `--border`, `--muted-foreground`, `--vz-cyan`, `--success`...), nunca cor fixa de tema escuro.
+- Tokens já definidos no fim de `src/index.css` (bloco "COINPAG: identidade final"). Use SEMPRE os tokens (`hsl(var(--primary))`, `--card`, `--border`, `--muted-foreground`, `--vz-cyan`, `--success`...), nunca cor fixa de tema escuro.
   - Fundo escuro `#0B0B14`, cartões `--card`, linhas `--border` (1px).
   - **Violeta** (`--primary`, #7C5CFF no escuro) = ação principal, item ativo, marca.
   - **Ciano** (`--vz-cyan`) = só Pix, API, "ao vivo", código. Pouco.
   - **Verde** (`--success`) = só status pago/aprovado. Nunca como cor de marca.
 - Fonte: **Geist** em tudo; **Geist Mono** para código, IDs, chaves, endpoints, payloads e rótulos técnicos pequenos. Dinheiro em Geist com `tabular-nums`.
-- Logo: `src/components/VetzPayLogo.tsx` (`<VetzPayLogo size={28} />`, `withWordmark`).
+- Logo: `src/components/CoinPagLogo.tsx` (`<CoinPagLogo size={28} />`, `withWordmark`).
 
 ## Linguagem de forma (o oposto da antiga)
 - Raios: cartões/painéis **14px**, botões e campos **10px**, chips pequenos 6–8px. **Sem pílula** (rounded-full) em botão, filtro ou campo. Pílula só em avatar/ponto de status.

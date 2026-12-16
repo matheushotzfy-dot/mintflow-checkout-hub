@@ -21,7 +21,7 @@ const SAMPLE = [
 export const LANDING_VERIFY = `import crypto from "node:crypto";
 
 // rawBody: o corpo exatamente como chegou, antes de virar objeto
-export function isFromVetzPay(rawBody, signatureHeader, secret) {
+export function isFromCoinPag(rawBody, signatureHeader, secret) {
   const parts = Object.fromEntries(signatureHeader.split(",").map((p) => p.split("=")));
   const expected = crypto.createHmac("sha256", secret).update(\`\${parts.t}.\${rawBody}\`).digest("hex");
   const fresh = Math.abs(Date.now() / 1000 - Number(parts.t)) < 300;
@@ -98,8 +98,8 @@ export function CodePanel() {
         <pre tabIndex={0} aria-label="Cabeçalhos e corpo do webhook de pagamento aprovado">
           <code>
             <span className="m">POST seu-servidor.com.br/webhooks</span>{"\n"}
-            <span className="m">X-VetzPay-Event: </span><span className="s">payment.approved</span>{"\n"}
-            <span className="m">X-VetzPay-Signature: </span><span className="s">t=1764019832,v1=9f2c…e41a</span>{"\n"}
+            <span className="m">X-CoinPag-Event: </span><span className="s">payment.approved</span>{"\n"}
+            <span className="m">X-CoinPag-Signature: </span><span className="s">t=1764019832,v1=9f2c…e41a</span>{"\n"}
             {"\n"}
             {SAMPLE.map((l, i) => <span key={i}><Tint line={l} />{"\n"}</span>)}
           </code>

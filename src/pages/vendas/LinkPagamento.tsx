@@ -116,7 +116,7 @@ export default function LinkPagamento() {
 
   return (
     <div className="vp-fade space-y-5 pb-6 md:space-y-6">
-      <Seo title="Links de Pagamento | VetzPay" description="Crie e gerencie links de pagamento avulsos." path="/vendas/link-pagamento" noindex />
+      <Seo title="Links de Pagamento | CoinPag" description="Crie e gerencie links de pagamento avulsos." path="/vendas/link-pagamento" noindex />
       {confirmDialog}
       <PaymentLinkDialog open={dialogOpen} busy={busy} permissions={permissions} editing={editing} onOpenChange={(open) => { setDialogOpen(open); if (!open) setEditing(null); }} onSubmit={save} />
 

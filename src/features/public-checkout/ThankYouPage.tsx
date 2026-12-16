@@ -27,7 +27,7 @@ function Summary({ summary }: { summary: PurchaseSummary }) {
 function State({ icon, tone, title, text, children }: { icon: React.ReactNode; tone?: "ok" | "error"; title: string; text: string; children?: React.ReactNode }) {
   return (
     <CheckoutShell mode="gray">
-      <Seo title={`${title} · VetzPay`} description="Resumo da sua compra." path="/obrigado" noindex />
+      <Seo title={`${title} · CoinPag`} description="Resumo da sua compra." path="/obrigado" noindex />
       <StatePanel icon={icon} tone={tone} title={title} text={text}>{children}</StatePanel>
       <CheckoutFoot />
     </CheckoutShell>

@@ -8,7 +8,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, RefreshCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Seo } from "@/components/Seo";
-import { VetzPayLogo } from "@/components/VetzPayLogo";
+import { CoinPagLogo } from "@/components/CoinPagLogo";
 import { parsePauses } from "@/hooks/usePlatformPauses";
 import { defaultCheckoutProcessor } from "@/features/public-checkout/processor";
 import { HEALTH_LABEL, buildRows, summarize, type Health, type Probe, type StatusInput } from "@/features/status/statusModel";
@@ -97,11 +97,11 @@ export default function StatusPage() {
 
   return (
     <div className="vp-site lp min-h-dvh bg-background text-foreground">
-      <Seo title="Status dos serviços — VetzPay" description="Veja agora se o painel, o login, os pagamentos e os saques da VetzPay estão funcionando." path="/status" />
+      <Seo title="Status dos serviços — CoinPag" description="Veja agora se o painel, o login, os pagamentos e os saques da CoinPag estão funcionando." path="/status" />
       <header className="mx-auto flex h-16 max-w-[760px] items-center justify-between px-5 sm:px-8">
-        <Link to="/" className="flex items-center gap-2.5 no-underline" aria-label="VetzPay, página inicial">
-          <VetzPayLogo size={30} />
-          <span className="text-[18px] font-extrabold tracking-[-0.035em] text-foreground">vetz<span className="text-primary">pay</span></span>
+        <Link to="/" className="flex items-center gap-2.5 no-underline" aria-label="CoinPag, página inicial">
+          <CoinPagLogo size={30} />
+          <span className="text-[18px] font-extrabold tracking-[-0.035em] text-foreground">coin<span className="text-primary">pag</span></span>
         </Link>
         <button type="button" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/"))} className="lp-btn lp-btn-sm lp-btn-text">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Voltar

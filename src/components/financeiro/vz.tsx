@@ -3,7 +3,7 @@ import { AlertTriangle, ChevronLeft, ChevronRight, Eye, EyeOff, Info, Search } f
 import "@/styles/vz-financeiro.css";
 
 /**
- * Peças do Financeiro da VetzPay (prefixo `vzf-`, estilo em `src/styles/vz-financeiro.css`).
+ * Peças do Financeiro da CoinPag (prefixo `vzf-`, estilo em `src/styles/vz-financeiro.css`).
  * Só apresentação: quem usa decide dados e regras.
  */
 

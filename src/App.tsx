@@ -90,7 +90,7 @@ const queryClient = new QueryClient({
 const persister = typeof window !== "undefined"
   ? createSyncStoragePersister({
       storage: window.localStorage,
-      key: "vetzpay-query-cache",
+      key: "coinpag-query-cache",
       throttleTime: 1000,
     })
   : undefined;

@@ -23,7 +23,7 @@ describe("UTMify", () => {
     expect(r.method).toBe("POST");
     expect(r.headers["x-api-token"]).toBe("tok");
     expect(r.json).toMatchObject({
-      orderId: "tx-1", platform: "VetzPay", paymentMethod: "pix", status: "paid",
+      orderId: "tx-1", platform: "CoinPag", paymentMethod: "pix", status: "paid",
       createdAt: "2026-12-04 10:00:00", approvedDate: "2026-12-04 10:02:03", refundedAt: null, isTest: false,
       customer: { name: "Marina Alves", email: "marina@exemplo.com", phone: "44999990000", document: "12345678909", country: "BR", ip: "200.1.2.3" },
       products: [{ id: "p-1", name: "Método Escala 10x", quantity: 1, priceInCents: 29700 }],

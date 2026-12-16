@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import AdminDateBar from "@/pages/admin/AdminDateBar";
 import { ROLE_LABEL, firstName, parsePortfolio, staffError, type Portfolio, type SectionId } from "./staffPanelModel";
 import { useAuth } from "@/hooks/useAuth";
-import { VetzPayLogo } from "@/components/VetzPayLogo";
+import { CoinPagLogo } from "@/components/CoinPagLogo";
 import { PlatformScopeProvider } from "./scope";
 import { PortfolioSection } from "./PortfolioSection";
 import { SellersSection } from "./SellersSection";
@@ -138,8 +138,8 @@ export default function StaffPanel() {
         )}
       >
         <div className="flex h-[84px] shrink-0 items-center gap-3 pl-5 pr-4">
-          <VetzPayLogo size={36} />
-          <span className="font-heading text-[21px] font-extrabold tracking-[-0.04em] text-foreground">vetz<span className="text-primary">pay</span></span>
+          <CoinPagLogo size={36} />
+          <span className="font-heading text-[21px] font-extrabold tracking-[-0.04em] text-foreground">coin<span className="text-primary">pag</span></span>
           <span className="adm-rail-tag max-xl:hidden">equipe</span>
           <button onClick={() => setMenuOpen(false)} aria-label="Fechar menu" className="vp-orb ml-auto !h-9 !w-9 xl:!hidden"><X className="h-4 w-4" /></button>
         </div>
