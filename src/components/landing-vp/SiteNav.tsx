@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { VetzPayLogo } from "@/components/VetzPayLogo";
 import { NAV_LINKS } from "./landingData";
@@ -7,10 +8,7 @@ export interface SiteNavProps { onLogin: () => void; onSignup: () => void }
 
 const SECTION_IDS = NAV_LINKS.map((l) => l.href.slice(1));
 
-/**
- * Seção que está no meio da tela. `#seguranca` fica dentro de `#integracao`: quando as duas cruzam a faixa,
- * vale a última da lista do menu (a mais interna).
- */
+/** Seção que está no meio da tela, para marcar o item do menu com `aria-current`. */
 function useActiveSection(): string | null {
   const [active, setActive] = useState<string | null>(null);
   useEffect(() => {
@@ -26,6 +24,15 @@ function useActiveSection(): string | null {
   return active;
 }
 
+export function Wordmark() {
+  return (
+    <span className="vzl-brand">
+      <VetzPayLogo size={26} />
+      <span className="vzl-wordmark">vetz<b>pay</b></span>
+    </span>
+  );
+}
+
 export function SiteNav({ onLogin, onSignup }: SiteNavProps) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -34,82 +41,76 @@ export function SiteNav({ onLogin, onSignup }: SiteNavProps) {
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Menu do celular: trava a rolagem da página, fecha com Esc (o foco volta ao botão) e ao passar para a largura do computador.
+  // Menu do celular: trava a rolagem, fecha com Esc (o foco volta ao botão) e ao passar para a largura do computador.
   useEffect(() => {
     if (!open) return undefined;
     const root = document.documentElement;
-    root.classList.add("lp-menu-open");
+    root.classList.add("vzl-menu-open");
     menuRef.current?.querySelector<HTMLElement>("a, button")?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       setOpen(false);
       toggleRef.current?.focus();
     };
-    const wide = window.matchMedia?.("(min-width: 1280px)");
+    const wide = window.matchMedia?.("(min-width: 1024px)");
     const onWide = () => { if (wide?.matches) setOpen(false); };
     window.addEventListener("keydown", onKey);
     wide?.addEventListener?.("change", onWide);
     return () => {
-      root.classList.remove("lp-menu-open");
+      root.classList.remove("vzl-menu-open");
       window.removeEventListener("keydown", onKey);
       wide?.removeEventListener?.("change", onWide);
     };
   }, [open]);
 
   return (
-    <header className="lp-nav" data-top={!scrolled && !open ? "" : undefined} data-open={open ? "" : undefined}>
-      <a href="#conteudo" className="lp-skip">Pular para o conteúdo</a>
-      <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-6 px-5 sm:px-8">
-        <a href="#topo" className="flex items-center gap-2.5 no-underline" aria-label="VetzPay, início">
-          <VetzPayLogo size={32} className="lp-logo" />
-          <span className="lp-wordmark">vetz<b>pay</b></span>
-        </a>
-        <nav className="hidden flex-1 items-center gap-7 pl-4 xl:flex" aria-label="Seções da página">
+    <header className="vzl-nav" data-scrolled={scrolled || open ? "" : undefined}>
+      <a href="#conteudo" className="vzl-skip">Pular para o conteúdo</a>
+      <div className="vzl-wrap vzl-nav-row">
+        <a href="#topo" className="vzl-nav-home" aria-label="VetzPay, início"><Wordmark /></a>
+        <nav className="vzl-nav-links" aria-label="Seções da página">
           {NAV_LINKS.map((l) => (
-            <a key={l.href} href={l.href} className="lp-navlink" aria-current={active === l.href.slice(1) ? "location" : undefined}>{l.label}</a>
+            <a key={l.href} href={l.href} aria-current={active === l.href.slice(1) ? "location" : undefined}>{l.label}</a>
           ))}
+          <Link to="/documentacao">Documentação</Link>
         </nav>
-        <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
-          <button type="button" onClick={onLogin} className="lp-btn lp-btn-sm lp-btn-text lp-only-sm">Entrar</button>
-          <button type="button" onClick={onSignup} className="lp-btn lp-btn-sm">Abrir conta</button>
+        <div className="vzl-nav-end">
+          <button type="button" onClick={onLogin} className="vzl-btn vzl-btn-text vzl-hide-sm">Entrar</button>
+          <button type="button" onClick={onSignup} className="vzl-btn vzl-btn-sm">Abrir conta</button>
           <button
             ref={toggleRef}
             type="button"
-            className="lp-menu-btn xl:hidden"
+            className="vzl-menu-btn"
             aria-label={open ? "Fechar menu" : "Abrir menu"}
             aria-expanded={open}
-            aria-controls="lp-menu"
+            aria-controls="vzl-menu"
             onClick={() => setOpen((v) => !v)}
           >
-            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {open ? <X className="h-[18px] w-[18px]" /> : <Menu className="h-[18px] w-[18px]" />}
           </button>
         </div>
       </div>
       {open && (
         <>
-          <div className="lp-menu-scrim xl:hidden" aria-hidden="true" onClick={() => setOpen(false)} />
-          <div id="lp-menu" ref={menuRef} className="lp-menu xl:hidden">
-            <nav className="mx-auto flex max-w-[1200px] flex-col px-5 pb-6 pt-1 sm:px-8" aria-label="Seções da página">
+          <div className="vzl-menu-scrim" onClick={() => setOpen(false)} />
+          <div id="vzl-menu" ref={menuRef} className="vzl-menu">
+            <nav className="vzl-wrap" aria-label="Seções da página">
               {NAV_LINKS.map((l) => (
-                <a
-                  key={l.href}
-                  href={l.href}
-                  onClick={() => setOpen(false)}
-                  aria-current={active === l.href.slice(1) ? "location" : undefined}
-                  className="lp-menu-link"
-                >
+                <a key={l.href} href={l.href} onClick={() => setOpen(false)} aria-current={active === l.href.slice(1) ? "location" : undefined}>
                   {l.label}
                 </a>
               ))}
-              <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
-                <button type="button" onClick={() => { setOpen(false); onSignup(); }} className="lp-btn">Abrir minha conta</button>
-                <button type="button" onClick={() => { setOpen(false); onLogin(); }} className="lp-link bg-transparent p-0 text-[16px]" style={{ border: 0, cursor: "pointer" }}>Já tenho conta</button>
+              <Link to="/documentacao" onClick={() => setOpen(false)}>Documentação</Link>
+              <Link to="/status" onClick={() => setOpen(false)}>Status</Link>
+              <div className="vzl-menu-actions">
+                <button type="button" onClick={() => { setOpen(false); onSignup(); }} className="vzl-btn">Abrir conta</button>
+                <button type="button" onClick={() => { setOpen(false); onLogin(); }} className="vzl-btn vzl-btn-ghost">Entrar</button>
               </div>
             </nav>
           </div>

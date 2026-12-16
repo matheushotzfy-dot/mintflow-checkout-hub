@@ -11,9 +11,10 @@
  * - Possibilidade de revogar/reconfigurar a qualquer momento
  */
 import { useEffect, useRef, useState } from "react";
-import { Cookie, Shield, BarChart3, Target, X, Check } from "lucide-react";
+import { Shield, BarChart3, Target, X, Check } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import "@/styles/vz-landing.css";
 
 const STORAGE_KEY = "vetzpay-cookie-consent-v1";
 
@@ -133,193 +134,95 @@ export function CookieConsent() {
     setManaging(false);
   };
 
+  if (!visible) return null;
+
   return (
-    <>
-      {visible && (
-        <>
-          {/* Backdrop apenas ao gerenciar */}
-          {managing && (
-            <div
-              aria-hidden="true"
-              onClick={() => setManaging(false)}
-              className="fixed inset-0 z-[90] bg-black/60 backdrop-blur-sm animate-in fade-in-0 duration-200"
-            />
+    <div className="vzl-ck">
+      {managing && <div className="vzl-ck-scrim" onClick={() => setManaging(false)} />}
+      <div className={cn("vzl-ck-dock", managing && "vzl-ck-dock-wide")}>
+        <div
+          ref={panelRef}
+          role={managing ? "dialog" : "region"}
+          aria-modal={managing ? true : undefined}
+          aria-labelledby="cookie-consent-title"
+          tabIndex={-1}
+          className="vzl-ck-panel animate-in fade-in-0 slide-in-from-bottom-2 duration-200 motion-reduce:animate-none"
+        >
+          {!managing ? (
+            <div className="vzl-ck-bar">
+              <div className="vzl-ck-text">
+                <p id="cookie-consent-title" className="vzl-ck-title">Sua privacidade importa</p>
+                <p className="vzl-ck-desc">
+                  Usamos cookies para operar a plataforma com segurança, medir desempenho e melhorar sua experiência, conforme a{" "}
+                  <Link to="/politica-de-privacidade" className="vzl-ck-link">Política de Privacidade</Link>
+                  {" "}e a LGPD (Lei nº 13.709/2018). Você pode aceitar, recusar ou personalizar.
+                </p>
+              </div>
+              <div className="vzl-ck-actions">
+                <button type="button" onClick={() => setManaging(true)} className="vzl-btn vzl-btn-sm vzl-btn-text">Gerenciar</button>
+                <button type="button" onClick={rejectAll} className="vzl-btn vzl-btn-sm vzl-btn-ghost">Recusar todos</button>
+                <button type="button" onClick={acceptAll} className="vzl-btn vzl-btn-sm">Aceitar todos</button>
+              </div>
+            </div>
+          ) : (
+            <div className="vzl-ck-manage">
+              <div className="vzl-ck-head">
+                <div>
+                  <p id="cookie-consent-title" className="vzl-ck-title vzl-ck-title-lg">Preferências de cookies</p>
+                  <p className="vzl-ck-desc">
+                    Escolha por categoria. Seu consentimento é registrado com data e hora, como pede o art. 8º da LGPD.
+                  </p>
+                </div>
+                <button type="button" onClick={() => setManaging(false)} className="vzl-ck-close" aria-label="Fechar">
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <ul className="vzl-ck-list">
+                {CATEGORIES.map((cat) => {
+                  const active = cat.locked ? true : prefs[cat.key as "analytics" | "marketing"];
+                  const Icon = cat.icon;
+                  return (
+                    <li key={cat.key}>
+                      <Icon className="vzl-ck-icon h-4 w-4" aria-hidden="true" />
+                      <div className="vzl-ck-text">
+                        <p className="vzl-ck-cat">
+                          {cat.title}
+                          {cat.locked && <span className="vzl-ck-always">Sempre ativo</span>}
+                        </p>
+                        <p className="vzl-ck-desc">{cat.desc}</p>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={cat.locked}
+                        onClick={() => setPrefs((p) => ({ ...p, [cat.key]: !p[cat.key as "analytics" | "marketing"] }))}
+                        aria-pressed={active}
+                        aria-label={`${cat.title}: ${active ? "ativado" : "desativado"}`}
+                        className="vzl-ck-switch rounded-full"
+                        data-on={active ? "" : undefined}
+                      >
+                        <span />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              <div className="vzl-ck-foot">
+                <p className="vzl-ck-desc">Você pode mudar a escolha a qualquer momento pelo rodapé do site.</p>
+                <div className="vzl-ck-actions">
+                  <button type="button" onClick={rejectAll} className="vzl-btn vzl-btn-sm vzl-btn-ghost">Recusar todos</button>
+                  <button type="button" onClick={savePartial} className="vzl-btn vzl-btn-sm">
+                    <Check className="h-4 w-4" aria-hidden="true" />
+                    Salvar preferências
+                  </button>
+                </div>
+              </div>
+            </div>
           )}
-
-          <div
-            className={cn(
-              "fixed z-[100] left-0 right-0 mx-auto bottom-4 sm:bottom-6 px-3 sm:px-4 pointer-events-none",
-              managing ? "max-w-2xl" : "max-w-3xl",
-            )}
-          >
-            <div
-              ref={panelRef}
-              role={managing ? "dialog" : "region"}
-              aria-modal={managing ? true : undefined}
-              aria-labelledby="cookie-consent-title"
-              tabIndex={-1}
-              className="pointer-events-auto w-full outline-none animate-in fade-in-0 slide-in-from-bottom-6 duration-300 motion-reduce:animate-none"
-            >
-            <div className="relative overflow-hidden rounded-2xl border border-sidebar-border/80 bg-background/95 backdrop-blur-2xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.5)]">
-              {/* subtle emerald accent */}
-              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-sidebar-primary/60 to-transparent" />
-
-              {!managing ? (
-                /* ---------- Banner compacto ---------- */
-                <div className="flex flex-col gap-4 p-5 sm:p-6 md:flex-row md:items-center md:gap-6">
-                  <div className="flex items-start gap-4 flex-1 min-w-0">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-sidebar-primary/25 bg-sidebar-primary/10 text-sidebar-primary">
-                      <Cookie className="h-5 w-5" strokeWidth={2.2} />
-                    </div>
-                    <div className="min-w-0">
-                      <p id="cookie-consent-title" className="font-display text-[14px] font-bold tracking-tight text-foreground">
-                        Sua privacidade importa
-                      </p>
-                      <p className="mt-1 text-[12.5px] leading-relaxed text-muted-foreground">
-                        Usamos cookies para operar a plataforma com segurança, medir desempenho e melhorar sua experiência, conforme a{" "}
-                        <Link to="/politica-de-privacidade" className="font-semibold text-sidebar-primary underline-offset-2 hover:underline">
-                          Política de Privacidade
-                        </Link>
-                        {" "}e a LGPD (Lei nº 13.709/2018). Você pode aceitar, recusar ou personalizar suas preferências.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:gap-2 md:shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => setManaging(true)}
-                      className="h-10 rounded-lg border border-sidebar-border bg-transparent px-4 text-[12.5px] font-semibold text-muted-foreground transition-colors hover:border-sidebar-primary/40 hover:text-foreground"
-                    >
-                      Gerenciar
-                    </button>
-                    <button
-                      type="button"
-                      onClick={rejectAll}
-                      className="h-10 rounded-lg border border-sidebar-border bg-transparent px-4 text-[12.5px] font-semibold text-foreground transition-colors hover:border-destructive/50 hover:bg-destructive/10 hover:text-destructive"
-                    >
-                      Recusar todos
-                    </button>
-                    <button
-                      type="button"
-                      onClick={acceptAll}
-                      className="h-10 rounded-lg bg-sidebar-primary px-5 text-[12.5px] font-bold text-sidebar-primary-foreground transition-colors hover:bg-sidebar-primary/90"
-                    >
-                      Aceitar todos
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                /* ---------- Gerenciador granular ---------- */
-                <div className="max-h-[85vh] overflow-y-auto p-5 sm:p-6">
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <p id="cookie-consent-title" className="font-display text-[16px] font-black tracking-tight text-foreground">
-                        Preferências de cookies
-                      </p>
-                      <p className="mt-1 text-[12.5px] leading-relaxed text-muted-foreground max-w-lg">
-                        Controle granular sobre cada categoria. Seu consentimento é registrado com data/hora conforme exige o art. 8º da LGPD.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setManaging(false)}
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-sidebar-border text-muted-foreground transition-colors hover:border-sidebar-primary/40 hover:text-foreground"
-                      aria-label="Fechar"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  </div>
-
-                  <div className="mt-5 space-y-2.5">
-                    {CATEGORIES.map((cat) => {
-                      const active = cat.locked ? true : prefs[cat.key as "analytics" | "marketing"];
-                      const Icon = cat.icon;
-                      return (
-                        <div
-                          key={cat.key}
-                          className={cn(
-                            "flex items-start gap-4 rounded-xl border p-4 transition-colors",
-                            active
-                              ? "border-sidebar-primary/30 bg-sidebar-primary/[0.04]"
-                              : "border-sidebar-border bg-sidebar-accent/20",
-                          )}
-                        >
-                          <div className={cn(
-                            "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border",
-                            active
-                              ? "border-sidebar-primary/30 bg-sidebar-primary/10 text-sidebar-primary"
-                              : "border-sidebar-border bg-background text-muted-foreground",
-                          )}>
-                            <Icon className="h-4 w-4" strokeWidth={2.2} />
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-2">
-                              <p className="text-[13px] font-bold text-foreground">{cat.title}</p>
-                              {cat.locked && (
-                                <span className="rounded border border-sidebar-border bg-sidebar-accent/60 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-muted-foreground">
-                                  Sempre ativo
-                                </span>
-                              )}
-                            </div>
-                            <p className="mt-1 text-[11.5px] leading-relaxed text-muted-foreground">{cat.desc}</p>
-                          </div>
-                          <button
-                            type="button"
-                            disabled={cat.locked}
-                            onClick={() => setPrefs((p) => ({ ...p, [cat.key]: !p[cat.key as "analytics" | "marketing"] }))}
-                            aria-pressed={active}
-                            aria-label={`${cat.title}: ${active ? "ativado" : "desativado"}`}
-                            className={cn(
-                              "relative h-6 w-11 shrink-0 rounded-full border transition-colors",
-                              active
-                                ? "border-sidebar-primary/40 bg-sidebar-primary"
-                                : "border-sidebar-border bg-sidebar-accent",
-                              cat.locked && "opacity-70 cursor-not-allowed",
-                            )}
-                          >
-                            <span
-                              className={cn(
-                                "absolute top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-white shadow transition-all",
-                                active ? "left-[calc(100%-1.125rem)]" : "left-0.5",
-                              )}
-                            />
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="text-[10.5px] leading-relaxed text-muted-foreground">
-                      Você pode alterar suas escolhas a qualquer momento no rodapé do site.
-                    </p>
-                    <div className="flex flex-col-reverse gap-2 sm:flex-row">
-                      <button
-                        type="button"
-                        onClick={rejectAll}
-                        className="h-10 rounded-lg border border-sidebar-border bg-transparent px-4 text-[12.5px] font-semibold text-foreground transition-colors hover:border-destructive/50 hover:bg-destructive/10 hover:text-destructive"
-                      >
-                        Recusar todos
-                      </button>
-                      <button
-                        type="button"
-                        onClick={savePartial}
-                        className="inline-flex h-10 items-center gap-2 rounded-lg bg-sidebar-primary px-5 text-[12.5px] font-bold text-sidebar-primary-foreground transition-colors hover:bg-sidebar-primary/90"
-                      >
-                        <Check className="h-4 w-4" strokeWidth={2.5} />
-                        Salvar preferências
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-            </div>
-          </div>
-        </>
-      )}
-    </>
+        </div>
+      </div>
+    </div>
   );
 }
 
