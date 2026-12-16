@@ -27,7 +27,7 @@ export function PinnedNotice({ notice, after = 0, busy, error, onAck, onOpen, pr
   return (
     <section
       aria-label={preview ? undefined : `${teamLabel(notice.type)}: ${title}`}
-      className={cn("rounded-[20px] border", tone.line, tone.soft, compact ? "p-4" : "p-4 sm:p-5", className)}
+      className={cn("rounded-[14px] border", tone.line, tone.soft, compact ? "p-4" : "p-4 sm:p-[18px]", className)}
     >
       <div className="flex gap-3.5">
         <NoticeGlyph icon={look.icon} tone={look.tone} size={compact ? "md" : "lg"} />
@@ -36,13 +36,13 @@ export function PinnedNotice({ notice, after = 0, busy, error, onAck, onOpen, pr
             <p className={cn("text-[12.5px] font-semibold", tone.text)}>{teamLabel(notice.type)}</p>
             <p className="text-[12.5px] text-muted-foreground">{preview ? "agora" : whenLabel(notice.created_at)}</p>
           </div>
-          <h3 className={cn("mt-1 break-words font-bold leading-snug text-foreground", compact ? "text-[14.5px]" : "text-[16px]", !notice.title.trim() && "text-muted-foreground/70")}>{title}</h3>
+          <h3 className={cn("mt-1 break-words font-semibold leading-snug tracking-[-0.01em] text-foreground", compact ? "text-[14px]" : "text-[15px]", !notice.title.trim() && "text-muted-foreground/70")}>{title}</h3>
           <p className={cn("mt-1 whitespace-pre-wrap break-words leading-relaxed", compact ? "text-[13.5px]" : "text-[14px]", notice.message.trim() ? "text-foreground/80" : "text-muted-foreground/70")}>{message}</p>
 
           <div className="mt-3.5 flex flex-col gap-2 min-[420px]:flex-row min-[420px]:flex-wrap min-[420px]:items-center">
             <button
               type="button"
-              className="vp-cta !h-10 justify-center gap-1.5 !px-5 text-[13.5px]"
+              className="vp-cta !h-9 justify-center gap-1.5 !px-4 text-[13px]"
               onClick={preview ? undefined : onAck}
               disabled={busy}
               tabIndex={preview ? -1 : undefined}
@@ -54,7 +54,7 @@ export function PinnedNotice({ notice, after = 0, busy, error, onAck, onOpen, pr
             {link && (
               <button
                 type="button"
-                className="vp-ghost !h-10 justify-center !px-4 text-[13.5px]"
+                className="vp-ghost !h-9 justify-center !px-3.5 text-[13px]"
                 onClick={preview ? undefined : () => onOpen?.(link)}
                 tabIndex={preview ? -1 : undefined}
                 aria-hidden={preview || undefined}

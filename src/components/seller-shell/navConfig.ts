@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  Home, Receipt, Wallet, Package, Megaphone, Blocks, Link2, TicketPercent, Users, Repeat,
+  Home, Receipt, Wallet, Package, Megaphone, Code2, Link2, TicketPercent, Users, Repeat,
   ArrowDownToLine, Landmark, Percent, KeyRound, Webhook, Puzzle, BookOpenText, LayoutTemplate, PlayCircle,
   Trophy, UserRound, LifeBuoy, Scale,
 } from "lucide-react";
@@ -9,10 +9,16 @@ export interface SellerNavLink {
   title: string; desc: string; url: string; icon: LucideIcon;
   /** Recurso ainda desativado: aparece no menu como "Em breve" e não abre. */
   soon?: boolean;
+  /** Tela que a seção abre quando o endereço não diz qual (ex.: `/integracoes` sem `?tab=` é Apps). */
+  fallback?: boolean;
 }
 export interface SellerNavSection {
   id: string;
   label: string;
+  /** Nome curto para a barra do topo (padrão: `label`). */
+  short?: string;
+  /** Seção técnica (API): ganha o destaque em ciano na barra do topo. */
+  tech?: boolean;
   url: string;
   icon: LucideIcon;
   /** Prefixos de rota que marcam esta aba como ativa. */
@@ -31,7 +37,10 @@ export const SELLER_OFF_ROUTES: Record<string, string> = {
   "/financeiro/notas": "/financeiro/saques",
 };
 
-/** Fonte única da navegação do seller (desktop e celular). */
+/**
+ * Fonte única da navegação do seller (barra do topo, barra da seção, celular e busca).
+ * A ordem é a do topo: o foco do produto é a API Pix, então "API" vem logo depois do dinheiro.
+ */
 export const SELLER_NAV: SellerNavSection[] = [
   { id: "home", label: "Início", url: "/dashboard", icon: Home, match: ["/dashboard"] },
   {
@@ -51,6 +60,15 @@ export const SELLER_NAV: SellerNavSection[] = [
     ],
   },
   {
+    id: "apps", label: "API e integrações", short: "API", tech: true, url: "/integracoes?tab=keys", icon: Code2, match: ["/integracoes"],
+    links: [
+      { title: "Credenciais de API", desc: "Chaves de acesso", url: "/integracoes?tab=keys", icon: KeyRound },
+      { title: "Webhooks", desc: "Eventos da sua conta", url: "/integracoes?tab=webhooks", icon: Webhook },
+      { title: "Documentação", desc: "Guia de integração", url: "/integracoes?tab=api", icon: BookOpenText },
+      { title: "Apps", desc: "Conecte ferramentas", url: "/integracoes?tab=apps", icon: Puzzle, fallback: true },
+    ],
+  },
+  {
     id: "products", label: "Produtos", url: "/vendas/produtos", icon: Package, match: ["/vendas/produtos", "/vendas/conteudo", "/vendas/checkout"],
     links: [
       { title: "Meus produtos", desc: "Catálogo e aprovação", url: "/vendas/produtos", icon: Package },
@@ -64,15 +82,6 @@ export const SELLER_NAV: SellerNavSection[] = [
       { title: "Cupons", desc: "Descontos e campanhas", url: "/vendas/cupons", icon: TicketPercent },
       { title: "Afiliados", desc: "Quem vende por você", url: "/vendas/afiliados", icon: Users },
       { title: "Coproduções", desc: "Divisão automática", url: "/vendas/coproducoes", icon: Repeat },
-    ],
-  },
-  {
-    id: "apps", label: "Integrações", url: "/integracoes", icon: Blocks, match: ["/integracoes"],
-    links: [
-      { title: "Apps", desc: "Conecte ferramentas", url: "/integracoes?tab=apps", icon: Puzzle },
-      { title: "Webhooks", desc: "Eventos em tempo real", url: "/integracoes?tab=webhooks", icon: Webhook },
-      { title: "Credenciais de API", desc: "Chaves de acesso", url: "/integracoes?tab=keys", icon: KeyRound },
-      { title: "Documentação", desc: "Guia de integração", url: "/integracoes?tab=api", icon: BookOpenText },
     ],
   },
 ];
@@ -97,3 +106,25 @@ export function mobileTabActive(pathname: string, tabPath: string): boolean {
   return pathname === tabPath;
 }
 
+
+/** Seção da página aberta (ou nula fora das seções, ex.: Minha conta, Suporte). */
+export function activeSection(pathname: string): SellerNavSection | null {
+  return SELLER_NAV.find((s) => isSectionActive(pathname, s)) ?? null;
+}
+
+/**
+ * Qual tela da seção está aberta. Compara caminho e `?tab=`: a mesma página pode trazer outros parâmetros
+ * (`?venda=`, `?search=`) sem deixar de ser a tela; sem `?tab=` vale a tela marcada como `fallback`.
+ */
+export function activeLinkUrl(pathname: string, search: string, section: SellerNavSection | null): string | null {
+  if (!section?.links) return null;
+  const tab = new URLSearchParams(search).get("tab");
+  const same = section.links.filter((l) => !l.soon && l.url.split("?")[0] === pathname);
+  const hit = same.find((l) => (new URLSearchParams(l.url.split("?")[1] ?? "").get("tab") ?? null) === tab)
+    ?? (tab === null ? same.find((l) => l.fallback) : undefined)
+    ?? (same.length === 1 ? same[0] : undefined);
+  if (hit) return hit.url;
+  // Telas filhas (ex.: /vendas/produtos/123/editar) acendem a tela-mãe.
+  const parent = section.links.filter((l) => !l.soon && l.url !== "/vendas" && pathname.startsWith(l.url.split("?")[0] + "/"));
+  return parent[0]?.url ?? null;
+}
