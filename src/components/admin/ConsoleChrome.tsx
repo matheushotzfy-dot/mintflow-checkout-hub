@@ -13,7 +13,7 @@ export function ConsoleBrand({ tag, compact }: { tag?: string; compact?: boolean
   return (
     <span className="vzad-brand">
       <VetzPayLogo size={compact ? 28 : 26} />
-      {!compact && <span className="vzad-brand-name">VetzPay</span>}
+      {!compact && <span className="vzad-brand-name">CoinPag</span>}
       {!compact && tag && <span className="vzad-tag">{tag}</span>}
     </span>
   );
@@ -64,7 +64,7 @@ export function ConsoleQueue({ label, value, action, onClick }: { label: string;
 
 /** Quem está no painel: iniciais num círculo, papel e escopo. */
 export function ConsoleMe({ title, subtitle }: { title: string; subtitle: string }) {
-  const initials = title.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("") || "VZ";
+  const initials = title.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("") || "CP";
   return (
     <div className="vzad-me">
       <span className="vzad-avatar" aria-hidden>{initials}</span>

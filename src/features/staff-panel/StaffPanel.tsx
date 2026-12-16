@@ -141,7 +141,7 @@ export default function StaffPanel() {
           <ConsoleIconButton onClick={() => setMenuOpen(false)} aria-label="Fechar menu" className="ml-auto xl:!hidden"><X /></ConsoleIconButton>
         </div>
         <nav aria-label="Seções do painel" className="vzad-side-nav">
-          <p className="vzad-group">{platform ? "Plataforma" : "Sua carteira"}</p>
+          <p className="vzad-group">{platform ? "Plataforma" : "Gerente"}</p>
           <ul className="vzad-side-list">
             {sections.map((s) => (
               <li key={s.id}>

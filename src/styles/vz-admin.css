@@ -351,8 +351,8 @@ html.vp-admin :is(.vzad-frame, [role="dialog"]) .vp-pill.vp-pill:hover { color: 
 html.vp-admin :is(.vzad-frame, [role="dialog"]) .vp-pill.vp-pill[aria-pressed="true"] { background: hsl(var(--primary) / .12); color: hsl(var(--foreground)); box-shadow: inset 0 0 0 1px hsl(var(--primary) / .55) !important; }
 
 /* Botões: 10px. O kit antigo deixava todo botão de texto em pílula; aqui não há pílula. */
-html.vp-admin .vzad-frame .admin-shell button:not([role="switch"]):not([role="checkbox"]):not([role="radio"]):not([role="tab"]):not(.ax-metric-btn):not(.ov-queue-item):not([class*="rounded-full"]) { border-radius: 10px !important; }
-html.vp-admin :is([role="dialog"], [role="alertdialog"], .admin-shell) button[class*="group/btn"][class*="group/btn"][class*="group/btn"][class*="group/btn"][class*="group/btn"][class]:not([class*="underline-offset"]):not([class*="p-0"]):not([class*="w-7"]):not([class*="w-8"]):not([class*="w-9"]):not([class*="w-10"]):not([class*="w-11"]) { border-radius: 10px !important; padding-left: 14px; padding-right: 14px; }
+html.vp-admin .vzad-frame .admin-shell button:not([role="switch"]):not([role="checkbox"]):not([role="radio"]):not([role="tab"]):not(.ax-metric-btn):not(.ov-queue-item):not([class*="rounded-full"]):not(.rounded-none) { border-radius: 10px !important; }
+html.vp-admin :is([role="dialog"], [role="alertdialog"], .admin-shell) button[class*="group/btn"][class*="group/btn"][class*="group/btn"][class*="group/btn"][class*="group/btn"][class]:not(.rounded-none):not([class*="underline-offset"]):not([class*="p-0"]):not([class*="w-7"]):not([class*="w-8"]):not([class*="w-9"]):not([class*="w-10"]):not([class*="w-11"]) { border-radius: 10px !important; padding-left: 14px; padding-right: 14px; }
 html.vp-admin .vzad-frame .admin-shell button.bg-primary, html.vp-admin .vzad-frame .admin-shell button.bg-slate-900,
 html.vp-admin :is([role="dialog"], [role="alertdialog"]) button.bg-primary.bg-primary {
   border-radius: 10px !important; background-color: hsl(var(--primary)) !important; border-color: hsl(var(--primary)) !important; color: hsl(var(--primary-foreground)) !important; font-weight: 600 !important;
@@ -476,7 +476,35 @@ html.vp-admin .vzad-auth input.vzad-input[aria-invalid="true"] { border-color: h
 html.vp-admin .vzad-auth button[type="submit"] { border-radius: 10px !important; }
 
 /* Peças que só existem abaixo de 1280px (a classe define `display`, então o `xl:hidden` do Tailwind não basta). */
-@media (min-width: 1280px) { .vzad-tabbar, .vzad-drawer, .vzad-subnav, .vzad-scrim { display: none !important; } }
+@media (min-width: 1280px) { .vzad-tabbar, .vzad-drawer, .vzad-subnav, .vzad-scrim, .vzad-drawer-foot { display: none !important; } }
 
 /* Gatilhos de lista (Select do Radix) e selects nativos: texto normal, não negrito de botão. */
 html.vp-admin :is(.vzad-frame .admin-shell, [role="dialog"]) button[role="combobox"] { font-weight: 500 !important; }
+
+/* ── 8. Encaixe: cartões da mesma linha com a mesma altura ─────────────────
+   Pedido do dono: nada de "um mais alto, outro mais baixo". Painel é coluna flex (o corpo cresce e o rodapé
+   desce); em grade, filho direto estica até a altura da linha, inclusive quando a tela pôs `items-start`. */
+html.vp-admin .vzad-frame .admin-shell .ax-panel { display: flex; flex-direction: column; min-width: 0; }
+html.vp-admin .vzad-frame .admin-shell .ax-panel > .ax-panel-body { flex: 1 1 auto; min-width: 0; }
+html.vp-admin .vzad-frame .admin-shell .grid:not(.vzad-free) { align-items: stretch; }
+html.vp-admin .vzad-frame .admin-shell .grid:not(.vzad-free) > :is(.ax-panel, .ax-kpis, section, article, [class*="rounded"][class*="border"]):not(button):not(input) { height: 100%; align-self: stretch; }
+html.vp-admin .vzad-frame .admin-shell .grid:not(.vzad-free) > div:has(> .ax-panel:only-child) { display: flex; flex-direction: column; }
+html.vp-admin .vzad-frame .admin-shell .grid:not(.vzad-free) > div:has(> .ax-panel:only-child) > .ax-panel { flex: 1 1 auto; }
+html.vp-admin .vzad-frame .ax-kpis-grid { align-items: stretch; }
+html.vp-admin .vzad-frame .ax-kpis-grid > .ax-metric { display: flex; flex-direction: column; height: 100%; }
+html.vp-admin .vzad-frame .ax-kpis-grid > .ax-metric > .ax-metric-sub { margin-top: auto; padding-top: 6px; }
+/* Faixa com número ímpar de indicadores: a última linha não deixa buraco (o último ocupa o resto). */
+@media (min-width: 1280px) {
+  html.vp-admin .vzad-frame .ax-kpis-grid[data-cols="4"] > .ax-metric:last-child:nth-child(4n + 1) { grid-column: span 4; }
+  html.vp-admin .vzad-frame .ax-kpis-grid[data-cols="4"] > .ax-metric:last-child:nth-child(4n + 2) { grid-column: span 3; }
+  html.vp-admin .vzad-frame .ax-kpis-grid[data-cols="4"] > .ax-metric:last-child:nth-child(4n + 3) { grid-column: span 2; }
+  html.vp-admin .vzad-frame .ax-kpis-grid[data-cols="3"] > .ax-metric:last-child:nth-child(3n + 1) { grid-column: span 3; }
+  html.vp-admin .vzad-frame .ax-kpis-grid[data-cols="3"] > .ax-metric:last-child:nth-child(3n + 2) { grid-column: span 2; }
+}
+@media (max-width: 1279px) {
+  html.vp-admin .vzad-frame .ax-kpis-grid:not([data-cols="3"]) > .ax-metric:last-child:nth-child(odd) { grid-column: span 2; }
+}
+
+html.vp-admin .vzad-frame .admin-shell button[class*="group/btn"][class*="group/btn"][class*="group/btn"][class*="group/btn"][class*="group/btn"].rounded-none.rounded-none.rounded-none.rounded-none.rounded-none.rounded-none.rounded-none,
+html.vp-admin .vzad-frame .admin-shell button.rounded-none { border-radius: 0 !important; }
+.vzad-top > .vzad-crumb { margin-left: 4px; }

@@ -12,6 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useCommandCenter } from "@/features/admin-finance/useCommandCenter";
 import { validateCommandSearch } from "@/features/admin-finance/commandCenterModel";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { PremiumMetric, PremiumMetricGrid } from "./AdminPremium";
 
 interface Props {
   dateRange: { from: Date; to: Date };
@@ -42,22 +43,23 @@ interface SearchHit {
 }
 
 /* ── Primitivos visuais (planos, sem sombra/gradiente) ── */
-function Panel({ title, icon: Icon, action, children }: {
+function Panel({ title, icon: Icon, action, children, className }: {
+  className?: string;
   title: string;
   icon?: LucideIcon;
   action?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <section className="min-w-0 rounded-[14px] border border-border bg-card">
-      <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
-        <div className="flex items-center gap-2 min-w-0">
-          {Icon && <Icon className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={2} />}
-          <h3 className="truncate text-[13px] font-semibold tracking-tight text-foreground">{title}</h3>
+    <section className={cn("ax-panel", className)}>
+      <header className="ax-panel-head">
+        <div className="flex min-w-0 items-center gap-2">
+          {Icon && <Icon className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.9} />}
+          <h2 className="truncate">{title}</h2>
         </div>
         {action}
       </header>
-      <div className="p-4">{children}</div>
+      <div className="ax-panel-body">{children}</div>
     </section>
   );
 }
@@ -195,20 +197,38 @@ export default function AdminCommandCenterTab({
       />
 
       {/* Resumo do período */}
-      <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-px overflow-hidden rounded-[14px] border border-border bg-border lg:grid-cols-[repeat(4,minmax(0,1fr))]">
-        {[
-          { label: "TPV aprovado", value: fmtCurrency(stats.tpv), sub: `${stats.approvedCount} vendas` },
-          { label: "Taxa de aprovação", value: `${stats.approvalRate.toFixed(1)}%`, sub: `${stats.total} tentativas` },
-          { label: "Ticket médio", value: fmtCurrency(stats.ticket), sub: "por venda aprovada" },
-          { label: "Fila de saques", value: fmtCurrency(stats.pendingVolume), sub: `${pendingWithdrawalCount} pedidos` },
-        ].map(m => (
-          <div key={m.label} className="bg-card px-4 py-3.5">
-            <p className="text-[11.5px] text-muted-foreground">{m.label}</p>
-            <p className="mt-1.5 text-[22px] font-semibold leading-none tabular-nums tracking-tight text-foreground">{m.value}</p>
-            <p className="mt-1.5 text-[11px] text-muted-foreground">{m.sub}</p>
-          </div>
-        ))}
-      </div>
+      <PremiumMetricGrid cols={4}>
+        <PremiumMetric label="TPV aprovado" value={fmtCurrency(stats.tpv)} sub={`${stats.approvedCount} vendas`} />
+        <PremiumMetric label="Taxa de aprovação" value={`${stats.approvalRate.toFixed(1)}%`} sub={`${stats.total} tentativas`} />
+        <PremiumMetric label="Ticket médio" value={fmtCurrency(stats.ticket)} sub="por venda aprovada" />
+        <PremiumMetric label="Fila de saques" value={fmtCurrency(stats.pendingVolume)} sub={`${pendingWithdrawalCount} pedidos`} />
+      </PremiumMetricGrid>
+
+      {/* Filas (larga) e alertas (estreita) na mesma linha, com a mesma altura. */}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+      {/* Filas operacionais */}
+      <Panel title="Filas que exigem ação" icon={Activity}>
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-px overflow-hidden rounded-[12px] border border-border bg-border sm:grid-cols-[repeat(2,minmax(0,1fr))]">
+          {queues.map(q => (
+            <Button
+              key={q.key}
+              variant="ghost"
+              onClick={() => onNavigate(q.tab)}
+              className="group flex h-auto min-h-16 items-center justify-start gap-3 whitespace-normal rounded-none bg-card px-4 py-3 text-left transition-colors hover:bg-muted/40"
+            >
+              <q.icon className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={2} />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[12.5px] font-medium text-foreground">{q.label}</p>
+                <p className="truncate text-[11px] text-muted-foreground">{q.hint}</p>
+              </div>
+              <span className={cn("text-[18px] font-semibold tabular-nums", q.count > 0 ? TONE_TEXT[q.tone] : "text-muted-foreground")}>
+                {q.count}
+              </span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+            </Button>
+          ))}
+        </div>
+      </Panel>
 
       {/* Alertas */}
       <Panel
@@ -239,30 +259,9 @@ export default function AdminCommandCenterTab({
         )}
       </Panel>
 
-      {/* Filas operacionais */}
-      <Panel title="Filas que exigem ação" icon={Activity}>
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-px overflow-hidden rounded-[12px] border border-border bg-border sm:grid-cols-[repeat(2,minmax(0,1fr))]">
-          {queues.map(q => (
-            <Button
-              key={q.key}
-              variant="ghost"
-              onClick={() => onNavigate(q.tab)}
-              className="group flex h-auto min-h-16 items-center justify-start gap-3 whitespace-normal rounded-none bg-card px-4 py-3 text-left transition-colors hover:bg-muted/40"
-            >
-              <q.icon className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={2} />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[12.5px] font-medium text-foreground">{q.label}</p>
-                <p className="truncate text-[11px] text-muted-foreground">{q.hint}</p>
-              </div>
-              <span className={cn("text-[18px] font-semibold tabular-nums", q.count > 0 ? TONE_TEXT[q.tone] : "text-muted-foreground")}>
-                {q.count}
-              </span>
-              <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
-            </Button>
-          ))}
-        </div>
-      </Panel>
+      </div>
 
+      {/* Entregas, risco e bloqueios: grade 2 × 2, células da mesma linha com a mesma altura. */}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[repeat(2,minmax(0,1fr))]">
         {/* Webhooks */}
         <Panel title="Entregas de webhook (24h)" icon={Webhook}>
@@ -273,8 +272,8 @@ export default function AdminCommandCenterTab({
               { label: "Falhas", value: webhookStats.failed, tone: "danger" as const },
             ].map(w => (
               <div key={w.label} className="bg-card px-3 py-3">
-                <p className="text-[11px] text-muted-foreground">{w.label}</p>
-                <p className={cn("mt-1 text-[20px] font-semibold tabular-nums leading-none", w.value > 0 ? TONE_TEXT[w.tone] : "text-muted-foreground")}>
+                <p className="vzad-mono text-[10.5px] uppercase tracking-[0.06em] text-muted-foreground">{w.label}</p>
+                <p className={cn("mt-1.5 text-[20px] font-semibold tabular-nums leading-none", w.value > 0 ? TONE_TEXT[w.tone] : "text-muted-foreground")}>
                   {w.value}
                 </p>
               </div>
@@ -290,6 +289,23 @@ export default function AdminCommandCenterTab({
               })()}
             </span>
           </p>
+        </Panel>
+
+        {/* Integrações (apps) */}
+        <Panel title="Entregas de integrações (24h)" icon={Webhook}>
+          <div className="grid grid-cols-[repeat(3,minmax(0,1fr))] gap-px overflow-hidden rounded-[12px] border border-border bg-border">
+            {[
+              { label: "Entregues", value: appStats.delivered, tone: "success" as const },
+              { label: "Na fila", value: appStats.pending, tone: "neutral" as const },
+              { label: "Falhas", value: appStats.failed, tone: "danger" as const },
+            ].map(w => (
+              <div key={w.label} className="bg-card px-3 py-3">
+                <p className="vzad-mono text-[10.5px] uppercase tracking-[0.06em] text-muted-foreground">{w.label}</p>
+                <p className={cn("mt-1.5 text-[20px] font-semibold tabular-nums leading-none", w.value > 0 ? TONE_TEXT[w.tone] : "text-muted-foreground")}>{w.value}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-3 text-[12px] text-muted-foreground">Envios para os apps que os sellers conectaram.</p>
         </Panel>
 
         {/* Sellers em risco */}
@@ -335,9 +351,7 @@ export default function AdminCommandCenterTab({
         </Panel>
       </div>
 
-      <Panel title="Entregas de integrações (24h)" icon={Webhook}>
-        <div className="flex flex-wrap gap-6 text-sm tabular-nums"><span>Entregues: {appStats.delivered}</span><span>Na fila: {appStats.pending}</span><span className={cn(appStats.failed > 0 && "text-destructive")}>Falhas: {appStats.failed}</span></div>
-      </Panel>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
       {/* Erros abertos */}
       <Panel title="Erros em aberto" icon={Bug}
         action={<PanelLink onClick={() => onNavigate("error-logs")}>Ver todos</PanelLink>}>
@@ -409,6 +423,7 @@ export default function AdminCommandCenterTab({
           )
         )}
       </Panel>
+      </div>
     </div>
   );
 }
