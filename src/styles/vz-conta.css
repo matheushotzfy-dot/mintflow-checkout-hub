@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════
-   VetzPay: Conta, suporte, premiações e área de membros (prefixo vzm-).
+   CoinPag: Conta, suporte, premiações e área de membros (prefixo vzm-).
    Regras: só tokens (hsl(var(--…))), nada de "border" no nome das classes
    (a regra legada [class*="border"] recolore), contornos com border de verdade
    (a regra "Superfícies planas" zera box-shadow fora de diálogos).
@@ -17,7 +17,7 @@
 .vzm-link:hover { text-decoration: underline; }
 .vzm-panel { background: hsl(var(--card)); border: 1px solid var(--vzm-line); border-radius: var(--vzm-r); }
 
-/* Botões do kit, no desenho da VetzPay, dentro destas telas (a regra legada força pílula com !important). */
+/* Botões do kit, no desenho da CoinPag, dentro destas telas (a regra legada força pílula com !important). */
 html.vp-seller .vzm .vp-cta, html.vp-seller .vzm .vp-ghost, html .vzm-member .vp-cta, html .vzm-member .vp-ghost { border-radius: 10px !important; }
 html .vzm .vp-cta, html .vzm-member .vp-cta { height: 38px; padding: 0 16px; font-size: 13.5px; font-weight: 600; box-shadow: none; }
 html .vzm .vp-ghost, html .vzm-member .vp-ghost { height: 38px; padding: 0 14px; font-size: 13.5px; font-weight: 500; background: hsl(var(--muted)); border: 1px solid var(--vzm-line, hsl(var(--border))); }

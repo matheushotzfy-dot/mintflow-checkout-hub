@@ -1,4 +1,4 @@
-/* Construtor da área de membros, no desenho VetzPay: editor em blocos com fio (nome à esquerda, controle à direita),
+/* Construtor da área de membros, no desenho CoinPag: editor em blocos com fio (nome à esquerda, controle à direita),
    título da aula como texto grande sem caixa, lista de módulos plana com numeração em mono. Só apresentação. */
 .cb-editor > header { margin-bottom: 8px; }
 .cb-editor > button:first-child { margin-bottom: 14px; }

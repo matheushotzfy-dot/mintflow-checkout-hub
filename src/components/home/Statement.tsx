@@ -1,7 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { Tables } from "@/integrations/supabase/types";
-import { VetzPayLogo } from "@/components/VetzPayLogo";
+import { CoinPagLogo } from "@/components/CoinPagLogo";
 import { cn, deriveTransactionStatus, isApprovedTransaction } from "@/lib/utils";
 import { Money } from "./Money";
 import { Avatar, MethodMark, StatusPill } from "@/components/seller-ui/tx";
@@ -34,7 +34,7 @@ export function Statement({ items, products, hidden, loading, onOpen, onCreateLi
         <div className="space-y-3 px-6 pb-6 sm:px-7">{Array.from({ length: 5 }, (_, i) => <div key={i} className="vp-skel h-14" />)}</div>
       ) : items.length === 0 ? (
         <div className="grid place-items-center border-t border-border px-6 py-14 text-center">
-          <span className="grid h-16 w-16 place-items-center rounded-full bg-accent"><VetzPayLogo size={34} plate={false} /></span>
+          <span className="grid h-16 w-16 place-items-center rounded-full bg-accent"><CoinPagLogo size={34} plate={false} /></span>
           <p className="mt-5 text-[17px] font-extrabold tracking-[-0.02em] text-foreground">Suas vendas aparecem aqui</p>
           <p className="mt-1 max-w-[360px] text-[14px] leading-relaxed text-muted-foreground">Crie um link de pagamento e receba o primeiro Pix ou cartão. O saldo atualiza na hora.</p>
           <button onClick={onCreateLink} className="mt-6 inline-flex h-11 items-center rounded-full bg-primary px-6 text-[14px] font-bold text-primary-foreground transition-[filter,transform] hover:brightness-105 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card">

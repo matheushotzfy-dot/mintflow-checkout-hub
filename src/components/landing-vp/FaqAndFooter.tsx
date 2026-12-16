@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { VetzPayLogo } from "@/components/VetzPayLogo";
+import { CoinPagLogo } from "@/components/CoinPagLogo";
 import { openCookieSettings } from "@/components/CookieConsent";
 import { COMPANY, FAQ, NAV_LINKS, hasCompany } from "./landingData";
 
@@ -38,7 +38,7 @@ export function CompanySection() {
           <div>
             <h2 className="lp-h2">Quem está por trás</h2>
             <p className="lp-body">
-              A VetzPay é operada pela {COMPANY.legalName}. Os dados abaixo são os mesmos dos termos de uso.
+              A CoinPag é operada pela {COMPANY.legalName}. Os dados abaixo são os mesmos dos termos de uso.
             </p>
           </div>
           <dl className="lp-company-data">
@@ -59,7 +59,7 @@ export function Closing({ onSignup, onLogin }: { onSignup: () => void; onLogin: 
     <section id="comecar" className="lp-closing" aria-labelledby="comecar-t">
       <div className="lp-wrap lp-closing-grid">
         <div>
-          <p className="lp-eyebrow">VetzPay</p>
+          <p className="lp-eyebrow">CoinPag</p>
           <h2 id="comecar-t" className="lp-h2">Conta grátis, sem mensalidade</h2>
           <p className="lp-body">
             O cadastro leva poucos minutos. Criar produto e sacar dependem da verificação de identidade, e cada
@@ -82,9 +82,9 @@ export function SiteFooter() {
       <div className="lp-wrap">
         <div className="grid grid-cols-2 gap-x-8 gap-y-12 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div className="col-span-2 lg:col-span-1">
-            <a href="#topo" className="inline-flex items-center gap-2.5 no-underline" aria-label="VetzPay, voltar ao topo">
-              <VetzPayLogo size={30} />
-              <span className="lp-wordmark text-[18px]">vetz<b>pay</b></span>
+            <a href="#topo" className="inline-flex items-center gap-2.5 no-underline" aria-label="CoinPag, voltar ao topo">
+              <CoinPagLogo size={30} />
+              <span className="lp-wordmark text-[18px]">coin<b>pag</b></span>
             </a>
             <p className="mt-4 max-w-[19rem] text-[14.5px] leading-relaxed text-muted-foreground">Gateway de pagamentos para produtos digitais.</p>
           </div>
@@ -107,7 +107,7 @@ export function SiteFooter() {
           </nav>
         </div>
         <p className="lp-foot-legal">
-          © {year} VetzPay. Todos os direitos reservados.
+          © {year} CoinPag. Todos os direitos reservados.
           {hasCompany() && <> {COMPANY.legalName}, CNPJ {COMPANY.cnpj}{COMPANY.city ? `, ${COMPANY.city}` : ""}.</>}
         </p>
       </div>

@@ -2,7 +2,7 @@ import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type C
 import { ArrowLeft, Check, Copy, Info, Loader2, Paperclip, RefreshCw, Send, UploadCloud } from 'lucide-react';
 import { toast } from 'sonner';
 import { StatusPill } from '@/components/seller-ui/tx';
-import { VetzPayLogo } from '@/components/VetzPayLogo';
+import { CoinPagLogo } from '@/components/CoinPagLogo';
 import { cn } from '@/lib/utils';
 import { ACCEPTED_MIME, MAX_FILES_PER_MESSAGE, MAX_FILE_SIZE_MB } from '@/lib/ticketAttachments';
 import { AttachmentChips } from './AttachmentChips';
@@ -144,9 +144,9 @@ export function SupportConversation(p: SupportConversationProps) {
                   const parts = m.id === firstId && mine ? splitTicketBody(m.body) : { category: null, reference: null, text: m.body };
                   return (
                     <article key={m.id} className={cn('flex gap-2.5', mine ? 'justify-end' : 'justify-start', run ? 'mt-1' : 'mt-4')}>
-                      {!mine && (run ? <span className="w-8 shrink-0" aria-hidden /> : <span className="mt-0.5 shrink-0"><VetzPayLogo size={32} /></span>)}
+                      {!mine && (run ? <span className="w-8 shrink-0" aria-hidden /> : <span className="mt-0.5 shrink-0"><CoinPagLogo size={32} /></span>)}
                       <div className={cn('flex min-w-0 max-w-full flex-col', mine ? 'items-end' : 'items-start')}>
-                        {!mine && !run && <p className="mb-1 text-[12.5px] font-semibold text-muted-foreground">{ROLE_LABEL[m.sender_role || 'staff'] || 'Equipe VetzPay'}{m.sender_name ? `, ${m.sender_name}` : ''}</p>}
+                        {!mine && !run && <p className="mb-1 text-[12.5px] font-semibold text-muted-foreground">{ROLE_LABEL[m.sender_role || 'staff'] || 'Equipe CoinPag'}{m.sender_name ? `, ${m.sender_name}` : ''}</p>}
                         <div className="sp-bubble" data-mine={mine}>
                           {(parts.category || parts.reference) && (
                             <div className="mb-2 flex flex-wrap gap-1.5">
@@ -166,7 +166,7 @@ export function SupportConversation(p: SupportConversationProps) {
             ))}
             {p.typing.length > 0 && (
               <div className="mt-4 flex items-center gap-2.5" role="status">
-                <VetzPayLogo size={32} />
+                <CoinPagLogo size={32} />
                 <div className="sp-bubble !py-3"><span className="sp-dots" aria-hidden><i /><i /><i /></span><span className="sr-only">{typingName} está digitando</span></div>
               </div>
             )}

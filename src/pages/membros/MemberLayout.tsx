@@ -9,7 +9,7 @@ import type { User } from "@supabase/supabase-js";
 import { Award, BookOpen, LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMemberSkin } from "@/hooks/useMemberSkin";
-import { VetzPayLogo } from "@/components/VetzPayLogo";
+import { CoinPagLogo } from "@/components/CoinPagLogo";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import "@/styles/vz-conta.css";
@@ -84,7 +84,7 @@ export default function MemberLayout() {
       <header className="vzm-mb-top">
         <div className="mx-auto flex h-14 w-full max-w-[1180px] items-center gap-2 px-4 sm:px-6 lg:px-8">
           <Link to="/membros-area" className="mr-3 flex items-center gap-2.5" aria-label="Área de membros, início">
-            <VetzPayLogo size={26} />
+            <CoinPagLogo size={26} />
             <span className="hidden text-[14px] font-semibold tracking-[-0.01em] sm:inline">Área de membros</span>
           </Link>
           <nav aria-label="Principal" className="flex items-center gap-1">

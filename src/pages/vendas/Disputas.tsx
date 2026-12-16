@@ -52,7 +52,7 @@ export default function Disputas() {
 
   return (
     <div className="vp-fade space-y-5 pb-6 md:space-y-6">
-      <Seo title="Disputas | VetzPay" description="Contestações das suas vendas e a sua defesa." path="/vendas/disputas" noindex />
+      <Seo title="Disputas | CoinPag" description="Contestações das suas vendas e a sua defesa." path="/vendas/disputas" noindex />
       <SectionTabs section="sales" />
       <PageHead
         title="Disputas"

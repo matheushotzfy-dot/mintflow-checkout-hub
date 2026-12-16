@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prepara um servidor novo (Ubuntu 22.04/24.04 ou Debian 12) para a VetzPay.
+# Prepara um servidor novo (Ubuntu 22.04/24.04 ou Debian 12) para a CoinPag.
 # Rode uma vez, como root:   sudo bash deploy/servidor/01-preparar-servidor.sh
 #
 # O que faz: atualiza o sistema, liga as atualizações de segurança automáticas, instala Docker, o cliente do
@@ -15,7 +15,7 @@ case "${ID:-}" in
   *) echo "Este script foi escrito para Ubuntu ou Debian (achei: ${ID:-desconhecido})." >&2; exit 1 ;;
 esac
 
-BASE_DIR="${BASE_DIR:-/opt/vetzpay}"
+BASE_DIR="${BASE_DIR:-/opt/coinpag}"
 export DEBIAN_FRONTEND=noninteractive
 
 echo "1/7 Atualizando o sistema"
@@ -57,7 +57,7 @@ if ! command -v pg_restore >/dev/null 2>&1 || [ "$(pg_restore --version | grep -
 fi
 
 echo "5/7 Firewall (SSH, 80 e 443)"
-# Atenção: portas publicadas pelo Docker passam por fora do ufw. Por isso o compose da VetzPay publica o
+# Atenção: portas publicadas pelo Docker passam por fora do ufw. Por isso o compose da CoinPag publica o
 # banco e o gateway só em 127.0.0.1; para a internet saem apenas 80 e 443 (Caddy).
 ufw default deny incoming
 ufw default allow outgoing
@@ -68,7 +68,7 @@ ufw allow 443/udp
 ufw --force enable
 
 echo "6/7 fail2ban (bloqueia quem fica tentando senha no SSH)"
-cat > /etc/fail2ban/jail.d/vetzpay.conf <<'CONF'
+cat > /etc/fail2ban/jail.d/coinpag.conf <<'CONF'
 [sshd]
 enabled = true
 maxretry = 5
@@ -93,4 +93,4 @@ echo "Pronto. Memória: ${MEM_MB} MB. Disco livre em ${BASE_DIR}: $(df -h --outp
 [ "$MEM_MB" -lt 3800 ] && echo "AVISO: o Supabase pede no mínimo 4 GB de memória (8 GB recomendados). Este servidor tem menos."
 echo "Recomendado, por sua conta: entrar no servidor só com chave SSH e desligar o login por senha"
 echo "(PasswordAuthentication no em /etc/ssh/sshd_config), depois de confirmar que a chave funciona."
-echo "Próximo passo: preencher deploy/servidor/vetzpay.env e rodar 02-instalar-supabase.sh."
+echo "Próximo passo: preencher deploy/servidor/coinpag.env e rodar 02-instalar-supabase.sh."

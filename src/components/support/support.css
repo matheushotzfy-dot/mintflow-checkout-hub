@@ -1,4 +1,4 @@
-/* Suporte (prefixo sp-), no desenho VetzPay: mesa de atendimento em duas colunas no computador
+/* Suporte (prefixo sp-), no desenho CoinPag: mesa de atendimento em duas colunas no computador
    (chamados à esquerda, central de ajuda ou conversa à direita), fios finos, cantos de 10–14px, sem pílulas.
    Classes com a palavra "border" e os raios do Tailwind (rounded-xl/2xl) são recoloridos por regras antigas,
    e botões/campos ganham raio de 8px, então os raios vivem aqui com html.vp-seller e !important. */

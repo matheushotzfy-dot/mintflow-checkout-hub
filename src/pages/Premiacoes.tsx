@@ -91,9 +91,9 @@ export default function Premiacoes() {
   }, [backstage]);
 
   const share = async (award: AwardItem, state: PieceState) => {
-    const text = state.unlocked ? `Conquistei a peça ${award.title} na VetzPay.` : `Minha próxima meta na VetzPay: ${award.title}.`;
+    const text = state.unlocked ? `Conquistei a peça ${award.title} na CoinPag.` : `Minha próxima meta na CoinPag: ${award.title}.`;
     try {
-      if (navigator.share) { await navigator.share({ title: `VetzPay: ${award.title}`, text }); return; }
+      if (navigator.share) { await navigator.share({ title: `CoinPag: ${award.title}`, text }); return; }
       await navigator.clipboard.writeText(text);
       toast.success("Texto copiado");
     } catch (e) {

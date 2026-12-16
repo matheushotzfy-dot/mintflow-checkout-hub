@@ -18,7 +18,7 @@ export default function PremiacoesHub() {
   return (
     <div className="space-y-5 md:space-y-6">
       <Seo
-        title={tab === "corrida" ? "Corrida de faturamento | VetzPay" : "Premiações | VetzPay"}
+        title={tab === "corrida" ? "Corrida de faturamento | CoinPag" : "Premiações | CoinPag"}
         description="Conquiste peças físicas e prêmios pelo faturamento da sua operação."
         path="/premiacoes"
         noindex

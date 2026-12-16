@@ -111,7 +111,7 @@ describe("sala das premiações", () => {
     const shelf = screen.getByRole("navigation", { name: "Sua jornada" });
     const cells = within(shelf).getAllByRole("button");
     expect(cells).toHaveLength(AWARDS.length);
-    expect(cells[0].getAttribute("aria-label")).toBe("Kit Pulseiras VetzPay, R$ 10K. Pronta");
+    expect(cells[0].getAttribute("aria-label")).toBe("Kit Pulseiras CoinPag, R$ 10K. Pronta");
     expect(cells[0].getAttribute("aria-current")).toBe("true");
     expect(cells[1].getAttribute("aria-label")).toBe("Placa 100 MIL, R$ 100K. 57% da meta");
     expect(cells[2].getAttribute("aria-label")).toMatch(/^Placa 250 MIL, R\$ 250K\. Faltam R\$ \d+ mil$/);

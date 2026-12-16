@@ -118,7 +118,7 @@ export default function Suporte() {
 
   return (
     <div className="vzm sp-page">
-      <Seo title="Suporte | VetzPay" description="Seus chamados e conversas com a equipe VetzPay." path="/suporte" noindex />
+      <Seo title="Suporte | CoinPag" description="Seus chamados e conversas com a equipe CoinPag." path="/suporte" noindex />
       {support.selected && <h1 className="sr-only">Suporte</h1>}
 
       <div className="sp-desk" data-thread={support.selected ? '' : undefined}>

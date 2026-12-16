@@ -2,10 +2,10 @@ import { useId } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * VetzPay logomark: tile violeta com um "V" de duas hastes. A haste da direita é mais curta e "lança" um losango
+ * CoinPag logomark: tile violeta com um "V" de duas hastes. A haste da direita é mais curta e "lança" um losango
  * ciano (o pagamento saindo). SVG inline, cores pelos tokens, nítido em qualquer tamanho.
  */
-export interface VetzPayLogoProps {
+export interface CoinPagLogoProps {
   className?: string;
   size?: number;
   withWordmark?: boolean;
@@ -15,13 +15,13 @@ export interface VetzPayLogoProps {
   plate?: boolean;
 }
 
-export function VetzPayLogo({ className, size = 32, withWordmark = false, plate = true }: VetzPayLogoProps) {
+export function CoinPagLogo({ className, size = 32, withWordmark = false, plate = true }: CoinPagLogoProps) {
   const uid = useId().replace(/:/g, "");
   const gid = `vz-tile-${uid}`;
   const ink = plate ? "#FFFFFF" : "hsl(var(--primary))";
   return (
     <span className={cn("inline-flex items-center gap-2.5 select-none", className)}>
-      <svg width={size} height={size} viewBox="0 0 64 64" fill="none" role="img" aria-label="VetzPay" className="shrink-0">
+      <svg width={size} height={size} viewBox="0 0 64 64" fill="none" role="img" aria-label="CoinPag" className="shrink-0">
         {plate && (
           <>
             <defs>
@@ -43,12 +43,12 @@ export function VetzPayLogo({ className, size = 32, withWordmark = false, plate 
       </svg>
       {withWordmark && (
         <span className="font-display font-semibold tracking-[-0.04em] text-[1.15em] leading-none text-foreground">
-          vetz<span className="text-primary">pay</span>
+          coin<span className="text-primary">pag</span>
         </span>
       )}
     </span>
   );
 }
 
-export const VenxpayLogo = VetzPayLogo;
-export default VetzPayLogo;
+export const VenxpayLogo = CoinPagLogo;
+export default CoinPagLogo;

@@ -43,7 +43,7 @@ export default function PerfilHub() {
 
   return (
     <div className="vzm vzm-acc">
-      <Seo title="Minha conta | VetzPay" description="Seus dados, a verificação da conta e a segurança do acesso." path="/perfil" noindex />
+      <Seo title="Minha conta | CoinPag" description="Seus dados, a verificação da conta e a segurança do acesso." path="/perfil" noindex />
       <header className="vzm-acc-head">
         <div className="min-w-0">
           <h1 className="vzm-h1">Minha conta</h1>

@@ -262,7 +262,7 @@ export default function AdminConteudo() {
 
   return (
     <div className="vzm vzm-content vp-fade space-y-5 pb-6 md:space-y-6">
-      <Seo title="Área de membros | VetzPay" description="Crie e gerencie as áreas de membros dos seus produtos." path="/vendas/conteudo" noindex />
+      <Seo title="Área de membros | CoinPag" description="Crie e gerencie as áreas de membros dos seus produtos." path="/vendas/conteudo" noindex />
 
       <SectionTabs section="products" />
       <PageHead
