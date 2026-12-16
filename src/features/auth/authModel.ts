@@ -77,23 +77,23 @@ export const REFERRAL_OPTIONS = [
   { value: "outro", label: "Outro" },
 ] as const;
 
+/**
+ * O cadastro tem quatro etapas, agrupadas pelo assunto: quem é você (e como falamos com você), em nome de quem a conta
+ * recebe, o que você vende e, por último, a senha com a conferência dos dados e o aceite dos termos.
+ */
 export const SIGNUP_STEPS = [
-  { tag: "Identificação", title: "Vamos começar", sub: "Escolha como você vai receber e diga seu nome." },
-  { tag: "Contato", title: "Como falamos com você", sub: "O e-mail é o seu login. O WhatsApp é o contato da conta." },
-  { tag: "Documento", title: "Confirme seu documento", sub: "Necessário para liberar seus recebimentos." },
-  { tag: "Negócio", title: "Sobre o seu negócio", sub: "Ajuda a equipe a entender o que você vende." },
-  { tag: "Segurança", title: "Proteja sua conta", sub: "Uma senha forte e você está pronto." },
-  { tag: "Revisão", title: "Tudo certo?", sub: "Confira os dados antes de criar a conta." },
+  { tag: "Você", title: "Criar sua conta", sub: "Seu nome como está no documento e o contato da conta." },
+  { tag: "Recebimento", title: "Em nome de quem você recebe", sub: "A conta fica neste documento e ele não muda depois do cadastro." },
+  { tag: "Operação", title: "O que você vende", sub: "Três respostas rápidas. Só a equipe vê." },
+  { tag: "Acesso", title: "Crie sua senha", sub: "Confira os dados e proteja a conta." },
 ] as const;
 
-/** Por que cada passo do cadastro pede o que pede. A ordem segue `SIGNUP_STEPS`. */
+/** Por que cada etapa do cadastro pede o que pede. A ordem segue `SIGNUP_STEPS`. */
 export const STEP_REASONS = [
-  { title: "Seu nome precisa bater com o documento.", text: "A verificação de identidade compara este nome com os documentos que você envia antes de liberar o saque." },
-  { title: "O e-mail é a chave da sua conta.", text: "É com ele que você entra e recupera a senha. O WhatsApp fica no cadastro como contato da conta." },
+  { title: "O nome precisa bater com o documento.", text: "A verificação de identidade compara este nome com os documentos que você envia. O e-mail é o seu login e é por ele que a senha se recupera." },
   { title: "A conta fica em nome deste documento.", text: "O CPF ou CNPJ fica criptografado, nunca aparece para os seus clientes e não muda depois do cadastro sem passar pela equipe." },
   { title: "Só a equipe vê estas respostas.", text: "Elas ajudam a revisar a sua conta e os seus produtos. Nada daqui aparece para quem compra de você." },
   { title: "A senha protege o seu dinheiro.", text: "Pedir saque, trocar a chave Pix ou ligar o saque automático pedem a sua senha de novo, na hora." },
-  { title: "Confira antes de criar.", text: "Dá para voltar e corrigir qualquer passo. Os termos e a política de privacidade abrem numa aba nova." },
 ] as const;
 
 /**
@@ -114,7 +114,9 @@ export const AFTER_SIGNUP = [
  */
 export interface AccountPreview {
   step: number;
+  accountType: AccountType;
   typeLabel: string;
+  nickname: string;
   initials: string;
   greetingName: string;
   fullName: string;
@@ -124,6 +126,8 @@ export interface AccountPreview {
   documentMasked: string;
   companyName: string;
   segmentLabel: string;
+  revenueLabel: string;
+  referralLabel: string;
   passwordLevel: 0 | 1 | 2 | 3;
   passwordLabel: string;
   /** Todos os dados preenchidos (pronta para criar). */
@@ -148,6 +152,8 @@ export function buildAccountPreview(form: SignupForm, step: number, created = fa
   const strength = passwordStrength(form.password);
   const preview: AccountPreview = {
     step,
+    accountType: form.accountType,
+    nickname,
     typeLabel: form.accountType === "cnpj" ? "Pessoa jurídica" : "Pessoa física",
     initials,
     greetingName: nickname || words[0] || "",
@@ -158,6 +164,8 @@ export function buildAccountPreview(form: SignupForm, step: number, created = fa
     documentMasked: maskDocumentPreview(form.document, form.accountType),
     companyName: form.accountType === "cnpj" ? form.companyName.replace(/\s+/g, " ").trim() : "",
     segmentLabel: SEGMENT_OPTIONS.find((o) => o.value === form.segment)?.label ?? "",
+    revenueLabel: REVENUE_OPTIONS.find((o) => o.value === form.monthlyRevenue)?.label ?? "",
+    referralLabel: REFERRAL_OPTIONS.find((o) => o.value === form.referralSource)?.label ?? "",
     passwordLevel: strength.level,
     passwordLabel: strength.label,
     ready: false,
@@ -170,15 +178,13 @@ export function buildAccountPreview(form: SignupForm, step: number, created = fa
 
 export const TOTAL_STEPS = SIGNUP_STEPS.length;
 
-/** Campos que cada passo valida (o passo 6 só tem o aceite). */
+/** Campos que cada etapa valida (a última junta a senha e o aceite dos termos). */
 export function fieldsOfStep(step: number, accountType: AccountType): SignupField[] {
   switch (step) {
-    case 1: return ["fullName", "nickname"];
-    case 2: return ["email", "phone"];
-    case 3: return accountType === "cnpj" ? ["document", "companyName"] : ["document"];
-    case 4: return ["segment", "monthlyRevenue", "referralSource"];
-    case 5: return ["password", "confirmPassword"];
-    default: return ["acceptTerms"];
+    case 1: return ["fullName", "nickname", "email", "phone"];
+    case 2: return accountType === "cnpj" ? ["companyName", "document"] : ["document"];
+    case 3: return ["segment", "monthlyRevenue", "referralSource"];
+    default: return ["password", "confirmPassword", "acceptTerms"];
   }
 }
 
@@ -393,7 +399,7 @@ export function stepErrors(step: number, form: SignupForm): FieldErrors {
   return errors;
 }
 
-/** Primeiro passo (1 a 6) com algum erro, ou null se o formulário inteiro está certo. */
+/** Primeira etapa (1 a 4) com algum erro, ou null se o formulário inteiro está certo. */
 export function firstInvalidStep(form: SignupForm): number | null {
   for (let step = 1; step <= TOTAL_STEPS; step++) {
     if (Object.keys(stepErrors(step, form)).length) return step;
@@ -435,7 +441,7 @@ const labelOf = (list: ReadonlyArray<{ value: string; label: string }>, value: s
 
 export interface SummarySection { title: string; step: number; rows: Array<{ label: string; value: string }> }
 
-/** Resumo da revisão, agrupado pelo passo em que cada dado foi preenchido (para "Editar" voltar ao passo certo). */
+/** Resumo da conferência, agrupado pela etapa em que cada dado foi preenchido (para "Editar" voltar à etapa certa). */
 export function summarySections(form: SignupForm): SummarySection[] {
   const isCompany = form.accountType === "cnpj";
   return [
@@ -443,30 +449,24 @@ export function summarySections(form: SignupForm): SummarySection[] {
       title: "Você",
       step: 1,
       rows: [
-        { label: "Tipo de conta", value: isCompany ? "Pessoa jurídica" : "Pessoa física" },
         { label: isCompany ? "Responsável" : "Nome", value: squeeze(form.fullName) },
         { label: "Apelido", value: squeeze(form.nickname) },
-      ],
-    },
-    {
-      title: "Contato",
-      step: 2,
-      rows: [
         { label: "E-mail", value: normalizeEmail(form.email) },
         { label: "WhatsApp", value: formatPhone(form.phone) },
       ],
     },
     {
-      title: "Documento",
-      step: 3,
+      title: "Recebimento",
+      step: 2,
       rows: [
+        { label: "Tipo de conta", value: isCompany ? "Pessoa jurídica" : "Pessoa física" },
         ...(isCompany ? [{ label: "Razão social", value: squeeze(form.companyName) }] : []),
         { label: isCompany ? "CNPJ" : "CPF", value: formatDocument(form.document, form.accountType) },
       ],
     },
     {
-      title: "Negócio",
-      step: 4,
+      title: "Operação",
+      step: 3,
       rows: [
         { label: "O que vende", value: labelOf(SEGMENT_OPTIONS, form.segment) },
         { label: "Faturamento", value: labelOf(REVENUE_OPTIONS, form.monthlyRevenue) ? `${labelOf(REVENUE_OPTIONS, form.monthlyRevenue)} por mês` : "" },

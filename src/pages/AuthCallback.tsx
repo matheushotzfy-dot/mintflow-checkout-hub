@@ -6,7 +6,8 @@ import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Loader2, CheckCircle2, XCircle } from "lucide-react";
+import { CheckCircle2, XCircle } from "lucide-react";
+import { AuthFrame } from "@/components/auth/AuthFrame";
 
 export default function AuthCallback() {
  const [searchParams] = useSearchParams();
@@ -73,44 +74,25 @@ export default function AuthCallback() {
  handleCallback();
  }, [searchParams, navigate]);
 
+ const copy = {
+ loading: { title: "Verificando sua conta", sub: "Conferindo o link do e-mail." },
+ success: { title: "E-mail confirmado", sub: "Levando você para o painel." },
+ error: { title: "Não foi possível confirmar", sub: "O link não funcionou. Levando você para a tela de entrar." },
+ }[status];
+
  return (
- <div className="min-h-screen flex items-center justify-center bg-background">
- <div className="flex flex-col items-center gap-4 text-center p-8">
- {status === "loading" && (
- <>
- <div className="relative">
- <div className="absolute -inset-4 rounded-full bg-primary/10 animate-pulse" />
- <Loader2 className="h-10 w-10 text-primary animate-spin relative" />
- </div>
- <div>
- <p className="text-lg font-bold text-foreground">Verificando sua conta...</p>
- <p className="text-sm text-muted-foreground mt-1">Aguarde um momento</p>
- </div>
- </>
- )}
- {status === "success" && (
- <>
- <div className="h-14 w-14 rounded-full bg-primary/10 flex items-center justify-center">
- <CheckCircle2 className="h-7 w-7 text-primary" />
- </div>
- <div>
- <p className="text-lg font-bold text-foreground">Conta verificada!</p>
- <p className="text-sm text-muted-foreground mt-1">Redirecionando para o painel...</p>
- </div>
- </>
- )}
- {status === "error" && (
- <>
- <div className="h-14 w-14 rounded-full bg-destructive/10 flex items-center justify-center">
- <XCircle className="h-7 w-7 text-destructive" />
- </div>
- <div>
- <p className="text-lg font-bold text-foreground">Erro na verificação</p>
- <p className="text-sm text-muted-foreground mt-1">Redirecionando para o login...</p>
- </div>
- </>
- )}
+ <AuthFrame homeHref="/">
+ <div className="vza-status" role="status" aria-live="polite">
+ <span className="vza-status-mark" data-tone={status === "loading" ? undefined : status}>
+ {status === "loading" && <span className="vza-spinner" aria-hidden />}
+ {status === "success" && <CheckCircle2 aria-hidden />}
+ {status === "error" && <XCircle aria-hidden />}
+ </span>
+ <div className="vza-heading">
+ <h1 className="vza-title">{copy.title}</h1>
+ <p className="vza-sub">{copy.sub}</p>
  </div>
  </div>
+ </AuthFrame>
  );
 }

@@ -1,13 +1,10 @@
-import "@/pages/manager/staffLogin.css";
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import { AlertCircle, ArrowLeft, Eye, EyeOff, Loader2, Lock, Moon, ShieldAlert, Sun } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Eye, EyeOff, Lock, Moon, ShieldAlert, Sun } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { VetzPayLogo } from "@/components/VetzPayLogo";
+import { AuthFrame } from "@/components/auth/AuthFrame";
 import { useTheme } from "@/hooks/useTheme";
 import {
   describeLoginFailure,
@@ -23,30 +20,18 @@ interface FormProblem {
 }
 
 function ProblemAlert({ problem }: { problem: FormProblem }) {
-  const Icon = problem.locked ? ShieldAlert : AlertCircle;
+  const Icon = problem.locked ? ShieldAlert : AlertTriangle;
   return (
-    <div
-      role="alert"
-      className="flex items-start gap-2.5 rounded-md px-3 py-2.5 text-[13px] leading-snug"
-      style={{
-        background: "var(--as-danger-bg)",
-        border: "1px solid color-mix(in srgb, var(--as-danger) 35%, transparent)",
-        color: "var(--as-danger)",
-      }}
-    >
-      <Icon className="mt-px h-4 w-4 shrink-0" aria-hidden />
-      <span>{problem.message}</span>
+    <div role="alert" data-tone="error" className="vza-notice">
+      <Icon className="vza-notice-icon" aria-hidden />
+      <div className="min-w-0 flex-1"><p>{problem.message}</p></div>
     </div>
   );
 }
 
 function FieldMessage({ id, children }: { id: string; children?: string }) {
   if (!children) return null;
-  return (
-    <p id={id} className="text-[12.5px] font-medium" style={{ color: "var(--as-danger)" }}>
-      {children}
-    </p>
-  );
+  return <p id={id} className="vza-error">{children}</p>;
 }
 
 export default function AdminLogin() {
@@ -162,165 +147,137 @@ export default function AdminLogin() {
   const dark = theme === "dark";
 
   return (
-    <div className="admin-frame eq-login vp-seller-shell flex min-h-[100dvh] flex-col">
+    <AuthFrame
+      tag="admin"
+      right={(
+        <button type="button" onClick={toggleTheme} aria-label={dark ? "Usar tema claro" : "Usar tema escuro"} title={dark ? "Tema claro" : "Tema escuro"} className="vza-icon-btn">
+          {dark ? <Sun aria-hidden /> : <Moon aria-hidden />}
+        </button>
+      )}
+    >
       <Helmet>
         <title>Administração, VetzPay</title>
         <meta name="robots" content="noindex,nofollow" />
       </Helmet>
 
-      <header className="flex items-center justify-between px-5 py-4 sm:px-8 sm:py-5">
-        <div className="flex items-center gap-3">
-          <VetzPayLogo size={34} />
-          <span className="font-heading text-[20px] font-extrabold tracking-[-0.04em] text-foreground">vetz<span className="text-primary">pay</span></span>
-          <span className="eq-tag">admin</span>
-        </div>
-        <button
-          type="button"
-          onClick={toggleTheme}
-          aria-label={dark ? "Usar tema claro" : "Usar tema escuro"}
-          title={dark ? "Tema claro" : "Tema escuro"}
-          className="vp-orb !h-[42px] !w-[42px]"
-        >
-          {dark ? <Sun className="h-4 w-4" aria-hidden /> : <Moon className="h-4 w-4" aria-hidden />}
-        </button>
-      </header>
-
-      <main className="flex flex-1 items-start justify-center px-5 pb-16 pt-[clamp(24px,12vh,128px)]">
-        <div className="w-full max-w-[420px]">
-          <div className="mb-6">
-            <h1 className="eq-title">
-              {step === "credentials" ? "Entrar no painel" : "Digite o código"}
-            </h1>
-            <p className="mt-2 text-[14px] leading-relaxed af-muted">
-              {step === "credentials"
-                ? "Acesso restrito à equipe. Use o e-mail e a senha da sua conta de administração."
-                : <>Enviamos um código de 6 dígitos para <span className="font-semibold af-text-2">{email.trim().toLowerCase()}</span>. Ele vale por 10 minutos.</>}
-            </p>
-          </div>
-
-          <div className="eq-card">
-            {step === "credentials" ? (
-              <form onSubmit={handleSubmit} noValidate className="space-y-4" aria-busy={loading}>
-                {problem && <ProblemAlert problem={problem} />}
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="admin-email" className="text-[13px] font-semibold af-text-2">E-mail</Label>
-                  <input
-                    ref={emailRef}
-                    id="admin-email"
-                    name="email"
-                    type="email"
-                    value={email}
-                    onChange={(e) => { setEmail(e.target.value); if (fieldErrors.email) setFieldErrors((f) => ({ ...f, email: undefined })); }}
-                    readOnly={loading}
-                    autoFocus
-                    autoComplete="username"
-                    autoCapitalize="none"
-                    spellCheck={false}
-                    placeholder="voce@empresa.com"
-                    aria-invalid={!!fieldErrors.email}
-                    aria-describedby={fieldErrors.email ? "admin-email-error" : undefined}
-                    className="eq-input"
-                  />
-                  <FieldMessage id="admin-email-error">{fieldErrors.email}</FieldMessage>
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="admin-password" className="text-[13px] font-semibold af-text-2">Senha</Label>
-                  <div className="relative">
-                    <input
-                      ref={passwordRef}
-                      id="admin-password"
-                      name="password"
-                      type={showPassword ? "text" : "password"}
-                      value={password}
-                      onChange={(e) => { setPassword(e.target.value); if (fieldErrors.password) setFieldErrors((f) => ({ ...f, password: undefined })); }}
-                      onKeyDown={checkCaps}
-                      onKeyUp={checkCaps}
-                      onBlur={() => setCapsLock(false)}
-                      readOnly={loading}
-                      autoComplete="current-password"
-                      placeholder="Sua senha"
-                      aria-invalid={!!fieldErrors.password}
-                      aria-describedby={[fieldErrors.password ? "admin-password-error" : "", capsLock ? "admin-caps" : ""].filter(Boolean).join(" ") || undefined}
-                      className="eq-input pr-12"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((v) => !v)}
-                      aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-                      aria-pressed={showPassword}
-                      className="absolute right-1 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center af-muted transition-colors hover:af-text"
-                    >
-                      {showPassword ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
-                    </button>
-                  </div>
-                  <FieldMessage id="admin-password-error">{fieldErrors.password}</FieldMessage>
-                  {capsLock && (
-                    <p id="admin-caps" className="text-[12.5px] font-medium" style={{ color: "var(--as-warning)" }}>
-                      Caps Lock está ligado.
-                    </p>
-                  )}
-                </div>
-
-                <Button
-                  type="submit"
-                  disabled={loading}
-                  className="eq-submit"
-                >
-                  {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden /> : <Lock className="mr-2 h-4 w-4" aria-hidden />}
-                  {loading ? "Entrando…" : "Entrar"}
-                </Button>
-              </form>
-            ) : (
-              <form onSubmit={handleVerify} noValidate className="space-y-4" aria-busy={loading}>
-                {problem && <ProblemAlert problem={problem} />}
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="admin-code" className="text-[13px] font-semibold af-text-2">Código de 6 dígitos</Label>
-                  <input
-                    id="admin-code"
-                    name="code"
-                    type="text"
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    value={code}
-                    onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                    readOnly={loading}
-                    autoFocus
-                    autoComplete="one-time-code"
-                    placeholder="000000"
-                    className="eq-input eq-code"
-                  />
-                </div>
-
-                <Button
-                  type="submit"
-                  disabled={loading || code.length !== 6}
-                  className="eq-submit"
-                >
-                  {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />}
-                  {loading ? "Conferindo…" : "Confirmar"}
-                </Button>
-
-                <button
-                  type="button"
-                  onClick={goBack}
-                  className="mx-auto flex items-center gap-1.5 text-[13px] af-muted transition-colors hover:af-text"
-                >
-                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
-                  Voltar para o e-mail e a senha
-                </button>
-              </form>
-            )}
-          </div>
-
-          <p className="mt-5 flex items-center justify-center gap-1.5 text-center text-[12.5px] af-muted">
-            <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden />
-            As tentativas de entrada ficam registradas.
+      <div className="vza-flow">
+        <div className="vza-heading">
+          <h1 className="vza-title">{step === "credentials" ? "Entrar no painel" : "Digite o código"}</h1>
+          <p className="vza-sub">
+            {step === "credentials"
+              ? "Acesso restrito à equipe. Use o e-mail e a senha da sua conta de administração."
+              : <>Enviamos um código de 6 dígitos para <strong className="font-medium text-foreground">{email.trim().toLowerCase()}</strong>. Ele vale por 10 minutos.</>}
           </p>
         </div>
-      </main>
-    </div>
+
+        {step === "credentials" ? (
+          <form onSubmit={handleSubmit} noValidate className="vza-stack" aria-busy={loading}>
+            {problem && <ProblemAlert problem={problem} />}
+
+            <div className="vza-field">
+              <div className="vza-label-row"><label htmlFor="admin-email" className="vza-label">E-mail</label></div>
+              <input
+                ref={emailRef}
+                id="admin-email"
+                name="email"
+                type="email"
+                value={email}
+                onChange={(e) => { setEmail(e.target.value); if (fieldErrors.email) setFieldErrors((f) => ({ ...f, email: undefined })); }}
+                readOnly={loading}
+                autoFocus
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
+                placeholder="voce@empresa.com"
+                aria-invalid={!!fieldErrors.email}
+                aria-describedby={fieldErrors.email ? "admin-email-error" : undefined}
+                className="vza-input"
+              />
+              <FieldMessage id="admin-email-error">{fieldErrors.email}</FieldMessage>
+            </div>
+
+            <div className="vza-field">
+              <div className="vza-label-row"><label htmlFor="admin-password" className="vza-label">Senha</label></div>
+              <div className="vza-control">
+                <input
+                  ref={passwordRef}
+                  id="admin-password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => { setPassword(e.target.value); if (fieldErrors.password) setFieldErrors((f) => ({ ...f, password: undefined })); }}
+                  onKeyDown={checkCaps}
+                  onKeyUp={checkCaps}
+                  onBlur={() => setCapsLock(false)}
+                  readOnly={loading}
+                  autoComplete="current-password"
+                  placeholder="Sua senha"
+                  aria-invalid={!!fieldErrors.password}
+                  aria-describedby={[fieldErrors.password ? "admin-password-error" : "", capsLock ? "admin-caps" : ""].filter(Boolean).join(" ") || undefined}
+                  className="vza-input vza-input-trail"
+                />
+                <span className="vza-trailing">
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                    aria-pressed={showPassword}
+                    className="vza-eye"
+                  >
+                    {showPassword ? <EyeOff aria-hidden /> : <Eye aria-hidden />}
+                  </button>
+                </span>
+              </div>
+              <FieldMessage id="admin-password-error">{fieldErrors.password}</FieldMessage>
+              {capsLock && <p id="admin-caps" className="vza-warn">Caps Lock está ligado.</p>}
+            </div>
+
+            <button type="submit" disabled={loading} className="vza-btn vza-btn-primary">
+              {loading ? <span className="vza-spinner" aria-hidden /> : <Lock aria-hidden />}
+              {loading ? "Entrando…" : "Entrar"}
+            </button>
+          </form>
+        ) : (
+          <form onSubmit={handleVerify} noValidate className="vza-stack" aria-busy={loading}>
+            {problem && <ProblemAlert problem={problem} />}
+
+            <div className="vza-field">
+              <div className="vza-label-row"><label htmlFor="admin-code" className="vza-label">Código de 6 dígitos</label></div>
+              <input
+                id="admin-code"
+                name="code"
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                readOnly={loading}
+                autoFocus
+                autoComplete="one-time-code"
+                placeholder="000000"
+                className="vza-input vza-code"
+              />
+            </div>
+
+            <button type="submit" disabled={loading || code.length !== 6} className="vza-btn vza-btn-primary">
+              {loading && <span className="vza-spinner" aria-hidden />}
+              {loading ? "Conferindo…" : "Confirmar"}
+            </button>
+
+            <p className="vza-alt">
+              <button type="button" onClick={goBack} className="vza-link vza-back">
+                <ArrowLeft aria-hidden />
+                Voltar para o e-mail e a senha
+              </button>
+            </p>
+          </form>
+        )}
+
+        <p className="vza-fine vza-fine-row">
+          <Lock aria-hidden />
+          As tentativas de entrada ficam registradas e erros seguidos pausam o acesso por 15 minutos.
+        </p>
+      </div>
+    </AuthFrame>
   );
 }

@@ -1,33 +1,34 @@
 /**
- * Auth — entrada, cadastro e recuperação de senha (tela dividida: formulário à esquerda, painel institucional à direita).
+ * Auth — entrada, cadastro e recuperação de senha.
+ * Desenho VetzPay: coluna do formulário à esquerda e, no computador, um painel técnico à direita (`AuthConsole`).
  * A lógica de cada fluxo mora em `src/features/auth/` (`LoginForm`, `SignupFlow`, `RecoveryFlow`);
- * aqui ficam só o modo da tela, o endereço (`?mode=signup`) e a moldura.
+ * aqui ficam só o modo da tela, o endereço (`?mode=signup`) e a moldura. Estilo em `src/styles/vz-auth.css` (prefixo `vza-`).
  * @module Auth
  */
 
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Lock } from "lucide-react";
-import { AuthAside } from "@/components/auth/AuthAside";
+import { Lock, Moon, Sun } from "lucide-react";
 import { VetzPayLogo } from "@/components/VetzPayLogo";
 import { Seo } from "@/components/Seo";
+import { useTheme } from "@/hooks/useTheme";
+import { AuthConsole } from "@/features/auth/AuthConsole";
 import { LoginForm, type LoginNotice } from "@/features/auth/LoginForm";
-import { RecoveryFlow } from "@/features/auth/RecoveryFlow";
+import { RecoveryFlow, type RecoveryStage } from "@/features/auth/RecoveryFlow";
 import { SignupFlow } from "@/features/auth/SignupFlow";
-import { linkButtonClass } from "@/features/auth/fields";
 import type { AccountPreview } from "@/features/auth/authModel";
-import "@/features/auth/auth.css";
+import "@/styles/vz-auth.css";
 
 type Mode = "login" | "signup" | "recovery";
 
 const SEO: Record<Mode, { title: string; description: string }> = {
   login: {
     title: "Entrar — VetzPay",
-    description: "Acesse seu painel VetzPay: produtos, vendas, saques e área de membros em um só lugar.",
+    description: "Acesse o painel da sua conta VetzPay: cobranças Pix, vendas, saques e webhooks.",
   },
   signup: {
-    title: "Criar conta grátis — VetzPay",
-    description: "Crie sua conta VetzPay grátis e venda com checkout, área de membros, divisão de vendas e saque por Pix.",
+    title: "Criar conta — VetzPay",
+    description: "Crie sua conta VetzPay e receba por Pix com checkout, links de pagamento e webhooks assinados.",
   },
   recovery: {
     title: "Recuperar acesso — VetzPay",
@@ -38,14 +39,14 @@ const SEO: Record<Mode, { title: string; description: string }> = {
 export default function Auth() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { theme, toggleTheme } = useTheme();
   const [mode, setMode] = useState<Mode>(() => (searchParams.get("mode") === "signup" ? "signup" : "login"));
   // E-mail e aviso que passam de um fluxo para o outro (ex.: depois de trocar a senha, o login já vem com o e-mail).
   const [carry, setCarry] = useState<{ email: string; notice: LoginNotice | null }>({ email: "", notice: null });
   const modeChanged = useRef(false);
-  // Passo do cadastro, para o painel ao lado explicar por que pedimos cada dado.
   const [signupStep, setSignupStep] = useState(1);
-  // Prévia da conta que se monta no painel ao lado enquanto a pessoa preenche.
   const [preview, setPreview] = useState<AccountPreview | null>(null);
+  const [recoveryStage, setRecoveryStage] = useState<RecoveryStage>("email");
 
   const go = (next: Mode, email = "", notice: LoginNotice | null = null) => {
     modeChanged.current = true;
@@ -62,65 +63,65 @@ export default function Auth() {
   }, [mode]);
 
   const seo = SEO[mode];
+  const dark = theme === "dark";
 
   return (
-    <>
-      <div className="auth-shell relative min-h-[100dvh] bg-background text-foreground lg:h-[100dvh] lg:overflow-hidden">
-        <div className="auth-mobile-ambient pointer-events-none fixed inset-0 lg:hidden" aria-hidden="true" />
-        <Seo title={seo.title} description={seo.description} path="/auth" />
+    <div className="vza vza-page" data-mode={mode}>
+      <Seo title={seo.title} description={seo.description} path="/auth" />
 
-        <div className="relative grid min-h-[100dvh] grid-cols-[minmax(0,1fr)] lg:h-full lg:min-h-0 lg:grid-cols-[minmax(0,50%)_minmax(0,50%)]">
-          {/* ═══ ESQUERDA — formulário ═══ */}
-          <div role="main" className="auth-form-panel relative z-10 flex min-h-[100dvh] flex-col px-5 py-6 sm:px-10 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:px-14 lg:py-7 xl:px-20">
-            <a href="/" className="auth-brand inline-flex w-fit items-center gap-2.5 opacity-95 transition-opacity hover:opacity-100" aria-label="VetzPay, página inicial">
-              <VetzPayLogo size={32} />
-              <span className="text-[19px] font-heading font-extrabold tracking-[-0.035em] text-foreground">vetz<span className="text-primary">pay</span></span>
-            </a>
+      <div role="main" className="vza-main">
+        <header className="vza-top">
+          <a href="/" className="vza-brand" aria-label="VetzPay, página inicial">
+            <VetzPayLogo size={26} withWordmark />
+          </a>
+          <button type="button" onClick={toggleTheme} className="vza-icon-btn" aria-label={dark ? "Usar tema claro" : "Usar tema escuro"} title={dark ? "Tema claro" : "Tema escuro"}>
+            {dark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+          </button>
+        </header>
 
-            <div className="flex flex-1 flex-col">
-              <div className="m-auto w-full max-w-[420px] py-8">
-                <div key={mode} className="vp-fade">
-                  {mode === "login" && (
-                    <LoginForm
-                      initialEmail={carry.email}
-                      notice={carry.notice}
-                      onSuccess={() => navigate("/dashboard", { replace: true })}
-                      onCreateAccount={() => go("signup")}
-                      onRecover={(email) => go("recovery", email)}
-                    />
-                  )}
-                  {mode === "signup" && (
-                    <SignupFlow
-                      onStepChange={setSignupStep}
-                      onPreviewChange={setPreview}
-                      onSuccess={() => navigate("/dashboard", { replace: true })}
-                      onLogin={(email, notice) => go("login", email ?? "", notice ?? null)}
-                      onRecover={(email) => go("recovery", email)}
-                    />
-                  )}
-                  {mode === "recovery" && (
-                    <RecoveryFlow
-                      initialEmail={carry.email}
-                      onBack={(email, changed) => go("login", email ?? "", changed ? { tone: "success", message: "Senha alterada. Entre com a nova senha." } : null)}
-                    />
-                  )}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border pt-4 text-[11px] text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5"><Lock className="h-3.5 w-3.5" aria-hidden="true" /> Conexão protegida (HTTPS)</span>
-              <span className="inline-flex items-center gap-3">
-                <a href="/termos-de-uso" target="_blank" rel="noopener noreferrer" className={linkButtonClass}>Termos de Uso</a>
-                <a href="/politica-de-privacidade" target="_blank" rel="noopener noreferrer" className={linkButtonClass}>Privacidade</a>
-              </span>
-            </div>
+        <div className="vza-stage">
+          <div className="vza-col" key={mode}>
+            {mode === "login" && (
+              <LoginForm
+                initialEmail={carry.email}
+                notice={carry.notice}
+                onSuccess={() => navigate("/dashboard", { replace: true })}
+                onCreateAccount={() => go("signup")}
+                onRecover={(email) => go("recovery", email)}
+              />
+            )}
+            {mode === "signup" && (
+              <SignupFlow
+                onStepChange={setSignupStep}
+                onPreviewChange={setPreview}
+                onSuccess={() => navigate("/dashboard", { replace: true })}
+                onLogin={(email, notice) => go("login", email ?? "", notice ?? null)}
+                onRecover={(email) => go("recovery", email)}
+              />
+            )}
+            {mode === "recovery" && (
+              <RecoveryFlow
+                initialEmail={carry.email}
+                onStageChange={setRecoveryStage}
+                onBack={(email, changed) => go("login", email ?? "", changed ? { tone: "success", message: "Senha alterada. Entre com a nova senha." } : null)}
+              />
+            )}
           </div>
-
-          {/* ═══ DIREITA — painel autoral (sem fotos de terceiros) ═══ */}
-          <AuthAside className="hidden lg:flex" mode={mode} step={signupStep} preview={preview} />
         </div>
+
+        <footer className="vza-foot">
+          <span className="vza-foot-lock"><Lock aria-hidden="true" />Conexão protegida (HTTPS)</span>
+          <span className="vza-foot-links">
+            <a href="/termos-de-uso" target="_blank" rel="noopener noreferrer">Termos de Uso</a>
+            <a href="/politica-de-privacidade" target="_blank" rel="noopener noreferrer">Privacidade</a>
+            <a href="/status" target="_blank" rel="noopener noreferrer">Status</a>
+          </span>
+        </footer>
       </div>
-    </>
+
+      <div className="vza-side-slot">
+        <AuthConsole mode={mode} step={signupStep} preview={preview} recoveryStage={recoveryStage} />
+      </div>
+    </div>
   );
 }

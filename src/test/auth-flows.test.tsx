@@ -166,8 +166,11 @@ describe("tela de cadastro", () => {
   const next = () => click(/Continuar|Voltar à revisão/);
   const heading = () => screen.getByRole("heading", { level: 1 }).textContent;
 
-  const fillIdentity = () => { type("su-fullName", "Maria da Silva"); type("su-nickname", "Mari"); next(); };
-  const fillContact = () => { type("su-email", "maria@gmail.com"); type("su-phone", "11912345678"); next(); };
+  // Etapa 1 (Você): nome, apelido, e-mail e WhatsApp juntos.
+  const fillIdentity = () => {
+    type("su-fullName", "Maria da Silva"); type("su-nickname", "Mari");
+    type("su-email", "maria@gmail.com"); type("su-phone", "11912345678"); next();
+  };
   const fillDocument = () => { type("su-document", "52998224725"); next(); };
   // Os três campos do negócio são escolhas rápidas (rádios nativos), não listas suspensas.
   const fillBusiness = () => {
@@ -176,30 +179,33 @@ describe("tela de cadastro", () => {
     fireEvent.click(screen.getByLabelText("Instagram"));
     next();
   };
-  const fillPassword = () => { type("su-password", "Abcdef12!"); type("su-confirmPassword", "Abcdef12!"); next(); };
-  const reachReview = () => { fillIdentity(); fillContact(); fillDocument(); fillBusiness(); fillPassword(); };
+  const fillPassword = () => { type("su-password", "Abcdef12!"); type("su-confirmPassword", "Abcdef12!"); };
+  // A última etapa junta a senha, a conferência dos dados e o aceite dos termos.
+  const reachReview = () => { fillIdentity(); fillDocument(); fillBusiness(); fillPassword(); };
 
-  it("começa no passo 1 de 6, com a pessoa física escolhida", () => {
+  it("começa na etapa 1 de 4 e a pessoa física vem escolhida na etapa do recebimento", () => {
     setup();
-    expect(heading()).toBe("Vamos começar");
+    expect(heading()).toBe("Criar sua conta");
     const rail = screen.getByRole("navigation", { name: "Etapas do cadastro" });
     const stops = within(rail).getAllByRole("listitem");
-    expect(stops).toHaveLength(6);
+    expect(stops).toHaveLength(4);
     expect(stops[0].getAttribute("aria-current")).toBe("step");
-    expect(rail.textContent).toContain("Passo 1 de 6");
-    expect(rail.textContent).toContain("Identificação");
+    expect(rail.textContent).toContain("Passo 1 de 4");
+    expect(rail.textContent).toContain("Você");
+    fillIdentity();
+    expect(heading()).toBe("Em nome de quem você recebe");
     expect((screen.getByLabelText(/Pessoa física/) as HTMLInputElement).checked).toBe(true);
   });
 
   it("passo já feito vira um botão no trilho, que volta a ele sem perder o que foi digitado", () => {
     setup();
     fillIdentity();
-    fillContact();
-    expect(heading()).toBe("Confirme seu documento");
+    fillDocument();
+    expect(heading()).toBe("O que você vende");
     const rail = screen.getByRole("navigation", { name: "Etapas do cadastro" });
     expect(within(rail).getAllByRole("button")).toHaveLength(2);
-    fireEvent.click(within(rail).getByRole("button", { name: "Voltar para Identificação" }));
-    expect(heading()).toBe("Vamos começar");
+    fireEvent.click(within(rail).getByRole("button", { name: "Voltar para Você" }));
+    expect(heading()).toBe("Criar sua conta");
     expect((document.getElementById("su-fullName") as HTMLInputElement).value).not.toBe("");
     expect(within(rail).queryAllByRole("button")).toHaveLength(0);
   });
@@ -207,7 +213,7 @@ describe("tela de cadastro", () => {
   it("Continuar sem preencher mostra os erros do passo e não avança", () => {
     setup();
     next();
-    expect(heading()).toBe("Vamos começar");
+    expect(heading()).toBe("Criar sua conta");
     expect(screen.getByText("Informe seu nome completo.")).toBeTruthy();
     expect(field("su-fullName").getAttribute("aria-invalid")).toBe("true");
   });
@@ -216,14 +222,15 @@ describe("tela de cadastro", () => {
     setup();
     type("su-fullName", "Maria");
     type("su-nickname", "Mari");
+    type("su-email", "maria@gmail.com");
+    type("su-phone", "11912345678");
     next();
-    expect(heading()).toBe("Vamos começar");
+    expect(heading()).toBe("Criar sua conta");
     expect(screen.getByText("Informe nome e sobrenome, como estão no documento.")).toBeTruthy();
   });
 
   it("o WhatsApp ganha máscara enquanto digita e o +55 é ignorado", () => {
     setup();
-    fillIdentity();
     type("su-phone", "+55 (11) 91234-5678");
     expect(field("su-phone").value).toBe("(11) 91234-5678");
     type("su-phone", "11912345678");
@@ -232,7 +239,6 @@ describe("tela de cadastro", () => {
 
   it("e-mail com domínio digitado errado sugere o certo e o clique corrige", () => {
     setup();
-    fillIdentity();
     type("su-email", "maria@gmial.com");
     fireEvent.blur(field("su-email"));
     fireEvent.click(screen.getByRole("button", { name: "maria@gmail.com" }));
@@ -241,44 +247,40 @@ describe("tela de cadastro", () => {
 
   it("telefone sem DDD válido é barrado", () => {
     setup();
-    fillIdentity();
+    type("su-fullName", "Maria da Silva");
+    type("su-nickname", "Mari");
     type("su-email", "maria@gmail.com");
     type("su-phone", "0112345678");
     next();
-    expect(heading()).toBe("Como falamos com você");
+    expect(heading()).toBe("Criar sua conta");
     expect(field("su-phone").getAttribute("aria-invalid")).toBe("true");
   });
 
   it("CPF com dígito errado não passa e CPF certo ganha a máscara", () => {
     setup();
     fillIdentity();
-    fillContact();
     type("su-document", "52998224724");
     expect(field("su-document").value).toBe("529.982.247-24");
     next();
-    expect(heading()).toBe("Confirme seu documento");
+    expect(heading()).toBe("Em nome de quem você recebe");
     expect(screen.getByText(/CPF inválido/)).toBeTruthy();
     type("su-document", "52998224725");
     next();
-    expect(heading()).toBe("Sobre o seu negócio");
+    expect(heading()).toBe("O que você vende");
   });
 
   it("pessoa jurídica pede razão social e CNPJ; trocar de tipo limpa o documento", () => {
     setup();
+    fillIdentity();
     fireEvent.click(screen.getByLabelText(/Pessoa jurídica/));
-    type("su-fullName", "Maria da Silva");
-    type("su-nickname", "Mari");
-    next();
-    fillContact();
     expect(field("su-companyName")).toBeTruthy();
     type("su-companyName", "Maria Digital LTDA");
     type("su-document", "11222333000181");
     expect(field("su-document").value).toBe("11.222.333/0001-81");
     click("Voltar");
-    click("Voltar");
+    next();
+    expect(field("su-document").value).toBe("11.222.333/0001-81");
     fireEvent.click(screen.getByLabelText(/Pessoa física/));
-    next();
-    next();
     expect(field("su-document").value).toBe("");
     expect(document.getElementById("su-companyName")).toBeNull();
   });
@@ -286,37 +288,39 @@ describe("tela de cadastro", () => {
   it("negócio: os três campos são obrigatórios", () => {
     setup();
     fillIdentity();
-    fillContact();
     fillDocument();
     next();
-    expect(heading()).toBe("Sobre o seu negócio");
+    expect(heading()).toBe("O que você vende");
     expect(screen.getAllByRole("alert").length).toBeGreaterThanOrEqual(1);
     fillBusiness();
-    expect(heading()).toBe("Proteja sua conta");
+    expect(heading()).toBe("Crie sua senha");
   });
 
   it("senha: mostra as regras, avisa senha comum e exige confirmação igual", () => {
     setup();
-    fillIdentity(); fillContact(); fillDocument(); fillBusiness();
+    fillIdentity(); fillDocument(); fillBusiness();
     type("su-password", "abc");
     expect(screen.getByRole("list", { name: "Regras da senha" })).toBeTruthy();
     expect(screen.getByRole("status").textContent).toMatch(/Senha fraca/);
     type("su-password", "Abcdef12!");
     expect(screen.getByRole("status").textContent).toMatch(/Senha forte/);
     type("su-confirmPassword", "Abcdef12");
-    next();
-    expect(heading()).toBe("Proteja sua conta");
+    fireEvent.click(field("su-acceptTerms"));
+    click("Criar conta");
+    expect(heading()).toBe("Crie sua senha");
     expect(screen.getByText("As senhas não são iguais.")).toBeTruthy();
+    expect(api.requestSignup).not.toHaveBeenCalled();
   });
 
   it("a revisão mostra tudo agrupado e só cria a conta com o aceite dos termos", () => {
     setup();
     reachReview();
-    expect(heading()).toBe("Tudo certo?");
+    expect(heading()).toBe("Crie sua senha");
     const person = screen.getByRole("region", { name: "Você" });
     expect(within(person).getByText("Maria da Silva")).toBeTruthy();
-    expect(within(screen.getByRole("region", { name: "Documento" })).getByText("529.982.247-25")).toBeTruthy();
-    expect(within(screen.getByRole("region", { name: "Negócio" })).getByText("R$ 10 a 50 mil por mês")).toBeTruthy();
+    expect(within(person).getByText("maria@gmail.com")).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "Recebimento" })).getByText("529.982.247-25")).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "Operação" })).getByText("R$ 10 a 50 mil por mês")).toBeTruthy();
     expect(screen.queryByText(/Abcdef12/)).toBeNull();
     click("Criar conta");
     expect(screen.getByText(/Aceite os Termos de Uso/)).toBeTruthy();
@@ -326,12 +330,13 @@ describe("tela de cadastro", () => {
   it("'Editar' na revisão volta ao passo certo e depois leva direto de volta à revisão", () => {
     setup();
     reachReview();
-    click("Editar contato");
-    expect(heading()).toBe("Como falamos com você");
+    click("Editar você");
+    expect(heading()).toBe("Criar sua conta");
     type("su-email", "outra@gmail.com");
     click("Voltar à revisão");
-    expect(heading()).toBe("Tudo certo?");
-    expect(within(screen.getByRole("region", { name: "Contato" })).getByText("outra@gmail.com")).toBeTruthy();
+    expect(heading()).toBe("Crie sua senha");
+    expect(within(screen.getByRole("region", { name: "Você" })).getByText("outra@gmail.com")).toBeTruthy();
+    expect(field("su-password").value).toBe("Abcdef12!");
   });
 
   it("sem confirmação de e-mail: cria a conta, entra sozinho e avisa", async () => {
@@ -359,9 +364,8 @@ describe("tela de cadastro", () => {
     api.requestSignup.mockResolvedValue({ ok: true, kind: null, message: "", requireVerification: false });
     api.signInSeller.mockResolvedValue(ok());
     setup();
-    fireEvent.click(screen.getByLabelText(/Pessoa jurídica/));
     fillIdentity();
-    fillContact();
+    fireEvent.click(screen.getByLabelText(/Pessoa jurídica/));
     type("su-companyName", "  Maria   Digital LTDA ");
     type("su-document", "11222333000181");
     next();
@@ -411,7 +415,7 @@ describe("tela de cadastro", () => {
     click("Criar conta");
     await screen.findByRole("heading", { name: "Confirme seu e-mail" });
     click("Corrigir e-mail");
-    expect(heading()).toBe("Como falamos com você");
+    expect(heading()).toBe("Criar sua conta");
     expect(field("su-email").value).toBe("maria@gmail.com");
   });
 
@@ -422,7 +426,7 @@ describe("tela de cadastro", () => {
     fireEvent.click(field("su-acceptTerms"));
     click("Criar conta");
     expect(await screen.findByText(SIGNUP_REJECTED_MESSAGE)).toBeTruthy();
-    expect(heading()).toBe("Tudo certo?");
+    expect(heading()).toBe("Crie sua senha");
     click("Entrar na conta");
     expect(onLogin).toHaveBeenCalledWith("maria@gmail.com");
     click("Recuperar senha");
@@ -462,7 +466,7 @@ describe("tela de cadastro", () => {
     setup();
     reachReview();
     fireEvent.click(field("su-acceptTerms"));
-    const form = screen.getByRole("form", { name: /Cadastro, passo 6 de 6/ });
+    const form = screen.getByRole("form", { name: /Cadastro, passo 4 de 4/ });
     fireEvent.submit(form);
     fireEvent.submit(form);
     expect(api.requestSignup).toHaveBeenCalledTimes(1);
@@ -609,25 +613,34 @@ describe("recuperação de senha", () => {
 /* ───────────────────────── painel ao lado ───────────────────────── */
 
 describe("painel ao lado do formulário", () => {
-  it("tem um motivo para cada passo do cadastro, sem promessa de prazo", async () => {
+  it("tem um motivo para cada etapa do cadastro, sem promessa de prazo", async () => {
     const { SIGNUP_STEPS, STEP_REASONS } = await import("@/features/auth/authModel");
     expect(STEP_REASONS).toHaveLength(SIGNUP_STEPS.length);
     const all = JSON.stringify(STEP_REASONS).toLowerCase();
     for (const banned of ["minutos", "horas", "24h", "garantid", "instantâne"]) expect(all).not.toContain(banned);
   });
 
-  it("muda com a tela e com o passo do cadastro", async () => {
-    const { AuthAside } = await import("@/components/auth/AuthAside");
-    const { STEP_REASONS } = await import("@/features/auth/authModel");
-    const { rerender } = render(<AuthAside mode="login" />);
-    // Entrar não usa captura de tela: só o que o painel mostra, em três linhas.
+  it("entrar mostra um aviso de webhook de exemplo, no formato real e sem captura de tela", async () => {
+    const { AuthConsole } = await import("@/features/auth/AuthConsole");
+    render(<AuthConsole mode="login" />);
     expect(document.querySelector("img")).toBeNull();
-    expect(Array.from(screen.getByLabelText("O que você encontra ao entrar").querySelectorAll("dt")).map((t) => t.textContent)).toEqual(["Saldo", "Vendas", "Saques"]);
-    rerender(<AuthAside mode="signup" step={3} />);
-    expect(screen.getByText(STEP_REASONS[2].title)).toBeTruthy();
-    expect(screen.getByText(/Passo 3 de 6/)).toBeTruthy();
-    rerender(<AuthAside mode="recovery" />);
-    expect(screen.getByText(/todos os aparelhos conectados saem da conta/)).toBeTruthy();
+    const code = screen.getByLabelText("Exemplo de aviso payment.approved");
+    expect(code.textContent).toContain("X-VetzPay-Signature");
+    expect(code.textContent).toContain('"event": "payment.approved"');
+    expect(screen.getByText("Exemplo")).toBeTruthy();
+  });
+
+  it("muda com o passo do cadastro e com a etapa da recuperação", async () => {
+    const { AuthConsole } = await import("@/features/auth/AuthConsole");
+    const { STEP_REASONS } = await import("@/features/auth/authModel");
+    const { rerender } = render(<AuthConsole mode="signup" step={2} />);
+    expect(screen.getByText(STEP_REASONS[1].title)).toBeTruthy();
+    expect(screen.getByText("Etapa 2 de 4")).toBeTruthy();
+    rerender(<AuthConsole mode="recovery" recoveryStage="code" />);
+    const track = screen.getByRole("list", { name: "Etapas da recuperação" });
+    const items = within(track).getAllByRole("listitem");
+    expect(items.map((li) => li.getAttribute("data-state"))).toEqual(["done", "now", "todo"]);
+    expect(track.textContent).toMatch(/encerra a sessão em todos os aparelhos/);
   });
 
   it("monta a prévia da conta com o que a pessoa digitou, com o documento mascarado e sem a senha", async () => {
@@ -637,71 +650,42 @@ describe("painel ao lado do formulário", () => {
       document: "529.982.247-25", segment: "infoproduto", monthlyRevenue: "10k_50k", referralSource: "instagram",
       password: "Abcdef12!", confirmPassword: "Abcdef12!",
     };
-    const p = buildAccountPreview(form, 6);
+    const p = buildAccountPreview(form, 4);
     expect(p).toMatchObject({
-      initials: "MS", greetingName: "Mari", fullName: "maria da Silva", email: "maria@gmail.com", phone: "(11) 91234-5678",
-      documentLabel: "CPF", documentMasked: "•••.•••.247-25", segmentLabel: "Curso / Infoproduto", passwordLevel: 3, ready: true, created: false,
+      initials: "MS", greetingName: "Mari", nickname: "Mari", fullName: "maria da Silva", email: "maria@gmail.com", phone: "(11) 91234-5678",
+      documentLabel: "CPF", documentMasked: "•••.•••.247-25", segmentLabel: "Curso / Infoproduto", revenueLabel: "R$ 10 a 50 mil",
+      referralLabel: "Instagram", passwordLevel: 3, ready: true, created: false,
     });
     expect(JSON.stringify(p)).not.toContain("Abcdef12");
     expect(JSON.stringify(p)).not.toContain("529");
-    // Documento incompleto não aparece; CNPJ exige a razão social para ficar pronta.
-    expect(buildAccountPreview({ ...form, document: "529.982" }, 3).documentMasked).toBe("");
-    const pj = buildAccountPreview({ ...form, accountType: "cnpj", document: "11.222.333/0001-81" }, 6);
+    expect(buildAccountPreview({ ...form, document: "529.982" }, 2).documentMasked).toBe("");
+    const pj = buildAccountPreview({ ...form, accountType: "cnpj", document: "11.222.333/0001-81" }, 4);
     expect(pj.documentMasked).toBe("••.•••.333/0001-81");
     expect(pj.ready).toBe(false);
-    expect(buildAccountPreview({ ...form, accountType: "cnpj", document: "11.222.333/0001-81", companyName: "Loja da Mari Ltda" }, 6).ready).toBe(true);
+    expect(buildAccountPreview({ ...form, accountType: "cnpj", document: "11.222.333/0001-81", companyName: "Loja da Mari Ltda" }, 4).ready).toBe(true);
   });
 
-  it("mostra a prévia no painel do cadastro, fora do leitor de tela, com o saldo zerado de conta nova", async () => {
-    const { AuthAside } = await import("@/components/auth/AuthAside");
+  it("mostra a ficha do cadastro fora do leitor de tela, com o documento mascarado e a senha só como força", async () => {
+    const { AuthConsole } = await import("@/features/auth/AuthConsole");
     const { buildAccountPreview, EMPTY_SIGNUP } = await import("@/features/auth/authModel");
-    const preview = buildAccountPreview({ ...EMPTY_SIGNUP, fullName: "Maria da Silva", nickname: "Mari", document: "52998224725" }, 3);
-    render(<AuthAside mode="signup" step={3} preview={preview} />);
+    const preview = buildAccountPreview({ ...EMPTY_SIGNUP, fullName: "Maria da Silva", nickname: "Mari", document: "52998224725", password: "Abcdef12!" }, 2);
+    render(<AuthConsole mode="signup" step={2} preview={preview} />);
     const card = screen.getByTestId("account-preview");
     expect(card.getAttribute("aria-hidden")).toBe("true");
     expect(card.textContent).toContain("Maria da Silva");
     expect(card.textContent).toContain("•••.•••.247-25");
-    expect(card.textContent).toContain("R$ 0,00");
+    expect(card.textContent).toContain("(forte)");
     expect(card.textContent).not.toContain("52998224725");
+    expect(card.textContent).not.toContain("Abcdef12");
   });
 
-  it("mostra o caminho até a primeira venda com o cadastro aberto no passo atual", async () => {
-    const { AuthAside } = await import("@/components/auth/AuthAside");
+  it("na última etapa o motivo dá lugar ao que vem depois de criar a conta", async () => {
+    const { AuthConsole } = await import("@/features/auth/AuthConsole");
     const { STEP_REASONS } = await import("@/features/auth/authModel");
-    const { rerender } = render(<AuthAside mode="signup" step={3} />);
-    const path = screen.getByRole("list", { name: "O caminho até a primeira venda" });
-    const items = within(path).getAllByRole("listitem");
-    expect(items.map((li) => li.querySelector(".au-road-title")?.textContent)).toEqual(["Cadastro", "Documentos", "Aprovação", "Primeira venda"]);
-    expect(items[0].getAttribute("data-state")).toBe("now");
-    expect(items[0].textContent).toContain("Passo 3 de 6, documento");
-    expect(items[0].querySelectorAll(".au-ticks i[data-on]")).toHaveLength(2);
-    expect(screen.getByText(STEP_REASONS[2].title)).toBeInTheDocument();
-    rerender(<AuthAside mode="signup" step={6} />);
-    expect(screen.getByRole("list", { name: "O caminho até a primeira venda" }).textContent).toContain("Passo 6 de 6, revisão");
-  });
-
-  it("no último passo some o motivo e o caminho diz o que vem depois de criar a conta", async () => {
-    const { AuthAside } = await import("@/components/auth/AuthAside");
-    const { buildAccountPreview, EMPTY_SIGNUP, STEP_REASONS } = await import("@/features/auth/authModel");
-    const preview = buildAccountPreview({ ...EMPTY_SIGNUP, fullName: "Maria da Silva", nickname: "Mari" }, 6);
-    render(<AuthAside mode="signup" step={6} preview={preview} />);
-    expect(screen.queryByText(STEP_REASONS[5].title)).toBeNull();
-    const path = screen.getByRole("list", { name: "O caminho até a primeira venda" });
-    expect(within(path).getAllByRole("listitem")).toHaveLength(4);
-    expect(path.textContent).toMatch(/envia os documentos de identidade/);
-    expect(path.textContent).toMatch(/Aprovado, você cria produtos e saca\./);
-  });
-
-  it("no celular a conta aparece numa faixa que abre, com o motivo do passo, e some na revisão", async () => {
-    const { SignupFlow } = await import("@/features/auth/SignupFlow");
-    const { STEP_REASONS } = await import("@/features/auth/authModel");
-    render(<SignupFlow onSuccess={vi.fn()} onLogin={vi.fn()} onRecover={vi.fn()} />);
-    const strip = screen.getByTestId("account-strip");
-    expect(strip.textContent).toContain("Sua conta");
-    expect(strip.textContent).toContain(STEP_REASONS[0].title);
-    fireEvent.change(field("su-fullName"), { target: { value: "Maria da Silva" } });
-    fireEvent.change(field("su-nickname"), { target: { value: "Mari" } });
-    expect(strip.textContent).toMatch(/(Bom dia|Boa tarde|Boa noite), Mari/);
-    expect(strip.querySelector("dl")?.closest("[aria-hidden]")).toBeTruthy();
+    render(<AuthConsole mode="signup" step={4} />);
+    expect(screen.queryByText(STEP_REASONS[3].title)).toBeNull();
+    const after = screen.getByRole("list", { name: "Depois de criar a conta" });
+    expect(within(after).getAllByRole("listitem")).toHaveLength(3);
+    expect(after.textContent).toMatch(/Aprovado, você cria produtos e saca\./);
   });
 });
