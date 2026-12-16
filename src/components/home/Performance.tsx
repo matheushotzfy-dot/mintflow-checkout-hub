@@ -28,7 +28,7 @@ export function Performance(p: PerformanceProps) {
         <span className="vzs-mono-label">no período</span>
       </header>
 
-      <div className="px-[18px] pb-2 pt-4 sm:px-5">
+      <div className="vzs-h-body px-[18px] pb-2 pt-4 sm:px-5">
         {p.loading ? (
           <div className="space-y-4 pb-3"><div className="vp-skel h-8 w-24" /><div className="vp-skel h-16 w-full" /></div>
         ) : (
@@ -41,7 +41,7 @@ export function Performance(p: PerformanceProps) {
               <Bar label="Pix" value={p.pixRate} on={p.hasData} pix />
               <Bar label="Cartão" value={p.cardRate} on={p.hasData} />
             </div>
-            <dl className="vzs-h-dl mt-4">
+            <dl className="vzs-h-dl vzs-h-push pt-4">
               <div><dt>Pagamentos tentados</dt><dd className="vp-num">{p.attempts}</dd></div>
               <div><dt>Pagamentos aprovados</dt><dd className="vp-num">{p.orders}</dd></div>
               <div><dt>Ticket médio</dt><dd><Money value={p.ticket} hidden={p.hidden} centsClassName="text-muted-foreground opacity-100" /></dd></div>

@@ -31,7 +31,7 @@ export function Statement({ items, products, hidden, loading, onOpen, onCreateLi
       {loading ? (
         <div className="space-y-2.5 p-5">{Array.from({ length: 5 }, (_, i) => <div key={i} className="vp-skel h-10" />)}</div>
       ) : items.length === 0 ? (
-        <div className="grid place-items-center px-6 py-14 text-center">
+        <div className="grid flex-1 place-items-center px-6 py-14 text-center">
           <span className="vzs-glyph"><VetzPayLogo size={22} plate={false} /></span>
           <p className="mt-4 text-[15px] font-semibold tracking-[-0.01em] text-foreground">Suas vendas aparecem aqui</p>
           <p className="mt-1 max-w-[360px] text-[13.5px] leading-relaxed text-muted-foreground">Crie um link de pagamento para receber o primeiro Pix ou cartão.</p>
@@ -47,7 +47,7 @@ export function Statement({ items, products, hidden, loading, onOpen, onCreateLi
             <span role="columnheader" className="text-right">Valor</span>
           </div>
           <ul className="vzs-h-rows">
-            {items.slice(0, 8).map((t) => {
+            {items.slice(0, 10).map((t) => {
               const st = deriveTransactionStatus(t);
               const ok = isApprovedTransaction(st);
               const meta = txStatusMeta(st);

@@ -41,7 +41,7 @@ export function MobileRevenueBar() {
             <VetzPayLogo size={26} />
           </Link>
           <span aria-hidden className="vzs-mtop-sep" />
-          <span className="min-w-0 truncate text-[14px] font-semibold tracking-[-0.01em] text-foreground">{here?.short ?? here?.label ?? "VetzPay"}</span>
+          <span className="min-w-0 truncate text-[14px] font-semibold tracking-[-0.01em] text-foreground">{here?.short ?? here?.label ?? "CoinPag"}</span>
 
           <div className="flex-1" />
 

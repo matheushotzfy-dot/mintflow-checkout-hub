@@ -60,9 +60,9 @@ export function SellerTopbar(p: SellerTopbarProps) {
     <header className="vzs-top hidden shrink-0 lg:block">
       <div className="vzs-bar">
         <div className="vzs-wrap flex h-14 items-center gap-6">
-          <Link to="/dashboard" className="vzs-brand" aria-label="VetzPay, início">
+          <Link to="/dashboard" className="vzs-brand" aria-label="CoinPag, início">
             <VetzPayLogo size={26} />
-            <span className="vzs-word">VetzPay</span>
+            <span className="vzs-word">CoinPag</span>
           </Link>
 
           <nav aria-label="Seções" className="flex h-full min-w-0 items-stretch">

@@ -58,14 +58,15 @@ export function HomeView(p: HomeViewProps) {
 
       <PendingTasks items={p.tasks} />
 
-      {/* No celular as duas colunas se desfazem e a ordem vira: hoje, gráfico, transações, aprovação, API. */}
+      {/*
+        Computador: duas linhas, cada uma com os painéis da mesma altura (gráfico | hoje; transações | aprovação + API).
+        Celular: uma coluna na ordem hoje, gráfico, transações, aprovação, API.
+      */}
       <div className="vzs-h-grid">
-        <div className="vzs-h-col">
-          <div className="vzs-h-slot" data-o="2"><RevenueChart {...p.chart} /></div>
-          <div className="vzs-h-slot" data-o="3"><Statement {...p.statement} /></div>
-        </div>
-        <div className="vzs-h-col">
-          <div className="vzs-h-slot" data-o="1"><TodayPulse {...p.today} /></div>
+        <div className="vzs-h-slot" data-o="2" data-area="chart"><RevenueChart {...p.chart} /></div>
+        <div className="vzs-h-slot" data-o="1" data-area="today"><TodayPulse {...p.today} /></div>
+        <div className="vzs-h-slot" data-o="3" data-area="list"><Statement {...p.statement} /></div>
+        <div className="vzs-h-stack" data-area="side">
           <div className="vzs-h-slot" data-o="4"><Performance {...p.performance} /></div>
           <div className="vzs-h-slot" data-o="5"><DevShortcuts /></div>
         </div>

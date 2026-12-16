@@ -1,11 +1,10 @@
 import { Link } from "react-router-dom";
-import { BookOpenText, ChevronRight, KeyRound, Puzzle, Webhook, type LucideIcon } from "lucide-react";
+import { BookOpenText, ChevronRight, KeyRound, Webhook, type LucideIcon } from "lucide-react";
 
 const ROWS: Array<{ to: string; title: string; desc: string; icon: LucideIcon }> = [
   { to: "/integracoes?tab=keys", title: "Credenciais de API", desc: "Crie, pause e revogue chaves", icon: KeyRound },
   { to: "/integracoes?tab=webhooks", title: "Webhooks", desc: "Eventos de venda e saque no seu servidor", icon: Webhook },
   { to: "/integracoes?tab=api", title: "Documentação", desc: "Eventos, assinatura e exemplos", icon: BookOpenText },
-  { to: "/integracoes?tab=apps", title: "Apps", desc: "Conecte as suas ferramentas", icon: Puzzle },
 ];
 
 /**
@@ -31,7 +30,7 @@ export function DevShortcuts() {
           </Link>
         ))}
       </nav>
-      <div className="border-t border-border p-[18px] sm:p-5">
+      <div className="vzs-h-push border-t border-border p-[18px] sm:p-5">
         <p className="vzs-mono-label mb-2">como um webhook chega</p>
         <pre className="vzs-h-code" aria-label="Exemplo de cabeçalhos e corpo de um webhook"><span className="k">X-VetzPay-Event</span>: <span className="s">payment.approved</span>{"\n"}<span className="k">X-VetzPay-Signature</span>: t=…,v1=…{"\n"}{"{ "}<span className="s">"event"</span>: "payment.approved", <span className="s">"data"</span>: {"{ … } }"}</pre>
       </div>

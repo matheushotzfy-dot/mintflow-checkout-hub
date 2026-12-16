@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════
-   VetzPay: casca do painel do seller, kit compartilhado e Início.
+   CoinPag: casca do painel do seller, kit compartilhado e Início.
    Prefixo `vzs-`. Importado pelo DashboardLayout e pelo kit `seller-ui` (vale também nas telas cheias,
    como o editor de produto, que chamam `useSellerSkin`).
 
@@ -451,19 +451,25 @@ html.vp-seller button.vzs-page:disabled { opacity: .35; pointer-events: none; }
 .vzs-home { display: grid; gap: 20px; }
 @media (min-width: 1024px) { .vzs-home { gap: 24px; } }
 .vzs-h-grid { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 1024px) { .vzs-h-grid { grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; } }
-@media (min-width: 1280px) { .vzs-h-grid { grid-template-columns: minmax(0, 1fr) 380px; } }
-.vzs-h-col { display: grid; gap: 20px; align-content: start; min-width: 0; }
-@media (min-width: 1024px) { .vzs-h-col { gap: 24px; } }
-.vzs-h-slot { min-width: 0; }
+.vzs-h-stack { display: contents; }
+.vzs-h-slot { display: flex; min-width: 0; flex-direction: column; }
+.vzs-h-slot > * { flex: 1 1 auto; }
 @media (max-width: 1023px) {
-  .vzs-h-col { display: contents; }
   .vzs-h-slot[data-o="1"] { order: 1; } .vzs-h-slot[data-o="2"] { order: 2; } .vzs-h-slot[data-o="3"] { order: 3; }
   .vzs-h-slot[data-o="4"] { order: 4; } .vzs-h-slot[data-o="5"] { order: 5; }
 }
+/* Linhas com altura igual: o painel da direita estica até o da esquerda e vice-versa. */
+@media (min-width: 1024px) {
+  .vzs-h-grid { grid-template-columns: minmax(0, 1fr) 360px; grid-template-areas: "chart today" "list side"; gap: 24px; align-items: stretch; }
+  .vzs-h-slot[data-area="chart"] { grid-area: chart; } .vzs-h-slot[data-area="today"] { grid-area: today; }
+  .vzs-h-slot[data-area="list"] { grid-area: list; }
+  .vzs-h-stack { grid-area: side; display: flex; min-width: 0; flex-direction: column; gap: 24px; }
+  .vzs-h-stack > .vzs-h-slot { flex: 1 1 auto; }
+}
+@media (min-width: 1280px) { .vzs-h-grid { grid-template-columns: minmax(0, 1fr) 380px; } }
 
-.vzs-h-panel { min-width: 0; border: 1px solid var(--vzs-line); border-radius: var(--vzs-r-panel); background: hsl(var(--card)); }
-.vzs-h-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--vzs-line); }
+.vzs-h-panel { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--vzs-line); border-radius: var(--vzs-r-panel); background: hsl(var(--card)); }
+.vzs-h-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--vzs-line); }
 @media (min-width: 640px) { .vzs-h-head { padding: 14px 20px; } }
 .vzs-h-h2 { font-size: 14px; font-weight: 600; letter-spacing: -.01em; color: hsl(var(--foreground)); }
 .vzs-h-link { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 500; color: hsl(var(--muted-foreground)); border-radius: 6px; transition: color .14s ease; }
@@ -556,3 +562,7 @@ html.vp-seller button.vzs-page:disabled { opacity: .35; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
   .vzs-sec, .vzs-tab, .vzs-icon-btn, .vzs-more-row, .vzs-h-tx, .vzs-h-dev-row { transition: none; }
 }
+
+/* Corpo dos painéis do Início: ocupa a sobra quando o painel estica para alinhar com o vizinho. */
+.vzs-h-body { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
+.vzs-h-push { margin-top: auto; }

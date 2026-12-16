@@ -41,7 +41,7 @@ export function RevenueChart(p: RevenueChartProps) {
         {p.action}
       </header>
 
-      <div className="relative h-[260px] px-2 pb-3 pt-2 sm:h-[300px]">
+      <div className="relative h-[260px] flex-1 px-2 pb-3 pt-2 sm:h-[300px] lg:h-auto lg:min-h-[300px]">
         {p.loading ? <div className="vp-skel m-3 h-[calc(100%-24px)]" /> : (
           <Suspense fallback={<div className="vp-skel m-3 h-[calc(100%-24px)]" />}>
             <RevenuePlot data={p.data} hidden={p.hidden} empty={empty} reduced={reduced} peak={peak} flipLeft={flipLeft} />

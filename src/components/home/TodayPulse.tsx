@@ -31,11 +31,11 @@ export function TodayPulse(p: TodayPulseProps) {
         <span className="vzs-mono-label inline-flex items-center gap-2"><span className="vp-live" aria-hidden />ao vivo</span>
       </header>
 
-      <div className="px-[18px] pb-5 pt-4 sm:px-5">
+      <div className="vzs-h-body px-[18px] pb-5 pt-4 sm:px-5">
         {p.loading ? (
           <div className="space-y-4"><div className="vp-skel h-8 w-36" /><div className="vp-skel h-[72px] w-full" /></div>
         ) : p.error ? (
-          <div role="alert" className="flex flex-col items-start gap-2.5 py-2">
+          <div role="alert" className="flex flex-1 flex-col items-start justify-center gap-2.5 py-2">
             <p className="text-[14px] font-medium text-foreground">Não foi possível carregar as vendas de hoje.</p>
             <p className="text-[13px] text-muted-foreground">Seu saldo e o restante da página não foram afetados.</p>
             {p.onRetry && <button type="button" onClick={p.onRetry} className="vp-ghost !h-9 px-3.5 text-[13px]">Tentar de novo</button>}
@@ -49,7 +49,7 @@ export function TodayPulse(p: TodayPulseProps) {
               </span>
             </div>
 
-            <div className="mt-5">
+            <div className="vzs-h-push pt-5">
               <div className="vzs-h-bars" role="img" aria-label={empty ? "Sem vendas hoje" : "Vendas por hora de hoje"}>
                 {p.hours.map((h, i) => {
                   const pct = max > 0 && h.revenue > 0 ? Math.max(10, Math.round((h.revenue / max) * 100)) : 0;
