@@ -580,7 +580,7 @@ html.vp-seller .vzm .vp-orb { width: 36px; height: 36px; border-radius: 10px !im
 /* ═══ Popup de verificação (KYC) ═══ */
 html [role="dialog"].vzm-kv { display: flex; flex-direction: column; gap: 0; width: min(760px, calc(100vw - 24px)); max-width: none; max-height: min(820px, 94dvh); padding: 0; overflow: hidden; border-radius: 14px !important; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); }
 @media (max-width: 639px) { html [role="dialog"].vzm-kv { width: 100vw; height: 100dvh; max-height: none; left: 0; top: 0; transform: none; border-radius: 0 !important; } }
-.vzm-kv .vp-cta, .vzm-kv .vp-ghost { border-radius: 10px !important; height: 38px; font-size: 13.5px; box-shadow: none; }
+html.vp-seller .vzm-kv .vp-cta, html.vp-seller .vzm-kv .vp-ghost, .vzm-kv .vp-cta, .vzm-kv .vp-ghost { border-radius: 10px !important; height: 38px; font-size: 13.5px; box-shadow: none; }
 .vzm-kv .vp-ghost { background: hsl(var(--muted)); }
 .vzm-kv-head { flex: none; padding: 20px 20px 0; border-bottom: 1px solid hsl(var(--border)); }
 @media (min-width: 640px) { .vzm-kv-head { padding: 22px 24px 0; } }
@@ -596,7 +596,8 @@ html [role="dialog"].vzm-kv { display: flex; flex-direction: column; gap: 0; wid
 .vzm-kv-steps::-webkit-scrollbar { display: none; }
 html .vzm-kv-step { position: relative; display: flex; align-items: center; gap: 10px; flex-shrink: 0; padding: 10px 14px 12px 4px; border-radius: 0 !important; background: transparent; color: hsl(var(--muted-foreground)); }
 .vzm-kv-step[aria-current="step"]::after { content: ""; position: absolute; left: 4px; right: 14px; bottom: -1px; height: 2px; border-radius: 2px; background: hsl(var(--primary)); }
-.vzm-kv-step:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: -2px; }
+.vzm-kv-step:focus { outline: none; }
+.vzm-kv-step:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: -2px; border-radius: 8px !important; }
 .vzm-kv-step-mark { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; border: 1px solid hsl(var(--border)); font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; }
 .vzm-kv-step-mark svg { width: 14px; height: 14px; }
 .vzm-kv-step[data-done] .vzm-kv-step-mark { border-color: transparent; background: hsl(var(--success) / .15); color: hsl(var(--success)); }
@@ -629,5 +630,8 @@ html .vzm-kv-step { position: relative; display: flex; align-items: center; gap:
 .vzm-kv-done ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .vzm-kv-done li { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; border-radius: 6px; border: 1px solid hsl(var(--border)); font-size: 12.5px; }
 .vzm-kv-done li svg { width: 13px; height: 13px; color: hsl(var(--success)); }
+.vzm-kv-foot .vzm-text-btn { white-space: nowrap; }
+@media (max-width: 420px) { .vzm-kv-foot .vzm-text-btn svg { display: none; } }
 .vzm-kv-foot { display: flex; flex: none; align-items: center; gap: 8px; padding: 12px 20px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid hsl(var(--border)); }
 @media (min-width: 640px) { .vzm-kv-foot { padding: 12px 24px; } }
+html [role="dialog"].vzm-kv:focus { outline: none; }

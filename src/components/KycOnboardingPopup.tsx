@@ -105,7 +105,7 @@ export function KycOnboardingPopup() {
 
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!v && !busy && !sending) void later(); }}>
-      <DialogContent className="vzm-kv" aria-describedby={undefined} onInteractOutside={(e) => { if (busy || sending) e.preventDefault(); }}>
+      <DialogContent className="vzm-kv" aria-describedby={undefined} onOpenAutoFocus={(e) => { e.preventDefault(); (e.currentTarget as HTMLElement | null)?.focus?.(); }} onInteractOutside={(e) => { if (busy || sending) e.preventDefault(); }}>
         {/* Topo: o que é, quanto falta e os documentos como abas */}
         <header className="vzm-kv-head">
           <div className="flex items-start gap-3 pr-10">

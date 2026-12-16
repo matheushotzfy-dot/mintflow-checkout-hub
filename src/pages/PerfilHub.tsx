@@ -19,7 +19,7 @@ import "@/components/account/account.css";
 import "@/styles/vz-conta.css";
 
 const AREAS: { value: AccountTab; label: string; icon: LucideIcon; hint: string }[] = [
-  { value: "perfil", label: "Perfil", icon: UserRound, hint: "Foto, dados, endereço e taxas" },
+  { value: "perfil", label: "Perfil", icon: UserRound, hint: "Foto, dados e endereço" },
   { value: "identidade", label: "Identidade", icon: ScanFace, hint: "Verificação e saques" },
   { value: "seguranca", label: "Segurança", icon: KeyRound, hint: "Senha e aparelhos" },
 ];
