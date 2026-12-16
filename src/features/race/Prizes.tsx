@@ -17,7 +17,7 @@ function Card({ prize, ctx, image }: { prize: Prize; ctx: PrizeContext; image: s
       )}
       <div className="flex flex-1 flex-col p-4 sm:p-5">
         {st.label && <StatusPill label={st.label} tone={st.tone === "ok" ? "ok" : "wait"} className="mb-2.5 self-start" />}
-        <h3 className="text-[16.5px] font-extrabold leading-snug tracking-[-0.02em] text-foreground">{prize.title}</h3>
+        <h3 className="text-[15px] font-semibold leading-snug tracking-[-0.01em] text-foreground">{prize.title}</h3>
         {prize.description && <p className="mt-1.5 line-clamp-3 text-[14px] leading-relaxed text-muted-foreground">{prize.description}</p>}
         <p className="mt-3.5 flex items-center gap-2 text-[13.5px] font-semibold text-foreground">
           <Target className="h-4 w-4 shrink-0 text-primary" aria-hidden />
@@ -40,9 +40,9 @@ export function Prizes({ prizes, ctx, assetUrls }: { prizes: Prize[]; ctx: Prize
   return (
     <section className="vp-sheet p-5 sm:p-7" aria-labelledby="premios-titulo">
       <div className="flex items-center gap-3">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground"><Gift className="h-5 w-5" aria-hidden /></span>
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-muted text-muted-foreground"><Gift className="h-5 w-5" aria-hidden /></span>
         <div className="min-w-0">
-          <h2 id="premios-titulo" className="font-heading text-[22px] font-extrabold tracking-[-0.03em] text-foreground">Prêmios da temporada</h2>
+          <h2 id="premios-titulo" className="text-[18px] font-semibold tracking-[-0.02em] text-foreground">Prêmios da temporada</h2>
           <p className="mt-0.5 text-[14.5px] text-muted-foreground">{ctx.phase === "ended" ? "O que estava em jogo." : "Cada colocação e cada meta tem o seu prêmio."}</p>
         </div>
       </div>

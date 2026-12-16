@@ -35,6 +35,7 @@ import { isValidVideoLink } from "@/components/course/builder/videoUtils";
 import { courseContentPathFromUrl, courseFilePath } from "@/lib/courseFiles";
 import type { BuilderAttachment, BuilderCourse, BuilderLesson, BuilderModule, LessonField, SaveStatus } from "@/components/course/builder/types";
 import { ConfirmDialog } from "@/components/seller-ui/confirm";
+import "@/styles/vz-conta.css";
 
 const SAVE_DELAY = 1000;
 const LINK_SAVE_DELAY = 1500;
@@ -731,15 +732,15 @@ export default function CourseBuilder() {
   // ─── Estados de tela cheia ───────────────────────────────────────
   if (loading) {
     return (
-      <div className="vp-seller-shell vp-stage flex h-[100dvh] flex-col" aria-busy="true">
+      <div className="vzm vp-seller-shell vp-stage flex h-[100dvh] flex-col" aria-busy="true">
         <div className="flex h-[72px] shrink-0 items-center gap-3 border-b border-border bg-background px-4 sm:px-6">
           <span className="vp-skel h-11 w-11 rounded-full" />
           <span className="vp-skel h-6 w-56 rounded-full" />
         </div>
         <div className="min-h-0 flex-1 space-y-3 p-4 sm:p-5 lg:max-w-[380px]">
-          <span className="vp-skel block h-20 w-full rounded-[22px]" />
-          <span className="vp-skel block h-20 w-full rounded-[22px]" />
-          <span className="vp-skel block h-20 w-full rounded-[22px]" />
+          <span className="vp-skel block h-20 w-full rounded-[14px]" />
+          <span className="vp-skel block h-20 w-full rounded-[14px]" />
+          <span className="vp-skel block h-20 w-full rounded-[14px]" />
         </div>
       </div>
     );
@@ -747,7 +748,7 @@ export default function CourseBuilder() {
 
   if (loadError || !course) {
     return (
-      <div className="vp-seller-shell vp-stage grid h-[100dvh] place-items-center px-4">
+      <div className="vzm vp-seller-shell vp-stage grid h-[100dvh] place-items-center px-4">
         <div className="w-full max-w-[460px]">
           <StepEmpty
             icon={<AlertCircle className="h-7 w-7" />}
@@ -800,13 +801,13 @@ export default function CourseBuilder() {
   );
 
   return (
-    <div className="vp-seller-shell vp-stage flex h-[100dvh] flex-col overflow-hidden">
+    <div className="vzm vp-seller-shell vp-stage flex h-[100dvh] flex-col overflow-hidden">
       <header className="z-30 shrink-0 border-b border-border bg-background">
-        <div className="flex h-[72px] items-center gap-3 px-4 sm:px-6">
+        <div className="flex h-14 items-center gap-3 px-4 sm:px-6">
           <button type="button" onClick={goBack} aria-label="Voltar para as áreas de membros" className="vp-orb shrink-0"><ArrowLeft className="h-[18px] w-[18px]" /></button>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2.5">
-              <h1 className="truncate font-heading text-[19px] font-extrabold leading-tight tracking-[-0.03em] text-foreground">{course.title}</h1>
+              <h1 className="truncate font-heading text-[19px] font-semibold leading-tight tracking-[-0.03em] text-foreground">{course.title}</h1>
               <StatusPill label={course.admin_hold_at ? "Tirada do ar" : course.is_published ? "Publicada" : "Rascunho"} tone={course.admin_hold_at ? "alert" : course.is_published ? "ok" : "idle"} className="hidden shrink-0 sm:inline-flex" />
             </div>
             <p className="truncate text-[13px] text-muted-foreground">{subtitleParts.join(", ")}</p>
@@ -882,7 +883,7 @@ export default function CourseBuilder() {
           className={cn("h-full min-h-0 overflow-y-auto overscroll-contain bg-background lg:border-r lg:border-border", mobilePane === "lesson" ? "hidden lg:block" : "block")}
         >
           <div className="border-b border-border px-5 py-4">
-            <h2 className="font-heading text-[17px] font-extrabold leading-tight tracking-[-0.02em] text-foreground">Módulos e aulas</h2>
+            <h2 className="font-heading text-[17px] font-semibold leading-tight tracking-[-0.02em] text-foreground">Módulos e aulas</h2>
             <p className="mt-0.5 text-[13px] text-muted-foreground">
               {totalLessons === 0 ? "Nenhuma aula criada ainda." : `${lessonsWithVideo} de ${plural(totalLessons, "aula", "aulas")} com vídeo.`}
             </p>

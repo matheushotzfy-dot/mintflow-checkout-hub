@@ -1,16 +1,15 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, motion, useReducedMotion, type PanInfo } from "framer-motion";
-import { Check, ChevronLeft, ChevronRight, CircleHelp, Flag, Gift, Package, Play, Share2, Target, Truck, X } from "lucide-react";
+import { useEffect, useRef, type ReactNode, type TouchEvent } from "react";
+import { Check, ChevronLeft, ChevronRight, CircleHelp, Flag, Gift, Package, Share2, Target, Truck, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { PieceArt } from "./PieceArt";
 import type { AwardItem } from "./awards-data";
 import { CLAIM_STEPS, PACE_WINDOW_DAYS, claimHeadline, claimStepIndex, dailyTarget, formatBRL, goalPercent, maskedBRL, paceEstimate, paceWhen, railFraction, spokenBRL, type PieceState } from "./awardMeta";
 
 /**
- * A sala das premiações, dentro do popup de tela cheia: uma vitrine, sempre escura.
- * No meio a peça escolhida, grande, em cima de um mostrador desenhado no piso que acende até onde o faturamento chegou;
- * à esquerda o que ela é (nome, o que a pessoa recebe), à direita o caminho até ela (quanto falta, o ritmo, o plano por dia,
- * ou o botão de resgatar); embaixo a prateleira com todas as peças e a linha do faturamento.
+ * A coleção das premiações, dentro do popup de tela cheia.
+ * À esquerda a vitrine com a peça escolhida (arte desenhada em código, escura, com o valor gravado); à direita a ficha:
+ * situação, nome, a barra até a meta, o caminho (quanto falta, o ritmo, o plano por dia) ou o resgate, e o que a pessoa
+ * recebe. Embaixo, "Sua jornada": as sete peças numa trilha, com a linha do faturamento.
  * As regras (situação da peça, valores, travas de resgate) vêm prontas da página.
  */
 export interface HallProps {
@@ -25,8 +24,8 @@ export interface HallProps {
   hidden: boolean;
   unlocked: number;
   states: PieceState[];
-  /** A sala só acende depois que a abertura chega à cena final (ou de cara, sem abertura). */
-  show: boolean;
+  /** Falso deixa a sala apagada (reservado; sem abertura, ela já abre acesa). */
+  show?: boolean;
   /** Quantos pedidos de resgate a conta tem (aparece no botão "Seus resgates"). */
   claimsCount: number;
   onClaim: (award: AwardItem) => void;
@@ -34,14 +33,12 @@ export interface HallProps {
   /** Abre os bastidores do popup: os resgates ou as regras. */
   onBackstage: (section: "resgates" | "regras") => void;
   onClose: () => void;
-  /** "Rever abertura"; ausente quando não há como tocar. */
-  onReplay?: () => void;
   /** Avisos da página (falha ao conferir, peça liberada), mostrados logo abaixo do topo. */
   notice?: ReactNode;
 }
 
 function Chip({ children, tone }: { children: ReactNode; tone: "glow" | "dim" }) {
-  return <span className="gl-chip" data-tone={tone}>{children}</span>;
+  return <span className="vzm-aw-chip" data-tone={tone}>{children}</span>;
 }
 
 export function stateLabel(state: PieceState): string {
@@ -66,65 +63,6 @@ function stateChip(state: PieceState, isNext: boolean) {
   }
 }
 
-/*
- * O mostrador do piso. As medidas estão na "régua" da arte (largura 1000, altura 911,7 = 781 x 712): o centro fica
- * onde a base do pedestal encosta no chão e a elipse tem o mesmo achatamento do pedestal, um pouco maior que ele.
- * Só a metade da frente mede: 0% na ponta esquerda, 100% na direita. A metade de trás some atrás da peça.
- */
-const DIAL = { w: 1000, h: 911.7, cx: 500, cy: 766, rx: 560, ry: 158.5, ticks: 40 } as const;
-/** Os riscos saem um pouco mais "em pé" do que a perspectiva pediria (0,5 em vez de 0,28): na frente eles sumiriam. */
-const DIAL_LIFT = 0.5;
-/** A caixa do desenho, na mesma régua; o CSS (.gl-dial) posiciona com estas mesmas medidas. */
-export const DIAL_BOX = { x: -120, y: 592, w: 1240, h: 384 } as const;
-
-/** Ponto do mostrador para uma fração do caminho (0 a 1), `out` unidades para fora da elipse. */
-export function dialPoint(fraction: number, out = 0): { x: number; y: number } {
-  const t = Math.min(Math.max(fraction, 0), 1) * Math.PI;
-  return { x: DIAL.cx - (DIAL.rx + out) * Math.cos(t), y: DIAL.cy + (DIAL.ry + out * DIAL_LIFT) * Math.sin(t) };
-}
-
-/** Posição de um ponto do mostrador em porcentagem da caixa do desenho (para o que é HTML por cima do SVG). */
-const boxSpot = (pt: { x: number; y: number }) => ({ left: `${((pt.x - DIAL_BOX.x) / DIAL_BOX.w) * 100}%`, top: `${((pt.y - DIAL_BOX.y) / DIAL_BOX.h) * 100}%` });
-
-/** O anel inteiro do mostrador, por baixo da peça: a metade de trás some atrás do pedestal e dá a profundidade. */
-function DialRing() {
-  return (
-    <svg className="gl-dial-back" viewBox={`${DIAL_BOX.x} ${DIAL_BOX.y} ${DIAL_BOX.w} ${DIAL_BOX.h}`} preserveAspectRatio="none" aria-hidden focusable="false">
-      <ellipse className="gl-dial-ring" cx={DIAL.cx} cy={DIAL.cy} rx={DIAL.rx} ry={DIAL.ry} />
-    </svg>
-  );
-}
-
-/** A escala da frente: é a barra de progresso da peça (quando o faturamento foi conferido); sem ele, é só o desenho do piso. */
-function Dial({ pct, known, title, lit }: { pct: number; known: boolean; title: string; /** Falso enquanto a sala ainda não acendeu: a escala espera apagada. */ lit: boolean }) {
-  const on = known && lit;
-  const f = on ? pct / 100 : 0;
-  const start = dialPoint(0), end = dialPoint(1);
-  return (
-    <div
-      className="gl-dial"
-      data-full={on && pct >= 100 ? "" : undefined}
-      {...(known ? { role: "progressbar", "aria-label": `Progresso até ${title}`, "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": pct } : { "aria-hidden": true })}
-    >
-      <svg viewBox={`${DIAL_BOX.x} ${DIAL_BOX.y} ${DIAL_BOX.w} ${DIAL_BOX.h}`} preserveAspectRatio="none" aria-hidden focusable="false">
-        {Array.from({ length: DIAL.ticks + 1 }, (_, i) => {
-          const at = i / DIAL.ticks;
-          const major = i % 10 === 0;
-          const p1 = dialPoint(at, 12), p2 = dialPoint(at, major ? 56 : 34);
-          return <line key={i} className="gl-dial-tick" data-major={major ? "" : undefined} data-on={on && at <= f + 1e-9 ? "" : undefined} style={{ ["--i" as string]: i }} x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} />;
-        })}
-        <path className="gl-dial-arc" pathLength={100} d={`M ${start.x} ${start.y} A ${DIAL.rx} ${DIAL.ry} 0 0 0 ${end.x} ${end.y}`} style={{ strokeDasharray: `${on ? pct : 0} 100` }} />
-      </svg>
-      {on && (
-        <>
-          <span key={`h${pct}`} className="gl-dial-head" style={boxSpot(dialPoint(f))} aria-hidden />
-          <span key={`t${pct}`} className="gl-dial-tag vp-num" style={boxSpot(dialPoint(Math.min(Math.max(f, 0.1), 0.9), 96))} aria-hidden>{pct}%</span>
-        </>
-      )}
-    </div>
-  );
-}
-
 /** Valor que não quebra de linha no meio ("R$ 100 mil" inteiro). */
 const nb = (text: string) => text.replace(/ /g, "\u00a0");
 
@@ -146,36 +84,36 @@ function Goal({ award, state, revenue, revenueKnown, recent, claimsKnown, hidden
   const delivered = state.claim?.delivered_at ? new Date(state.claim.delivered_at).toLocaleDateString("pt-BR") : null;
 
   if (state.kind === "sealed") {
-    if (!revenueKnown) return <p className="vw-dim text-[14px] leading-relaxed">Não foi possível conferir seu faturamento agora, então não dá para dizer quanto falta.</p>;
+    if (!revenueKnown) return <p className="vzm-aw-dim">Não foi possível conferir seu faturamento agora, então não dá para dizer quanto falta.</p>;
     const pace = paceEstimate(missing, recent);
     return (
       <>
-        <div className="gl-need">
-          <p className="gl-label">Faltam</p>
-          <p className="gl-figure vp-num">{maskedBRL(missing, hidden)}</p>
-          <p className="gl-way vp-num">{pct}% do caminho</p>
+        <div className="vzm-aw-need">
+          <p className="vzm-eyebrow">Faltam</p>
+          <p className="vzm-aw-figure vp-num">{maskedBRL(missing, hidden)}</p>
+          <p className="vzm-aw-way vp-num">{pct}% do caminho</p>
         </div>
-        <dl className="gl-sheet">
+        <dl className="vzm-aw-sheet">
           <div><dt>Meta desta peça</dt><dd className="vp-num">{maskedBRL(award.value, hidden)}</dd></div>
           <div><dt>Seu faturamento</dt><dd className="vp-num">{maskedBRL(revenue, hidden)}</dd></div>
         </dl>
 
         {pace ? (
-          <div className="gl-pace">
-            <p className="gl-label">No seu ritmo</p>
-            <p className="gl-pace-when">Você chega nela {paceWhen(pace)}.</p>
-            <p className="gl-fine vp-num">Estimativa pela média dos últimos {PACE_WINDOW_DAYS} dias{hidden ? "" : `, ${formatBRL(Math.round(pace.perDay))} por dia`}.</p>
+          <div className="vzm-aw-pace">
+            <p className="vzm-eyebrow">No seu ritmo</p>
+            <p className="vzm-aw-pace-when">Você chega nela {paceWhen(pace)}.</p>
+            <p className="vzm-aw-fine vp-num">Estimativa pela média dos últimos {PACE_WINDOW_DAYS} dias{hidden ? "" : `, ${formatBRL(Math.round(pace.perDay))} por dia`}.</p>
           </div>
         ) : isNext && recent === 0 ? (
-          <div className="gl-pace">
-            <p className="gl-label">No seu ritmo</p>
-            <p className="gl-fine">Sem venda aprovada nos últimos {PACE_WINDOW_DAYS} dias, então ainda não dá para estimar uma data.</p>
+          <div className="vzm-aw-pace">
+            <p className="vzm-eyebrow">No seu ritmo</p>
+            <p className="vzm-aw-fine">Sem venda aprovada nos últimos {PACE_WINDOW_DAYS} dias, então ainda não dá para estimar uma data.</p>
           </div>
         ) : null}
 
         {isNext && !hidden && (
-          <div className="gl-plan" role="group" aria-labelledby="gl-plan-label">
-            <p className="gl-label" id="gl-plan-label">Para chegar em</p>
+          <div className="vzm-aw-plan" role="group" aria-labelledby="gl-plan-label">
+            <p className="vzm-eyebrow" id="gl-plan-label">Para chegar em</p>
             <dl>
               {PLAN_DAYS.map((d) => (
                 <div key={d}><dt>{d} dias</dt><dd className="vp-num">{formatBRL(Math.ceil(dailyTarget(missing, d)))}<span> por dia</span></dd></div>
@@ -184,9 +122,9 @@ function Goal({ award, state, revenue, revenueKnown, recent, claimsKnown, hidden
           </div>
         )}
         {!isNext && before > 0 && (
-          <div className="gl-ahead">
-            <p className="gl-fine">{before === 1 ? "Antes dela vem 1 peça" : `Antes dela vêm ${before} peças`}{nextTitle ? `. A próxima da jornada: ${nextTitle}.` : "."}</p>
-            <button type="button" className="vw-ghost" onClick={onNext}>Ver a próxima peça</button>
+          <div className="vzm-aw-ahead">
+            <p className="vzm-aw-fine">{before === 1 ? "Antes dela vem 1 peça" : `Antes dela vêm ${before} peças`}{nextTitle ? `. A próxima da jornada: ${nextTitle}.` : "."}</p>
+            <button type="button" className="vp-ghost" onClick={onNext}>Ver a próxima peça</button>
           </div>
         )}
       </>
@@ -195,44 +133,44 @@ function Goal({ award, state, revenue, revenueKnown, recent, claimsKnown, hidden
   if (state.kind === "ready") {
     return (
       <>
-        <p className="gl-figure gl-won">É sua.</p>
-        <p className="vw-ink mt-3 text-[15.5px] font-medium leading-relaxed">
+        <p className="vzm-aw-figure vzm-aw-won">É sua.</p>
+        <p className="vzm-aw-text">
           {canClaim ? `Você passou de ${spokenBRL(award.value)} em vendas. Informe o endereço de entrega para pedir a sua.` : "Peça liberada, mas não conseguimos conferir seus dados agora. Tente de novo em instantes."}
         </p>
-        <button type="button" className="vp-cta gl-claim mt-5" disabled={!canClaim} onClick={onClaim}><Gift className="h-[18px] w-[18px]" />Resgatar esta peça</button>
+        <button type="button" className="vp-cta vzm-aw-claim" disabled={!canClaim} onClick={onClaim}><Gift className="h-[18px] w-[18px]" />Resgatar esta peça</button>
       </>
     );
   }
   if (state.kind === "cancelled") {
     return (
       <>
-        <p className="vw-dim text-[14px] leading-relaxed">
+        <p className="vzm-aw-dim">
           O resgate desta peça foi cancelado e não dá para pedir de novo pela plataforma. {state.claim?.admin_notes ? "Se algo não estiver certo, fale com o suporte para reabrir." : "Fale com o suporte para entender o motivo ou reabrir."}
         </p>
-        {state.claim?.admin_notes && <p className="vw-ink mt-2 text-[14px] leading-relaxed">Motivo: {state.claim.admin_notes}</p>}
-        <Link to="/suporte" className="vw-ghost mt-4">Falar com o suporte</Link>
+        {state.claim?.admin_notes && <p className="vzm-aw-text">Motivo: {state.claim.admin_notes}</p>}
+        <Link to="/suporte" className="vp-ghost vzm-aw-gap">Falar com o suporte</Link>
       </>
     );
   }
   const stepNow = state.claim ? claimStepIndex(state.claim.status) : 0;
   return (
     <>
-      <p className="gl-status">{state.kind === "delivered" ? "Já está com você." : state.claim ? claimHeadline(state.claim) : stateLabel(state)}</p>
+      <p className="vzm-aw-status">{state.kind === "delivered" ? "Já está com você." : state.claim ? claimHeadline(state.claim) : stateLabel(state)}</p>
       {state.kind === "active" && (
-        <ol className="gl-track" aria-label="Etapas do resgate">
+        <ol className="vzm-aw-track" aria-label="Etapas do resgate">
           {CLAIM_STEPS.map((st, i) => (
             <li key={st.id} data-done={i <= stepNow ? "" : undefined} aria-current={i === stepNow ? "step" : undefined}>{st.label}</li>
           ))}
         </ol>
       )}
-      <p className="vw-dim mt-3 text-[14.5px] leading-relaxed">
+      <p className="vzm-aw-dim">
         {state.kind === "delivered" && delivered
           ? `Entregue em ${delivered}.`
           : state.claim?.tracking_code
             ? `Rastreio ${state.claim.tracking_carrier ? `${state.claim.tracking_carrier} ` : ""}${state.claim.tracking_code}.`
             : "Você acompanha cada etapa em Seus resgates."}
       </p>
-      <button type="button" className="vw-ghost mt-5" onClick={onTrack}><Truck className="h-[18px] w-[18px]" />Acompanhar resgate</button>
+      <button type="button" className="vp-ghost vzm-aw-gap" onClick={onTrack}><Truck className="h-[18px] w-[18px]" />Acompanhar resgate</button>
     </>
   );
 }
@@ -259,17 +197,15 @@ export function shelfX(fraction: number, pieces: number): number {
   return f <= 1 / pieces ? f / 2 : (f * pieces - 0.5) / pieces;
 }
 
-/** A prateleira: todas as peças em miniatura, com a situação de cada uma e a linha acesa até o faturamento. */
+/** "Sua jornada": as peças numa trilha, com a situação de cada uma e a linha acesa até o faturamento. */
 function Shelf({ awards, states, index, revenue, revenueKnown, hidden, onSelect }: Pick<HallProps, "awards" | "states" | "index" | "revenue" | "revenueKnown" | "hidden" | "onSelect">) {
   const n = awards.length;
   const scroller = useRef<HTMLDivElement>(null);
   const cells = useRef<(HTMLButtonElement | null)[]>([]);
   const fill = revenueKnown ? shelfX(railFraction(awards.map((a) => a.value), revenue), n) : 0;
   const nextId = awards.find((a) => revenue < a.value)?.id;
-  // Perto do ponto de uma peça o valor do faturamento cairia em cima do rótulo dela: o ponto fica, o valor some (ele está no topo).
-  const crowded = awards.some((_, i) => Math.abs(fill - (i + 0.5) / n) < 0.05);
 
-  // Em tela estreita a prateleira rola de lado: mantém a peça escolhida à vista, sem mexer na rolagem do popup.
+  // Em tela estreita a trilha rola de lado: mantém a peça escolhida à vista, sem mexer na rolagem do popup.
   useEffect(() => {
     const box = scroller.current, el = cells.current[index];
     if (!box || !el || box.scrollWidth <= box.clientWidth) return;
@@ -280,21 +216,16 @@ function Shelf({ awards, states, index, revenue, revenueKnown, hidden, onSelect 
   }, [index]);
 
   return (
-    <nav className="gl-shelf" aria-label="Sua jornada">
-      <div className="gl-shelf-head" aria-hidden>
-        <b>Sua jornada</b>
-        <span className="vp-num">{revenueKnown ? `${maskedBRL(revenue, hidden)} em vendas` : "Faturamento indisponível"}</span>
+    <nav className="vzm-aw-shelf" aria-label="Sua jornada">
+      <div className="vzm-aw-shelf-head" aria-hidden>
+        <span className="vzm-eyebrow">Sua jornada</span>
+        <span className="vzm-aw-shelf-sum vp-num">{revenueKnown ? `${maskedBRL(revenue, hidden)} em vendas` : "Faturamento indisponível"}</span>
       </div>
-      <div ref={scroller} className="gl-shelf-scroll scrollbar-none">
-        <div className="gl-shelf-inner" style={{ minWidth: `${n * 116}px` }}>
-          <div className="gl-rail" aria-hidden style={{ right: `${(0.5 / n) * 100}%` }}>
-            <span className="gl-rail-fill" style={{ width: `${(fill / (1 - 0.5 / n)) * 100}%` }} />
-            <span className="gl-rail-start"><Flag /></span>
-            {revenueKnown && (
-              <span className="gl-rail-you" style={{ left: `${(fill / (1 - 0.5 / n)) * 100}%` }}>
-                {!crowded && <b className="vp-num">{maskedBRL(revenue, hidden)}</b>}
-              </span>
-            )}
+      <div ref={scroller} className="vzm-aw-shelf-scroll">
+        <div className="vzm-aw-shelf-inner" style={{ minWidth: `${n * 132}px` }}>
+          <div className="vzm-aw-rail" aria-hidden style={{ right: `${(0.5 / n) * 100}%` }}>
+            <span className="vzm-aw-rail-fill" style={{ width: `${(fill / (1 - 0.5 / n)) * 100}%` }} />
+            {revenueKnown && <span className="vzm-aw-rail-you" style={{ left: `${(fill / (1 - 0.5 / n)) * 100}%` }} />}
           </div>
           <ol style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
             {awards.map((a, i) => {
@@ -305,19 +236,16 @@ function Shelf({ awards, states, index, revenue, revenueKnown, hidden, onSelect 
                   <button
                     type="button"
                     ref={(el) => { cells.current[i] = el; }}
-                    className="gl-cell"
+                    className="vzm-aw-cell"
                     onClick={() => onSelect(i)}
                     aria-current={i === index ? "true" : undefined}
                     aria-label={`${a.title}, ${a.label}. ${cap}`}
                     data-on={s.unlocked ? "" : undefined}
-                    style={{ ["--glow" as string]: a.glow }}
                   >
-                    <span className="gl-dot" aria-hidden>{s.unlocked ? <Check strokeWidth={3.5} /> : null}</span>
-                    <span className="gl-thumb" aria-hidden>
-                      {a.image ? <img src={a.image} alt="" decoding="async" draggable={false} /> : <Package />}
-                    </span>
-                    <span className="gl-cell-label vp-num">{a.label}</span>
-                    <span className="gl-cell-note" data-strong={s.kind === "ready" || s.kind === "active" || nextId === a.id ? "" : undefined}>{cap}</span>
+                    <span className="vzm-aw-cell-art" aria-hidden><PieceArt award={a} sealed={!s.unlocked} decorative className="vzm-aw-mini" /></span>
+                    <span className="vzm-aw-cell-dot" aria-hidden>{s.unlocked ? <Check strokeWidth={3.5} /> : null}</span>
+                    <span className="vzm-aw-cell-label vp-num">{a.label}</span>
+                    <span className="vzm-aw-cell-note" data-strong={s.kind === "ready" || s.kind === "active" || nextId === a.id ? "" : undefined}>{cap}</span>
                   </button>
                 </li>
               );
@@ -329,15 +257,21 @@ function Shelf({ awards, states, index, revenue, revenueKnown, hidden, onSelect 
   );
 }
 
+/** A barra até a meta da peça (só quando o faturamento foi conferido). */
+function GoalBar({ pct, title }: { pct: number; title: string }) {
+  return (
+    <div className="vzm-aw-bar" role="progressbar" aria-label={`Progresso até ${title}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+      <span className="vzm-aw-bar-fill" style={{ width: `${pct}%` }} />
+      {[25, 50, 75].map((t) => <i key={t} style={{ left: `${t}%` }} data-on={pct >= t ? "" : undefined} />)}
+    </div>
+  );
+}
+
 export function Hall(p: HallProps) {
-  const reduce = useReducedMotion();
   const award = p.awards[p.index];
   const state = p.states[p.index];
   const sealed = state.kind === "sealed";
-  // De que lado a peça nova entra: da direita ao avançar, da esquerda ao voltar.
-  const last = useRef(p.index);
-  const dir = p.index >= last.current ? 1 : -1;
-  useEffect(() => { last.current = p.index; }, [p.index]);
+  const show = p.show !== false;
   const go = (delta: number) => { const i = p.index + delta; if (i >= 0 && i < p.awards.length) p.onSelect(i); };
 
   // A próxima peça da jornada é a primeira que o faturamento ainda não alcançou; o plano por dia só aparece nela.
@@ -345,17 +279,8 @@ export function Hall(p: HallProps) {
   const before = nextIndex >= 0 ? Math.max(p.index - nextIndex, 0) : 0;
   const pct = goalPercent(award.value, p.revenue);
 
-  // O mostrador do piso acende um instante depois de a sala aparecer (na hora, com movimento reduzido).
-  const [lit, setLit] = useState(() => p.show && !!reduce);
-  useEffect(() => {
-    if (!p.show) { setLit(false); return; }
-    if (reduce) { setLit(true); return; }
-    const id = window.setTimeout(() => setLit(true), 380);
-    return () => window.clearTimeout(id);
-  }, [p.show, reduce]);
-
   // As setas do teclado trocam de peça com o foco em qualquer lugar do popup, menos quando outra coisa está por cima
-  // (os bastidores, o diálogo de resgate, a abertura) ou quando a pessoa está digitando.
+  // (os bastidores, o diálogo de resgate) ou quando a pessoa está digitando.
   const root = useRef<HTMLElement>(null);
   const step = useRef(go); step.current = go;
   useEffect(() => {
@@ -373,136 +298,96 @@ export function Hall(p: HallProps) {
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  const onPanEnd = (_: unknown, info: PanInfo) => {
-    if (Math.abs(info.offset.x) < 56 || Math.abs(info.offset.x) < Math.abs(info.offset.y) * 1.4) return;
-    go(info.offset.x < 0 ? 1 : -1);
+  // Arrastar de lado na vitrine (celular) troca de peça.
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const onTouchStart = (e: TouchEvent) => { const t = e.touches[0]; touch.current = { x: t.clientX, y: t.clientY }; };
+  const onTouchEnd = (e: TouchEvent) => {
+    const s = touch.current; touch.current = null;
+    const t = e.changedTouches[0];
+    if (!s || !t) return;
+    const dx = t.clientX - s.x, dy = t.clientY - s.y;
+    if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    go(dx < 0 ? 1 : -1);
   };
 
   return (
-    <section
-      ref={root}
-      className="gl-hall"
-      data-show={p.show ? "true" : "false"}
-      aria-roledescription="carrossel"
-      aria-label="Sala de conquistas"
-      style={{ ["--glow" as string]: award.glow }}
-    >
-      {/* A cor da sala vem da peça escolhida; a troca é um fade entre camadas. */}
-      <AnimatePresence initial={false}>
-        <motion.div
-          key={award.id}
-          aria-hidden
-          className="gl-wash"
-          style={{ ["--glow" as string]: award.glow }}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: reduce ? 0 : 0.9 }}
-        />
-      </AnimatePresence>
-
-      <header className="gl-top">
-        <div className="gl-brand">
+    <section ref={root} className="vzm-aw-hall" data-show={show ? "true" : "false"} aria-roledescription="carrossel" aria-label="Sala de conquistas">
+      <header className="vzm-aw-top">
+        <div className="vzm-aw-brand">
           <h1 id="gl-heading">Premiações</h1>
-          <p className="vw-dim">{p.unlocked === 0 ? `${p.awards.length} peças para conquistar` : `${p.unlocked} de ${p.awards.length} peças conquistadas`}</p>
-          <span className="gl-steps" aria-hidden>{p.states.map((st, i) => <i key={i} data-on={st.unlocked ? "" : undefined} data-here={i === p.index ? "" : undefined} />)}</span>
+          <p>{p.unlocked === 0 ? `${p.awards.length} peças para conquistar` : `${p.unlocked} de ${p.awards.length} peças conquistadas`}</p>
         </div>
-        <dl className="gl-count">
-          <dt className="vw-dim">Faturamento contado</dt>
-          <dd className="vw-ink vp-num">{p.revenueKnown ? maskedBRL(p.revenue, p.hidden) : "Indisponível"}</dd>
+        <dl className="vzm-aw-count">
+          <dt className="vzm-eyebrow">Faturamento contado</dt>
+          <dd className="vp-num">{p.revenueKnown ? maskedBRL(p.revenue, p.hidden) : "Indisponível"}</dd>
         </dl>
-        <div className="gl-links scrollbar-none">
-          <Link to="/premiacoes?tab=corrida" className="vw-ghost gl-tool"><Flag aria-hidden />Corrida de faturamento</Link>
-          <button type="button" className="vw-ghost gl-tool" onClick={() => p.onBackstage("resgates")}>
-            <Package aria-hidden />Seus resgates{p.claimsCount > 0 && <span className="gl-badge vp-num">{p.claimsCount}</span>}
+        <div className="vzm-aw-links">
+          <Link to="/premiacoes?tab=corrida" className="vzm-aw-tool"><Flag aria-hidden />Corrida de faturamento</Link>
+          <button type="button" className="vzm-aw-tool" onClick={() => p.onBackstage("resgates")}>
+            <Package aria-hidden />Seus resgates{p.claimsCount > 0 && <span className="vzm-aw-badge vp-num">{p.claimsCount}</span>}
           </button>
-          <button type="button" className="vw-ghost gl-tool" onClick={() => p.onBackstage("regras")}><CircleHelp aria-hidden />Como funciona</button>
+          <button type="button" className="vzm-aw-tool" onClick={() => p.onBackstage("regras")}><CircleHelp aria-hidden />Como funciona</button>
         </div>
-        <div className="gl-tools">
-          {p.onReplay && <button type="button" className="vw-orb" onClick={p.onReplay} aria-label="Rever abertura" title="Rever abertura"><Play className="h-[17px] w-[17px]" /></button>}
-          <button type="button" className="vw-orb" onClick={() => p.onShare(award, state)} aria-label={state.unlocked ? "Compartilhar conquista" : "Compartilhar meta"} title="Compartilhar"><Share2 className="h-[17px] w-[17px]" /></button>
-          <button type="button" className="vw-orb gl-close" onClick={p.onClose} aria-label="Fechar premiações" title="Fechar"><X className="h-5 w-5" /></button>
+        <div className="vzm-aw-tools">
+          <button type="button" className="vzm-aw-icon" onClick={() => p.onShare(award, state)} aria-label={state.unlocked ? "Compartilhar conquista" : "Compartilhar meta"} title="Compartilhar"><Share2 /></button>
+          <button type="button" className="vzm-aw-icon" onClick={p.onClose} aria-label="Fechar premiações" title="Fechar"><X /></button>
         </div>
       </header>
 
-      {p.notice && <div className="gl-notice">{p.notice}</div>}
+      {p.notice && <div className="vzm-aw-notice">{p.notice}</div>}
       <p className="sr-only" aria-live="polite">Peça {p.index + 1} de {p.awards.length}: {award.title}. {stateLabel(state)}.</p>
 
-      <div className="gl-main">
-        <motion.div className="gl-show" style={{ touchAction: "pan-y" }} onPanEnd={onPanEnd}>
-          <div className="gl-set">
-            <div className="gl-lights" aria-hidden>
-              <span className="gl-cone" />
-              <span className="gl-halo" />
-              <span className="gl-pool" />
-              <DialRing />
-            </div>
-            {/* A peça que sai e a que entra se cruzam no palco: uma recua, a outra chega do lado para onde a pessoa foi. */}
-            <AnimatePresence initial={false} custom={dir}>
-              <motion.div
-                key={award.id}
-                className="gl-piece"
-                custom={dir}
-                variants={{
-                  enter: (d: number) => ({ opacity: 0, x: reduce ? 0 : d * 110, scale: reduce ? 1 : 1.1 }),
-                  rest: { opacity: 1, x: 0, scale: 1 },
-                  exit: (d: number) => ({ opacity: 0, x: reduce ? 0 : d * -80, scale: reduce ? 1 : 0.88 }),
-                }}
-                initial="enter"
-                animate="rest"
-                exit="exit"
-                transition={{ duration: reduce ? 0 : 0.7, ease: [0.16, 1, 0.3, 1], opacity: { duration: reduce ? 0 : 0.32 } }}
-              >
-                <PieceArt award={award} sealed={sealed} />
-              </motion.div>
-            </AnimatePresence>
-            <Dial pct={pct} known={p.revenueKnown} title={award.title} lit={lit} />
+      <div className="vzm-aw-main">
+        <div className="vzm-aw-case" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} style={{ ["--glow" as string]: award.glow }}>
+          <div className="vzm-aw-case-meta" aria-hidden>
+            <span className="vp-num">{String(p.index + 1).padStart(2, "0")} / {String(p.awards.length).padStart(2, "0")}</span>
+            <span>{award.reference}</span>
           </div>
-          <button type="button" className="vw-orb gl-arrow" data-side="l" aria-label="Peça anterior" disabled={p.index === 0} onClick={() => go(-1)}><ChevronLeft className="h-5 w-5" /></button>
-          <button type="button" className="vw-orb gl-arrow" data-side="r" aria-label="Próxima peça" disabled={p.index === p.awards.length - 1} onClick={() => go(1)}><ChevronRight className="h-5 w-5" /></button>
-        </motion.div>
-
-        {/* O que a peça é. */}
-        <div key={`id-${award.id}`} className="gl-id gl-swap">
-          <p className="gl-kicker vw-dim vp-num">Peça {p.index + 1} de {p.awards.length}</p>
-          <h2 className="gl-title">{award.title}</h2>
-          <p className="vw-dim gl-sub">{award.tier ? `${award.tier}, a` : "A"} partir de {nb(spokenBRL(award.value))} em vendas</p>
+          <div key={award.id} className="vzm-aw-piece">
+            <PieceArt award={award} sealed={sealed} />
+          </div>
+          <div className="vzm-aw-floor" aria-hidden />
+          <button type="button" className="vzm-aw-arrow" data-side="l" aria-label="Peça anterior" disabled={p.index === 0} onClick={() => go(-1)}><ChevronLeft /></button>
+          <button type="button" className="vzm-aw-arrow" data-side="r" aria-label="Próxima peça" disabled={p.index === p.awards.length - 1} onClick={() => go(1)}><ChevronRight /></button>
         </div>
 
-        {/* O que chega em casa. */}
-        {(award.description || award.rewards.length > 0 || award.phrase) && (
-          <div key={`about-${award.id}`} className="gl-about gl-swap">
-            {award.description && <p className="vw-dim">{award.description}</p>}
-            {award.rewards.length > 0 && (
-              <>
-                <p className="gl-label" id="gl-perks-label">O que você recebe</p>
-                <ul aria-labelledby="gl-perks-label" className="gl-perks">
-                  {award.rewards.map((r) => (
-                    <li key={r} className="vw-ink"><Check aria-hidden /><span>{r}</span></li>
-                  ))}
-                </ul>
-              </>
-            )}
-            {award.phrase && <p className="vw-ink gl-phrase">“{award.phrase}”</p>}
+        <div className="vzm-aw-sheet-col">
+          <div key={`id-${award.id}`} className="vzm-aw-id vzm-aw-swap">
+            {stateChip(state, p.index === nextIndex)}
+            <h2 className="vzm-aw-title">{award.title}</h2>
+            <p className="vzm-aw-sub">{award.tier ? `${award.tier}, a` : "A"} partir de {nb(spokenBRL(award.value))} em vendas</p>
           </div>
-        )}
 
-        {/* O caminho até ela, ou o que fazer agora. */}
-        <div key={`goal-${award.id}`} className="gl-goal gl-swap" data-kind={state.kind}>
-          {stateChip(state, p.index === nextIndex)}
-          <div className="gl-action">
+          {p.revenueKnown && <GoalBar pct={pct} title={award.title} />}
+
+          <div key={`goal-${award.id}`} className="vzm-aw-goal vzm-aw-swap" data-kind={state.kind}>
             <Goal
               award={award} state={state} revenue={p.revenue} revenueKnown={p.revenueKnown} recent={p.recent} claimsKnown={p.claimsKnown} hidden={p.hidden}
               isNext={p.index === nextIndex} before={before} nextTitle={nextIndex >= 0 ? p.awards[nextIndex].title : null}
               onClaim={() => p.onClaim(award)} onTrack={() => p.onBackstage("resgates")} onNext={() => p.onSelect(nextIndex)}
             />
           </div>
+
+          {(award.description || award.rewards.length > 0 || award.phrase) && (
+            <div key={`about-${award.id}`} className="vzm-aw-about vzm-aw-swap">
+              {award.rewards.length > 0 && (
+                <>
+                  <p className="vzm-eyebrow" id="gl-perks-label">O que você recebe</p>
+                  <ul aria-labelledby="gl-perks-label" className="vzm-aw-perks">
+                    {award.rewards.map((r) => (
+                      <li key={r}><Check aria-hidden /><span>{r}</span></li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              {award.description && <p className="vzm-aw-desc">{award.description}</p>}
+              {award.phrase && <p className="vzm-aw-phrase">“{award.phrase}”</p>}
+            </div>
+          )}
         </div>
       </div>
 
       <Shelf awards={p.awards} states={p.states} index={p.index} revenue={p.revenue} revenueKnown={p.revenueKnown} hidden={p.hidden} onSelect={p.onSelect} />
-
-      <div aria-hidden className="gl-vignette" />
     </section>
   );
 }

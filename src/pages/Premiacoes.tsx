@@ -7,23 +7,10 @@ import { ClaimDialog } from "@/features/awards/ClaimDialog";
 import { ClaimsList } from "@/features/awards/ClaimsList";
 import { GalaPopup } from "@/features/awards/GalaPopup";
 import { Hall } from "@/features/awards/Hall";
-import { OpeningFilm } from "@/features/awards/OpeningFilm";
-import { AWARDS, type AwardItem } from "@/features/awards/awards-data";
+import type { AwardItem } from "@/features/awards/awards-data";
 import { newlyUnlocked, pieceState, type PieceState } from "@/features/awards/awardMeta";
 import { useAwards } from "@/features/awards/use-awards";
-import "@/features/awards/awards.css";
-import "@/features/awards/gala.css";
-
-const INTRO_KEY = "vp-awards-intro";
-
-const reducedMotion = () => {
-  try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; }
-};
-
-/** A abertura toca uma vez por sessão e nunca com movimento reduzido. */
-function introEligible(): boolean {
-  try { return !reducedMotion() && sessionStorage.getItem(INTRO_KEY) !== "1"; } catch { return false; }
-}
+import "@/styles/vz-conta.css";
 
 const HOW = [
   { title: "O que conta", text: "O valor líquido das suas vendas aprovadas, já descontadas as taxas. Vendas de teste não entram na conta." },
@@ -94,17 +81,6 @@ export default function Premiacoes() {
     else navigate("/dashboard", { replace: true });
   }, [location.key, navigate]);
 
-  // Abertura: o filme toca por cima de tudo enquanto os dados chegam; a sala acende na cena final.
-  const [intro, setIntro] = useState<"off" | "film" | "reveal">(() => (introEligible() ? "film" : "off"));
-  const finishIntro = useCallback(() => {
-    setIntro("off");
-    try { sessionStorage.setItem(INTRO_KEY, "1"); } catch { /* sem armazenamento: toca de novo, sem problema */ }
-  }, []);
-  const replay = () => {
-    if (reducedMotion()) { toast.message("A abertura fica desligada porque seu dispositivo pede menos movimento."); return; }
-    setIntro("film");
-  };
-
   // Os bastidores abrem na parte pedida (resgates ou regras).
   useEffect(() => {
     if (!backstage) return;
@@ -125,11 +101,10 @@ export default function Premiacoes() {
     }
   };
 
-  const stageVisible = intro !== "film";
   const hasProblem = errors.revenue || errors.tiers || a.revenueCapped;
 
   const notice = hasProblem ? (
-    <div role="alert" className="gl-note" data-tone="warn">
+    <div role="alert" className="vzm-aw-note" data-tone="warn">
       <AlertTriangle aria-hidden />
       <p>
         <b>{errors.revenue ? "Não foi possível conferir seu faturamento." : errors.tiers ? "Mostrando as peças padrão." : "Parte do seu histórico ficou de fora da soma."}</b>{" "}
@@ -139,14 +114,14 @@ export default function Premiacoes() {
             ? "Não conseguimos carregar as peças atualizadas agora. O valor e a imagem de alguma peça podem estar diferentes do combinado."
             : "Seu histórico é maior do que conseguimos somar aqui, então o total pode estar abaixo do real. Fale com o suporte para conferir."}
       </p>
-      {(errors.revenue || errors.tiers) && <button type="button" className="vw-ghost" onClick={() => { void a.reload(); }}>Tentar de novo</button>}
+      {(errors.revenue || errors.tiers) && <button type="button" className="vp-ghost" onClick={() => { void a.reload(); }}>Tentar de novo</button>}
     </div>
-  ) : fresh.length > 0 && stageVisible ? (
-    <div role="status" className="gl-note">
+  ) : fresh.length > 0 ? (
+    <div role="status" className="vzm-aw-note">
       <Sparkles aria-hidden />
       <p><b>{fresh.length === 1 ? "Peça liberada desde a sua última visita:" : "Peças liberadas desde a sua última visita:"}</b> {fresh.map((x) => x.title).join(", ")}.</p>
-      <button type="button" className="vw-ghost" onClick={() => { select(awards.findIndex((x) => x.id === fresh[0].id)); setFresh([]); }}>Ver a peça</button>
-      <button type="button" className="vw-orb" aria-label="Dispensar aviso" onClick={() => setFresh([])}><X className="h-4 w-4" /></button>
+      <button type="button" className="vp-ghost" onClick={() => { select(awards.findIndex((x) => x.id === fresh[0].id)); setFresh([]); }}>Ver a peça</button>
+      <button type="button" className="vzm-aw-icon" aria-label="Dispensar aviso" onClick={() => setFresh([])}><X /></button>
     </div>
   ) : undefined;
 
@@ -155,16 +130,15 @@ export default function Premiacoes() {
       <GalaPopup
         onEscape={() => { if (backstage) setBackstage(null); else close(); }}
         onBackstageClose={() => setBackstage(null)}
-        covered={intro !== "off"}
         backstage={backstage && (
           <>
             <ClaimsList claims={claims} awards={awards} loading={loading} failed={errors.claims} onRetry={() => { void a.reload(); }} />
             <section className="vp-sheet scroll-mt-4 p-5 sm:p-7" aria-labelledby="como-funciona">
-              <h2 id="como-funciona" className="font-heading text-[22px] font-extrabold tracking-[-0.03em] text-foreground">Como funciona</h2>
+              <h2 id="como-funciona" className="text-[18px] font-semibold tracking-[-0.02em] text-foreground">Como funciona</h2>
               <div className="mt-2 divide-y divide-border">
                 {HOW.map(({ title, text }, i) => (
                   <details key={title} className="group py-4" open={i === 0 || backstage === "regras"}>
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-[12px] text-[15.5px] font-bold text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-[10px] text-[14.5px] font-medium text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
                       {title}
                       <ChevronDown className="h-5 w-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
                     </summary>
@@ -180,23 +154,23 @@ export default function Premiacoes() {
         )}
       >
         {loading ? (
-          <div className="gl-hall gl-wait" data-show="true" aria-busy="true">
-            <header className="gl-top">
-              <div className="gl-brand"><h1 id="gl-heading">Premiações</h1><p className="vw-dim">Carregando as peças</p></div>
-              <div className="gl-tools"><button type="button" className="vw-orb gl-close" onClick={close} aria-label="Fechar premiações"><X className="h-5 w-5" /></button></div>
+          <div className="vzm-aw-hall" data-show="true" aria-busy="true">
+            <header className="vzm-aw-top">
+              <div className="vzm-aw-brand"><h1 id="gl-heading">Premiações</h1><p>Carregando as peças</p></div>
+              <div className="vzm-aw-tools"><button type="button" className="vzm-aw-icon" onClick={close} aria-label="Fechar premiações"><X /></button></div>
             </header>
-            <div className="gl-wait-art" aria-hidden />
+            <div className="vzm-aw-main" aria-hidden><div className="vzm-aw-case vp-skel" /><div className="vzm-aw-sheet-col"><span className="vp-skel block h-6 w-40" /><span className="vp-skel block h-9 w-64" /><span className="vp-skel block h-2 w-full" /></div></div>
           </div>
         ) : awards.length === 0 ? (
-          <div className="gl-hall gl-wait" data-show="true">
-            <header className="gl-top">
-              <div className="gl-brand"><h1 id="gl-heading">Premiações</h1></div>
-              <div className="gl-tools"><button type="button" className="vw-orb gl-close" onClick={close} aria-label="Fechar premiações"><X className="h-5 w-5" /></button></div>
+          <div className="vzm-aw-hall" data-show="true">
+            <header className="vzm-aw-top">
+              <div className="vzm-aw-brand"><h1 id="gl-heading">Premiações</h1></div>
+              <div className="vzm-aw-tools"><button type="button" className="vzm-aw-icon" onClick={close} aria-label="Fechar premiações"><X /></button></div>
             </header>
-            <div className="gl-empty">
+            <div className="vzm-aw-empty">
               <Trophy aria-hidden />
               <h2>Nenhuma premiação disponível</h2>
-              <p className="vw-dim">As peças estão em preparação. Assim que forem abertas, elas aparecem aqui.</p>
+              <p>As peças estão em preparação. Assim que forem abertas, elas aparecem aqui.</p>
               {notice}
             </div>
           </div>
@@ -212,25 +186,15 @@ export default function Premiacoes() {
             hidden={hidden}
             unlocked={a.unlocked}
             states={states}
-            show={stageVisible}
             claimsCount={errors.claims ? 0 : claims.length}
             onClaim={setClaimFor}
             onShare={(x, s) => { void share(x, s); }}
             onBackstage={setBackstage}
             onClose={close}
-            onReplay={intro === "off" ? replay : undefined}
             notice={notice}
           />
         )}
       </GalaPopup>
-      {intro !== "off" && (
-        <OpeningFilm
-          awards={awards.length > 0 ? awards : AWARDS}
-          unlocked={loading || errors.revenue ? null : a.unlocked}
-          onReveal={() => setIntro((cur) => (cur === "film" ? "reveal" : cur))}
-          onFinish={finishIntro}
-        />
-      )}
       <ClaimDialog
         award={claimFor}
         onOpenChange={(o) => { if (!o) setClaimFor(null); }}

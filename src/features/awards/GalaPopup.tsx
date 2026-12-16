@@ -73,15 +73,15 @@ export function GalaPopup({ onEscape, children, backstage, onBackstageClose, cov
   }, [open]);
 
   return createPortal(
-    <div className="gl-veil" onMouseDown={(e) => { if (e.target === e.currentTarget) escape.current(); }}>
-      <div ref={box} className="gl-popup" role="dialog" aria-modal="true" aria-labelledby="gl-heading" tabIndex={-1}>
-        <div className="gl-scroll" {...(open ? ({ inert: "", "aria-hidden": true } as object) : {})}>{children}</div>
+    <div className="vzm-aw-veil" onMouseDown={(e) => { if (e.target === e.currentTarget) escape.current(); }}>
+      <div ref={box} className="vzm vzm-aw-popup" role="dialog" aria-modal="true" aria-labelledby="gl-heading" tabIndex={-1}>
+        <div className="vzm-aw-scroll" {...(open ? ({ inert: "", "aria-hidden": true } as object) : {})}>{children}</div>
         {backstage && (
-          <div ref={layer} className="gl-backstage" role="group" aria-label="Resgates e regras" tabIndex={-1}>
-            <div className="gl-backstage-head">
-              <button type="button" className="vw-ghost" onClick={onBackstageClose}><ChevronLeft className="h-[18px] w-[18px]" aria-hidden />Voltar para as peças</button>
+          <div ref={layer} className="vzm-aw-backstage" role="group" aria-label="Resgates e regras" tabIndex={-1}>
+            <div className="vzm-aw-backstage-head">
+              <button type="button" className="vp-ghost" onClick={onBackstageClose}><ChevronLeft className="h-[18px] w-[18px]" aria-hidden />Voltar para as peças</button>
             </div>
-            <div className="gl-backstage-body">{backstage}</div>
+            <div className="vzm-aw-backstage-body">{backstage}</div>
           </div>
         )}
       </div>

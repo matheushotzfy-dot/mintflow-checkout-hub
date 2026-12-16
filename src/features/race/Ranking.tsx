@@ -19,7 +19,7 @@ function Row({ l, me, top, hidden }: { l: Leader; me: boolean; top: number; hidd
         </p>
         <div className="vr-bar mt-1.5" aria-hidden><span style={{ width: `${Math.min(pct, 100)}%` }} /></div>
       </div>
-      <span className="vp-num shrink-0 text-[14.5px] font-extrabold tracking-[-0.02em] text-foreground">{me ? maskedCents(l.revenue_cents, hidden, true) : formatCents(l.revenue_cents)}</span>
+      <span className="vp-num shrink-0 text-[14px] font-semibold text-foreground">{me ? maskedCents(l.revenue_cents, hidden, true) : formatCents(l.revenue_cents)}</span>
     </li>
   );
 }
@@ -36,7 +36,7 @@ export function Ranking({ leaders, userId, phase, hidden }: { leaders: Leader[];
     <section className="vp-sheet p-5 sm:p-7" aria-labelledby="ranking-titulo">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
         <div className="min-w-0">
-          <h2 id="ranking-titulo" className="font-heading text-[22px] font-extrabold tracking-[-0.03em] text-foreground">{phase === "ended" ? "Classificação final" : "Classificação"}</h2>
+          <h2 id="ranking-titulo" className="text-[18px] font-semibold tracking-[-0.02em] text-foreground">{phase === "ended" ? "Classificação final" : "Classificação"}</h2>
           <p className="mt-1 text-[14.5px] text-muted-foreground">{all ? "Todos os participantes do ranking." : "Os 10 primeiros da temporada."}</p>
         </div>
         {leaders.length > 0 && <p className="vp-num text-[14.5px] font-semibold text-muted-foreground">{leaders.length} {leaders.length === 1 ? "participante" : "participantes"}</p>}

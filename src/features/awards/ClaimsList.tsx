@@ -5,6 +5,7 @@ import { StatusPill } from "@/components/seller-ui/tx";
 import type { TxTone } from "@/components/seller-ui/txMeta";
 import { copyText } from "@/components/seller-ui/copy";
 import type { AwardItem } from "./awards-data";
+import { PieceArt } from "./PieceArt";
 import { CLAIM_STEPS, claimHeadline, claimStepIndex, isCancelled, type RewardClaim } from "./awardMeta";
 
 const safeUrl = (u?: string | null) => (u && /^https?:\/\//i.test(u.trim()) ? safeNavigationUrl(u) : null);
@@ -58,11 +59,11 @@ function Row({ claim, award }: { claim: RewardClaim; award?: AwardItem }) {
   return (
     <li className="grid gap-5 py-6 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1.5fr)_minmax(0,1fr)] md:items-center md:gap-7">
       <div className="flex min-w-0 items-center gap-4">
-        <span className="vw-thumb !aspect-square !w-[72px] shrink-0 !rounded-[16px]" style={{ ["--glow" as string]: award?.glow }} data-sealed={isCancelled(claim.status)}>
-          {award?.image ? <img src={award.image} alt="" loading="lazy" decoding="async" draggable={false} /> : <Package className="absolute inset-0 m-auto h-6 w-6 text-white/70" aria-hidden />}
+        <span className="vzm-aw-thumb" data-off={isCancelled(claim.status) ? "" : undefined} aria-hidden>
+          {award ? <PieceArt award={award} sealed={false} decorative className="vzm-aw-thumb-art" /> : <Package className="h-6 w-6" aria-hidden />}
         </span>
         <div className="min-w-0">
-          <p className="truncate text-[15.5px] font-bold text-foreground">{claim.tier_label ?? award?.title ?? "Peça"}</p>
+          <p className="truncate text-[14.5px] font-medium text-foreground">{claim.tier_label ?? award?.title ?? "Peça"}</p>
           <p className="mt-0.5 text-[13.5px] text-muted-foreground">Pedido em {new Date(claim.created_at).toLocaleDateString("pt-BR")}</p>
           {(claim.recipient_name || place) && (
             <p className="mt-0.5 truncate text-[13.5px] text-muted-foreground">Para {claim.recipient_name ?? "você"}{place ? `, ${place}` : ""}</p>
@@ -106,7 +107,7 @@ export function ClaimsList({ claims, awards, loading, failed, onRetry }: ClaimsL
     <section id="resgates" className="vp-sheet scroll-mt-24 p-5 sm:p-7" aria-labelledby="resgates-titulo">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
         <div>
-          <h2 id="resgates-titulo" className="font-heading text-[22px] font-extrabold tracking-[-0.03em] text-foreground">Seus resgates</h2>
+          <h2 id="resgates-titulo" className="text-[18px] font-semibold tracking-[-0.02em] text-foreground">Seus resgates</h2>
           <p className="mt-1 text-[14.5px] text-muted-foreground">O andamento muda sozinho quando a equipe atualiza o pedido.</p>
         </div>
         {!failed && !loading && claims.length > 0 && <p className="vp-num text-[14.5px] font-semibold text-muted-foreground">{claims.length} {claims.length === 1 ? "pedido" : "pedidos"}</p>}

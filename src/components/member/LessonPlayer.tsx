@@ -27,7 +27,7 @@ export function LessonPlayer({ url, title, onEnded }: Props) {
     return (
       <Centered>
         <div>
-          <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white/[0.06] text-muted-foreground"><FileText className="h-6 w-6" /></span>
+          <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-muted text-muted-foreground"><FileText className="h-6 w-6" /></span>
           <p className="mt-4 text-[17px] font-bold text-foreground">Aula de leitura</p>
           <p className="mx-auto mt-1 max-w-sm text-[14.5px] text-muted-foreground">Esta aula não tem vídeo. O conteúdo está na descrição e nos materiais logo abaixo.</p>
         </div>
@@ -55,10 +55,10 @@ export function LessonPlayer({ url, title, onEnded }: Props) {
       return (
         <Centered>
           <div role="alert">
-            <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white/[0.06] text-muted-foreground"><VideoOff className="h-6 w-6" /></span>
+            <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-muted text-muted-foreground"><VideoOff className="h-6 w-6" /></span>
             <p className="mt-4 text-[17px] font-bold text-foreground">Não foi possível abrir o vídeo</p>
             <p className="mx-auto mt-1 max-w-sm text-[14.5px] text-muted-foreground">Confira sua conexão. Se continuar assim, o seu acesso pode ter sido encerrado.</p>
-            <button type="button" onClick={file.retry} className="mt-4 inline-flex h-11 items-center rounded-full bg-white/10 px-5 text-[14px] font-semibold text-foreground hover:bg-white/15">Tentar de novo</button>
+            <button type="button" onClick={file.retry} className="mt-4 inline-flex h-10 items-center rounded-[10px] bg-muted px-4 text-[13.5px] font-medium text-foreground hover:bg-muted/70">Tentar de novo</button>
           </div>
         </Centered>
       );
@@ -71,7 +71,7 @@ export function LessonPlayer({ url, title, onEnded }: Props) {
       <div>
         <p className="text-[17px] font-bold text-foreground">Este vídeo abre em outra página</p>
         <p className="mx-auto mt-1 max-w-sm text-[14.5px] text-muted-foreground">O produtor usou um endereço que não toca aqui dentro.</p>
-        <a href={safeNavigationUrl(clean) ?? undefined} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-[14px] font-bold text-primary-foreground hover:opacity-90">
+        <a href={safeNavigationUrl(clean) ?? undefined} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-[14px] font-bold text-primary-foreground hover:opacity-90">
           Abrir o vídeo <ExternalLink className="h-4 w-4" />
         </a>
       </div>

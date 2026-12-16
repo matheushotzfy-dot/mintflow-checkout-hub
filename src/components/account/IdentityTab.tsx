@@ -34,11 +34,11 @@ export function IdentityTab({ scrollToDocs, onScrolled }: { scrollToDocs: boolea
   }, [scrollToDocs, showDocs, docs.isLoading, onScrolled]);
 
   if (loading) {
-    return <div className="space-y-6" aria-busy="true" aria-label="Carregando a verificação"><div className="vp-sheet h-[240px]" /><div className="vp-sheet h-[380px]" /></div>;
+    return <div className="vzm-blocks" aria-busy="true" aria-label="Carregando a verificação"><div className="vzm-block" aria-hidden><span className="vp-skel block h-40 w-full" /></div></div>;
   }
   if (!profile) {
     return (
-      <div className="vp-sheet">
+      <div className="vzm-panel">
         <EmptyPanel
           title={error ? "Não conseguimos carregar a sua conta" : "Perfil não encontrado"}
           text={error ? "Confira a conexão e tente de novo." : "Sua conta não tem um perfil criado. Fale com o suporte para regularizar."}
@@ -49,7 +49,7 @@ export function IdentityTab({ scrollToDocs, onScrolled }: { scrollToDocs: boolea
   }
 
   return (
-    <div className="space-y-6">
+    <div className="vzm-blocks">
       <KycHero info={info} reason={profile.kyc_rejection_reason} sent={sent} required={steps.length} checking={docs.isLoading} />
       {showDocs && <DocsSection ref={docsRef} kyc={info.key} isCnpj={!!isCnpj} docs={docs} editable={canEditDocs(info.key)} />}
       {info.key !== "blocked" && <PayoutPanel kyc={info.key} address={profile} />}

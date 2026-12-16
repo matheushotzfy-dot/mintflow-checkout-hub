@@ -53,7 +53,7 @@ export function LessonQuiz({ lessonId, userId }: { lessonId: string; userId: str
   if (q.isPending || (q.isSuccess && !q.data)) return null;
   if (q.isError) {
     return (
-      <p className="mt-8 rounded-[16px] bg-white/[0.05] px-5 py-4 text-[14.5px] text-muted-foreground">
+      <p className="mt-8 rounded-[14px] bg-muted px-5 py-4 text-[14.5px] text-muted-foreground">
         Não foi possível carregar o quiz desta aula.{" "}
         <button type="button" onClick={() => void q.refetch()} className="font-semibold text-primary underline-offset-4 hover:underline">Tentar de novo</button>
       </p>
@@ -81,11 +81,11 @@ export function LessonQuiz({ lessonId, userId }: { lessonId: string; userId: str
   const retry = () => { setAnswers({}); setResult(null); };
 
   return (
-    <section aria-labelledby="quiz-title" className="mt-10 rounded-[22px] bg-white/[0.05] p-5 sm:p-7">
+    <section aria-labelledby="quiz-title" className="mt-10 rounded-[22px] bg-muted p-5 sm:p-7">
       <div className="flex items-start gap-4">
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary/15 text-primary"><Brain className="h-5 w-5" aria-hidden /></span>
         <div className="min-w-0">
-          <h3 id="quiz-title" className="text-[19px] font-extrabold tracking-[-0.02em]">{quiz.title}</h3>
+          <h3 id="quiz-title" className="text-[19px] font-semibold tracking-[-0.02em]">{quiz.title}</h3>
           {quiz.description && <p className="mt-1 text-[15px] text-muted-foreground">{quiz.description}</p>}
           <p className="mt-2 text-[13.5px] text-muted-foreground">
             Nota mínima {quiz.passing_score}%
@@ -96,7 +96,7 @@ export function LessonQuiz({ lessonId, userId }: { lessonId: string; userId: str
       </div>
 
       {finished && (
-        <div role="status" className={cn("mt-6 rounded-[16px] px-5 py-4 sm:flex sm:items-center sm:gap-4", result.passed ? "bg-primary/15" : "bg-destructive/15")}>
+        <div role="status" className={cn("mt-6 rounded-[14px] px-5 py-4 sm:flex sm:items-center sm:gap-4", result.passed ? "bg-primary/15" : "bg-destructive/15")}>
           <div className="flex min-w-0 flex-1 items-center gap-4">
             {result.passed ? <CheckCircle2 className="h-6 w-6 shrink-0 text-primary" aria-hidden /> : <XCircle className="h-6 w-6 shrink-0 text-destructive" aria-hidden />}
             <div className="min-w-0">
@@ -105,7 +105,7 @@ export function LessonQuiz({ lessonId, userId }: { lessonId: string; userId: str
             </div>
           </div>
           {!result.passed && !usedAll && (
-            <button type="button" onClick={retry} className="mt-3 inline-flex h-10 items-center gap-2 rounded-full bg-white/10 px-4 text-[14px] font-bold hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:mt-0">
+            <button type="button" onClick={retry} className="mt-3 inline-flex h-10 items-center gap-2 rounded-[10px] bg-muted px-4 text-[13.5px] font-medium hover:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:mt-0">
               <RotateCcw className="h-4 w-4" aria-hidden /> Tentar de novo
             </button>
           )}
@@ -129,10 +129,10 @@ export function LessonQuiz({ lessonId, userId }: { lessonId: string; userId: str
                         key={oi}
                         className={cn(
                           "flex cursor-pointer items-center gap-3 rounded-[14px] px-4 py-3 text-[15px] transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary",
-                          !finished && (isChosen ? "bg-primary/15 ring-1 ring-primary" : "bg-white/[0.05] hover:bg-white/[0.09]"),
+                          !finished && (isChosen ? "bg-primary/15 ring-1 ring-primary" : "bg-muted hover:bg-muted/60"),
                           right && "bg-primary/15 ring-1 ring-primary",
                           wrong && "bg-destructive/15 ring-1 ring-destructive",
-                          finished && !right && !wrong && "bg-white/[0.04] text-muted-foreground",
+                          finished && !right && !wrong && "bg-muted text-muted-foreground",
                           (finished || usedAll) && "cursor-default",
                         )}
                       >
@@ -158,7 +158,7 @@ export function LessonQuiz({ lessonId, userId }: { lessonId: string; userId: str
         <div className="mt-7 flex flex-wrap items-center gap-4">
           <button
             type="button" onClick={() => void submit()} disabled={answered !== questions.length || submitting || usedAll}
-            className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-7 text-[15px] font-bold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50"
+            className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-7 text-[15px] font-bold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50"
           >
             {submitting && <Loader2 className="h-[18px] w-[18px] animate-spin motion-reduce:animate-none" aria-hidden />}
             {usedAll ? "Tentativas esgotadas" : submitting ? "Enviando" : "Enviar respostas"}

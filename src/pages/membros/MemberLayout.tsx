@@ -12,11 +12,12 @@ import { useMemberSkin } from "@/hooks/useMemberSkin";
 import { CoinPagLogo } from "@/components/CoinPagLogo";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import "@/styles/vz-conta.css";
 
 export type MemberOutletContext = { user: User; name: string };
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
-  cn("inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full px-3 text-[14.5px] font-semibold transition-colors sm:px-4", isActive ? "bg-white/10 text-foreground" : "text-muted-foreground hover:text-foreground");
+  cn("vzm-mb-nav", isActive && "is-active");
 
 export default function MemberLayout() {
   useMemberSkin();
@@ -75,16 +76,16 @@ export default function MemberLayout() {
   const ctx: MemberOutletContext = { user, name };
 
   if (isCourse) {
-    return <div className="min-h-dvh bg-background text-foreground antialiased"><Outlet context={ctx} /></div>;
+    return <div className="vzm-member min-h-dvh bg-background text-foreground antialiased"><Outlet context={ctx} /></div>;
   }
 
   return (
-    <div className="min-h-dvh bg-background text-foreground antialiased">
-      <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-background/90 backdrop-blur">
-        <div className="mx-auto flex h-16 w-full max-w-[1180px] items-center gap-2 px-4 sm:px-6 lg:px-8">
-          <Link to="/membros-area" className="mr-2 flex items-center gap-2.5" aria-label="Área de membros, início">
-            <CoinPagLogo size={30} />
-            <span className="hidden text-[16px] font-extrabold tracking-[-0.02em] sm:inline">Área de membros</span>
+    <div className="vzm-member min-h-dvh bg-background text-foreground antialiased">
+      <header className="vzm-mb-top">
+        <div className="mx-auto flex h-14 w-full max-w-[1180px] items-center gap-2 px-4 sm:px-6 lg:px-8">
+          <Link to="/membros-area" className="mr-3 flex items-center gap-2.5" aria-label="Área de membros, início">
+            <CoinPagLogo size={26} />
+            <span className="hidden text-[14px] font-semibold tracking-[-0.01em] sm:inline">Área de membros</span>
           </Link>
           <nav aria-label="Principal" className="flex items-center gap-1">
             <NavLink to="/membros-area" end className={navClass}><BookOpen className="hidden h-4 w-4 sm:block" aria-hidden /> Meus cursos</NavLink>
@@ -93,17 +94,17 @@ export default function MemberLayout() {
           <div className="ml-auto">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button type="button" aria-label="Minha conta" className="grid h-10 w-10 place-items-center rounded-full bg-white/10 text-[15px] font-extrabold text-foreground transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <button type="button" aria-label="Minha conta" className="grid h-8 w-8 place-items-center rounded-full bg-accent text-[13px] font-semibold text-accent-foreground transition-colors hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                   {name.charAt(0)}
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" collisionPadding={16} className="w-64 rounded-[16px] p-1.5">
+              <DropdownMenuContent align="end" collisionPadding={16} className="w-64 rounded-[12px] p-1.5">
                 <DropdownMenuLabel className="px-3 py-2.5">
-                  <span className="block truncate text-[15px] font-bold text-foreground">{full || name}</span>
+                  <span className="block truncate text-[14px] font-semibold text-foreground">{full || name}</span>
                   <span className="block truncate text-[13px] font-normal text-muted-foreground">{email}</span>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onSelect={() => void signOut()} className="cursor-pointer gap-2.5 rounded-[12px] px-3 py-2.5 text-[14.5px] font-semibold">
+                <DropdownMenuItem onSelect={() => void signOut()} className="cursor-pointer gap-2.5 rounded-[8px] px-3 py-2 text-[13.5px] font-medium">
                   <LogOut className="h-4 w-4" aria-hidden /> Sair da conta
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -111,7 +112,7 @@ export default function MemberLayout() {
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-[1180px] px-4 pb-20 pt-8 sm:px-6 lg:px-8 lg:pt-12">
+      <main className="mx-auto w-full max-w-[1180px] px-4 pb-20 pt-8 sm:px-6 lg:px-8 lg:pt-10">
         <Outlet context={ctx} />
       </main>
     </div>

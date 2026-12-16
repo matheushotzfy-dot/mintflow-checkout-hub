@@ -155,7 +155,8 @@ describe("peças do admin", () => {
     const [a] = mergeTiers([row({ id: "300k", value: 300_000 })]);
     expect(a.image).toBeNull();
     expect(a.label).toBe("R$ 300K");
-    expect(a.reference).toBe("VNX-300K");
+    expect(a.reference).toBe("CP-300K");
+    expect(a.metal).toBe("steel");
   });
   it("ordena por ordem e valor e marca imagem enviada", () => {
     const list = mergeTiers([row({ id: "b", value: 2_000, sort_order: 2, image_url: "https://x/y.png" }), row({ id: "a", value: 1_000, sort_order: 1 })]);

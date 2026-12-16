@@ -62,9 +62,9 @@ export function MemberExperiencePreview({ course, modules, selectedLessonId = nu
   const category = getCategoryLabel(course.category);
 
   return (
-    <div className={cn("mx-auto overflow-hidden rounded-[22px] border border-border bg-background", mobile ? "w-[300px] max-w-full" : "w-full", className)}>
+    <div className={cn("mx-auto overflow-hidden rounded-[14px] border border-border bg-background", mobile ? "w-[300px] max-w-full" : "w-full", className)}>
       <div className="flex items-center gap-2.5 border-b border-border bg-card px-3.5 py-3">
-        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-accent text-[12px] font-extrabold text-accent-foreground">{initialsOf(course.title)}</span>
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-accent text-[12px] font-semibold text-accent-foreground">{initialsOf(course.title)}</span>
         <p className="min-w-0 flex-1 truncate text-[13.5px] font-bold text-foreground">{course.title || "Sua área de membros"}</p>
       </div>
 
@@ -78,7 +78,7 @@ export function MemberExperiencePreview({ course, modules, selectedLessonId = nu
           </div>
           <div className="min-w-0">
             <p className="truncate text-[12.5px] text-muted-foreground">{selected.module.title}</p>
-            <h3 className="mt-0.5 break-words font-heading text-[18px] font-extrabold leading-tight tracking-[-0.025em] text-foreground">{selected.lesson.title || "Aula sem título"}</h3>
+            <h3 className="mt-0.5 break-words font-heading text-[18px] font-semibold leading-tight tracking-[-0.025em] text-foreground">{selected.lesson.title || "Aula sem título"}</h3>
             <div className="mt-2 flex flex-wrap gap-1.5 text-[12px] font-semibold">
               {selected.lesson.duration_minutes ? <span className="rounded-full bg-muted px-2.5 py-1 text-muted-foreground">{selected.lesson.duration_minutes} min</span> : null}
               {selected.lesson.is_free ? <span className="rounded-full bg-accent px-2.5 py-1 text-accent-foreground">Aula grátis</span> : <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-muted-foreground"><Lock className="h-3 w-3" />Só para quem comprou</span>}
@@ -106,7 +106,7 @@ export function MemberExperiencePreview({ course, modules, selectedLessonId = nu
             {cover ? <img src={cover} alt="" className="h-full w-full object-cover" /> : <span className="grid h-full w-full place-items-center"><GraduationCap className="h-10 w-10 text-primary/30" /></span>}
           </div>
           <div className="min-w-0">
-            <h3 className="break-words font-heading text-[18px] font-extrabold leading-tight tracking-[-0.025em] text-foreground">{course.title || "Sua área de membros"}</h3>
+            <h3 className="break-words font-heading text-[18px] font-semibold leading-tight tracking-[-0.025em] text-foreground">{course.title || "Sua área de membros"}</h3>
             {course.description ? <p className="mt-1 line-clamp-3 text-[13px] leading-snug text-muted-foreground">{course.description}</p> : null}
             {(category || course.productName) && (
               <div className="mt-2 flex flex-wrap gap-1.5 text-[12px] font-semibold">

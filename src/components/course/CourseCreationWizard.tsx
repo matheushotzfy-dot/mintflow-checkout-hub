@@ -549,7 +549,7 @@ export default function CourseCreationWizard({ open, onOpenChange, products, edi
                         </div>
                       )}
                       <div className="min-w-0 flex-1">
-                        <p className="break-words font-heading text-[22px] font-extrabold leading-tight tracking-[-0.03em] text-foreground">{form.title.trim()}</p>
+                        <p className="break-words font-heading text-[22px] font-semibold leading-tight tracking-[-0.03em] text-foreground">{form.title.trim()}</p>
                         {form.description.trim() && <p className="mt-1.5 break-words text-[14.5px] leading-relaxed text-muted-foreground">{form.description.trim()}</p>}
                       </div>
                     </div>

@@ -73,7 +73,7 @@ export function LessonEditor(p: LessonEditorProps) {
           aria-invalid={titleEmpty}
           placeholder="Título da aula"
           autoComplete="off"
-          className="vp-field mt-1.5 !h-14 font-heading !text-[20px] font-extrabold tracking-[-0.02em]"
+          className="vp-field mt-1.5 !h-14 font-heading !text-[20px] font-semibold tracking-[-0.02em]"
         />
         {titleEmpty && <p className="mt-1.5 text-[12.5px] text-destructive">Dê um nome à aula. Sem nome, a alteração não é salva.</p>}
       </div>

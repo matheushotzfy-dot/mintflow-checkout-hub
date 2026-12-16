@@ -43,7 +43,7 @@ export function SupportTicketList(p: SupportTicketListProps) {
           <span className="sp-ticket-icon" aria-hidden><Icon className="h-[18px] w-[18px]" /></span>
           <span className="min-w-0 flex-1">
             <span className="flex items-baseline gap-2">
-              <span className={cn('min-w-0 flex-1 truncate text-[14.5px] text-foreground', unread ? 'font-extrabold' : 'font-bold')}>{t.subject}</span>
+              <span className={cn('min-w-0 flex-1 truncate text-[14.5px] text-foreground', unread ? 'font-semibold' : 'font-medium')}>{t.subject}</span>
               <time dateTime={when} title={formatFull(when)} className={cn('shrink-0 text-[12px] tabular-nums', unread ? 'font-bold text-primary' : 'text-muted-foreground')}>{formatAgo(when)}</time>
             </span>
             <span className="mt-0.5 flex items-center gap-2">
@@ -73,7 +73,7 @@ export function SupportTicketList(p: SupportTicketListProps) {
         {p.docked && p.onHome && (
           <button type="button" className="sp-icon -ml-1.5" aria-label="Voltar para a central de ajuda" title="Central de ajuda" onClick={p.onHome}><ArrowLeft className="h-5 w-5" /></button>
         )}
-        <h2 className="min-w-0 flex-1 text-[16px] font-extrabold tracking-[-0.02em] text-foreground">
+        <h2 className="min-w-0 flex-1 text-[15px] font-semibold tracking-[-0.01em] text-foreground">
           Seus chamados{open > 0 && !p.docked && <span className="block text-[12.5px] font-semibold text-muted-foreground sm:ml-2 sm:inline sm:align-middle">{open} em aberto</span>}
         </h2>
         <button type="button" className="vp-cta !h-9 !gap-1.5 !px-3.5 !text-[13px]" onClick={p.onNew} aria-label="Abrir chamado"><Plus className="h-4 w-4" />{p.docked ? 'Novo' : 'Abrir chamado'}</button>
@@ -91,20 +91,20 @@ export function SupportTicketList(p: SupportTicketListProps) {
         ) : p.error ? (
           <div className="sp-empty">
             <RefreshCw aria-hidden className="h-6 w-6" />
-            <p className="font-bold text-foreground">Não deu para carregar os chamados</p>
+            <p className="font-medium text-foreground">Não deu para carregar os chamados</p>
             <p>Confira sua conexão. Seus chamados continuam salvos.</p>
             <button type="button" className="vp-ghost !h-10" onClick={p.onRetry}>Tentar de novo</button>
           </div>
         ) : p.tickets.length === 0 ? (
           <div className="sp-empty">
             <Inbox aria-hidden className="h-6 w-6" />
-            <p className="font-bold text-foreground">Nenhum chamado ainda</p>
+            <p className="font-medium text-foreground">Nenhum chamado ainda</p>
             <p>Quando você abrir um, a conversa com a equipe fica aqui.</p>
           </div>
         ) : found.length === 0 ? (
           <div className="sp-empty">
             <SearchX aria-hidden className="h-6 w-6" />
-            <p className="font-bold text-foreground">Nada com “{query.trim()}”</p>
+            <p className="font-medium text-foreground">Nada com “{query.trim()}”</p>
             <button type="button" className="vp-ghost !h-10" onClick={() => setQuery('')}>Limpar busca</button>
           </div>
         ) : (

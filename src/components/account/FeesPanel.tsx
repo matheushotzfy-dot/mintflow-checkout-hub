@@ -5,7 +5,7 @@ import { useProfile } from "@/hooks/useProfile";
 import { useFees } from "@/hooks/useQueryData";
 import { PixLogoMark } from "@/components/icons/PixLogoMark";
 import { StatusPill } from "@/components/seller-ui/tx";
-import { PanelHead } from "./parts";
+import { Block } from "./parts";
 import { useCardReleaseDays, useCustomFees } from "./useAccountData";
 import { useMyReserve } from "@/features/admin-reserve/useMyReserve";
 import { fmtDays, fmtPct, sellerHold, type ReserveMethod } from "@/features/admin-reserve/reserveModel";
@@ -40,44 +40,46 @@ export function FeesPanel() {
   ];
 
   return (
-    <section className="vp-sheet flex flex-col p-5 sm:p-7" aria-labelledby="account-fees">
-      <PanelHead
-        id="account-fees"
-        title="Suas taxas"
-        subtitle="O que você paga em cada venda e em cada saque, e o que fica retido."
-        aside={!loading && !failed ? <StatusPill tone={c ? "ok" : "idle"} label={c ? "Personalizadas" : "Padrão"} /> : undefined}
-      />
-
+    <Block
+      id="account-fees"
+      title="Suas taxas"
+      subtitle="O que você paga em cada venda e em cada saque, e o que fica retido."
+      aside={!loading && !failed ? <StatusPill tone={c ? "ok" : "idle"} label={c ? "Personalizadas" : "Padrão"} /> : undefined}
+    >
       {failed ? (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] bg-destructive/10 px-4 py-3.5 text-[14px] text-destructive">
+        <div role="alert" className="vzm-inline-alert">
           <span>Não conseguimos carregar suas taxas.</span>
-          <button type="button" className="vp-ghost h-9 text-[13px] text-destructive" onClick={() => { void platform.refetch(); void custom.refetch(); }}>Tentar de novo</button>
+          <button type="button" className="vp-ghost" onClick={() => { void platform.refetch(); void custom.refetch(); }}>Tentar de novo</button>
         </div>
       ) : (
-        <ul className="divide-y divide-border overflow-hidden rounded-[16px] border border-border">
-          {rows.map((r) => (
-            <li key={r.key} className="flex items-center gap-3.5 bg-card px-4 py-3.5">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground"><r.icon className="h-[18px] w-[18px]" /></span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-semibold text-foreground">{r.label}</span>
-                {r.release && !r.off && <span className="mt-0.5 block text-[13px] text-muted-foreground">{r.release}</span>}
-                {r.hold && !r.off && <span className="block text-[13px] text-muted-foreground">{r.hold}</span>}
-              </span>
-              {loading ? <span className="vp-skel block h-5 w-24" /> : r.off ? (
-                <span className="text-[14px] text-muted-foreground">Desativado na sua conta</span>
-              ) : (
-                <span className="vp-num text-right text-[15px] font-bold tabular-nums text-foreground">
-                  {r.value}{r.extra && <span className="font-medium text-muted-foreground"> + {r.extra}</span>}
-                </span>
-              )}
-            </li>
-          ))}
-        </ul>
+        <table className="vzm-rates">
+          <caption className="sr-only">Taxas da sua conta</caption>
+          <thead>
+            <tr><th scope="col">Forma</th><th scope="col">Quando cai</th><th scope="col" className="vzm-num">Taxa</th></tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.key} data-off={r.off ? "" : undefined}>
+                <th scope="row"><span className="vzm-rate-name"><r.icon aria-hidden />{r.label}</span></th>
+                <td>
+                  {r.off ? <span className="vzm-quiet">Desativado na sua conta</span> : (
+                    <>
+                      {r.release && <span className="block">{r.release}</span>}
+                      {r.hold && <span className="vzm-quiet block">{r.hold}</span>}
+                    </>
+                  )}
+                </td>
+                <td className="vzm-num">
+                  {loading ? <span className="vp-skel ml-auto block h-4 w-24" /> : r.off ? "—" : (
+                    <span className="vp-num">{r.value}{r.extra && <span className="vzm-quiet"> + {r.extra}</span>}</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
-
-      <div className="mt-auto pt-5">
-        <Link to="/financeiro/taxas" className="text-[14px] font-semibold text-primary underline-offset-2 hover:underline">Ver taxas, prazos e retenção</Link>
-      </div>
-    </section>
+      <Link to="/financeiro/taxas" className="vzm-link mt-4 inline-block">Ver taxas, prazos e retenção</Link>
+    </Block>
   );
 }

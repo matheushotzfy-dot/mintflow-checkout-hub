@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useSellerSkin } from "@/hooks/useSellerSkin";
 import { StatBand } from "@/components/seller-ui/StatBand";
 import { Notice, StepEmpty, StudioPanel } from "@/components/seller-ui/studio";
+import "@/styles/vz-conta.css";
 
 type Analytics = {
   total_lessons: number;
@@ -99,15 +100,15 @@ export default function CourseAnalytics() {
 
   if (state === "loading") {
     return (
-      <div className="vp-seller-shell vp-stage min-h-[100dvh]" aria-busy="true">
-        <div className="flex h-[72px] items-center gap-3 border-b border-border bg-background px-4 sm:px-6">
+      <div className="vzm vp-seller-shell vp-stage min-h-[100dvh]" aria-busy="true">
+        <div className="flex h-14 items-center gap-3 border-b border-border bg-background px-4 sm:px-6">
           <span className="vp-skel h-11 w-11 rounded-full" />
           <span className="vp-skel h-6 w-56 rounded-full" />
         </div>
         <div className="mx-auto max-w-[1180px] space-y-6 px-4 py-8 sm:px-6">
-          <span className="vp-skel block h-28 w-full rounded-[22px]" />
-          <span className="vp-skel block h-28 w-full rounded-[22px]" />
-          <span className="vp-skel block h-64 w-full rounded-[22px]" />
+          <span className="vp-skel block h-28 w-full rounded-[14px]" />
+          <span className="vp-skel block h-28 w-full rounded-[14px]" />
+          <span className="vp-skel block h-64 w-full rounded-[14px]" />
         </div>
         <span className="sr-only" role="status"><Loader2 className="h-4 w-4 animate-spin" />Carregando estatísticas</span>
       </div>
@@ -117,7 +118,7 @@ export default function CourseAnalytics() {
   if (state === "denied" || state === "error" || !data) {
     const denied = state === "denied";
     return (
-      <div className="vp-seller-shell vp-stage grid min-h-[100dvh] place-items-center px-4">
+      <div className="vzm vp-seller-shell vp-stage grid min-h-[100dvh] place-items-center px-4">
         <div className="w-full max-w-[460px]">
           <StepEmpty
             icon={<AlertCircle className="h-7 w-7" />}
@@ -140,12 +141,12 @@ export default function CourseAnalytics() {
   const hasActivity = started > 0;
 
   return (
-    <div className="vp-seller-shell vp-stage min-h-[100dvh]">
+    <div className="vzm vp-seller-shell vp-stage min-h-[100dvh]">
       <header className="sticky top-0 z-30 border-b border-border bg-background">
         <div className="mx-auto flex h-[72px] max-w-[1180px] items-center gap-3 px-4 sm:px-6">
           <button type="button" onClick={backToBuilder} aria-label="Voltar para o construtor" className="vp-orb shrink-0"><ArrowLeft className="h-[18px] w-[18px]" /></button>
           <div className="min-w-0 flex-1">
-            <h1 className="truncate font-heading text-[19px] font-extrabold leading-tight tracking-[-0.03em] text-foreground">{course?.title ?? "Área de membros"}</h1>
+            <h1 className="truncate font-heading text-[19px] font-semibold leading-tight tracking-[-0.03em] text-foreground">{course?.title ?? "Área de membros"}</h1>
             <p className="truncate text-[13px] text-muted-foreground">Estatísticas dos alunos</p>
           </div>
           <div className="hidden shrink-0 sm:block"><button type="button" onClick={backToBuilder} className="vp-ghost">Abrir construtor</button></div>

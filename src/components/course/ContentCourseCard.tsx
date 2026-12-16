@@ -2,7 +2,6 @@ import { memo } from "react";
 import { Check, Copy, ExternalLink, Link as LinkIcon, Pencil } from "lucide-react";
 
 import { Money } from "@/components/home/Money";
-import { StatusPill } from "@/components/seller-ui/tx";
 import { CourseActionsMenu, type CourseMenuHandlers } from "@/components/course/CourseActionsMenu";
 import { getCategoryLabel, type ContentCourse, type ContentCourseStats } from "@/components/course/contentPresentation";
 import { cn } from "@/lib/utils";
@@ -17,83 +16,75 @@ export interface ContentCourseCardProps extends CourseMenuHandlers {
   copied: boolean;
 }
 
-const orb = "grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
+const orb = "vzm-cc-icon";
 
 export const ContentCourseCard = memo(function ContentCourseCard({ course, stats, productName, students, revenue, copied, ...handlers }: ContentCourseCardProps) {
   const isLive = !!course.is_published;
   const held = !!course.admin_hold_at;
   const initial = (course.title || "?").charAt(0).toUpperCase();
   const category = getCategoryLabel(course.category);
+  const state = held ? "held" : isLive ? "live" : "draft";
 
   return (
-    <article className="vp-sheet group flex h-full flex-col overflow-hidden transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-primary/40 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
-      <button
-        type="button"
-        onClick={handlers.onOpenBuilder}
-        aria-label={`Editar o conteúdo de ${course.title}`}
-        className="relative block aspect-[16/10] w-full overflow-hidden bg-accent text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
-      >
+    <article className="vzm-cc" data-state={state}>
+      <button type="button" onClick={handlers.onOpenBuilder} aria-label={`Editar o conteúdo de ${course.title}`} className="vzm-cc-cover">
         {course.thumbnail_url ? (
-          <img src={course.thumbnail_url} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
+          <img src={course.thumbnail_url} alt="" loading="lazy" decoding="async" />
         ) : (
-          <span className="grid h-full w-full place-items-center">
-            <span aria-hidden className="font-heading text-[64px] font-extrabold leading-none tracking-[-0.05em] text-primary/35">{initial}</span>
+          <span className="vzm-cc-blank" aria-hidden>
+            <span className="vzm-cc-initial">{initial}</span>
+            <span className="vzm-cc-lines">{Array.from({ length: Math.min(Math.max(stats.modules, 1), 4) }, (_, i) => <i key={i} />)}</span>
           </span>
         )}
-        <StatusPill label={held ? "Tirada do ar" : isLive ? "Publicada" : "Rascunho"} tone={held ? "alert" : isLive ? "ok" : "idle"} className="absolute left-3.5 top-3.5 bg-card/95 shadow-sm backdrop-blur-sm" />
       </button>
 
-      <div className="flex flex-1 flex-col p-5">
-        <h3 title={course.title} className="truncate font-heading text-[19px] font-extrabold leading-tight tracking-[-0.03em] text-foreground">{course.title}</h3>
+      <div className="vzm-cc-body">
+        <div className="vzm-cc-top">
+          <span className="vzm-cc-state"><i aria-hidden />{held ? "Tirada do ar" : isLive ? "Publicada" : "Rascunho"}</span>
+          {category && <span className="vzm-cc-cat">{category}</span>}
+        </div>
+        <h3 title={course.title} className="vzm-cc-title">{course.title}</h3>
         {held ? (
-          <p className="mt-1 line-clamp-2 min-h-[2.8em] text-[13.5px] font-medium leading-snug text-destructive" title={course.admin_hold_reason ?? undefined}>
+          <p className="vzm-cc-desc" data-alert="" title={course.admin_hold_reason ?? undefined}>
             A equipe tirou do ar{course.admin_hold_reason ? `: ${course.admin_hold_reason}` : "."} Fale com o suporte para voltar a publicar.
           </p>
         ) : (
-          <p className="mt-1 line-clamp-2 min-h-[2.8em] text-[13.5px] leading-snug text-muted-foreground">{course.description || "Sem descrição."}</p>
+          <p className="vzm-cc-desc">{course.description || "Sem descrição."}</p>
         )}
 
-        <dl className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-[13.5px]">
-          <div className="flex items-baseline gap-1.5"><dt className="sr-only">Módulos</dt><dd className="font-bold tabular-nums text-foreground">{stats.modules}</dd><span className="text-muted-foreground">{stats.modules === 1 ? "módulo" : "módulos"}</span></div>
-          <div className="flex items-baseline gap-1.5"><dt className="sr-only">Aulas</dt><dd className="font-bold tabular-nums text-foreground">{stats.lessons}</dd><span className="text-muted-foreground">{stats.lessons === 1 ? "aula" : "aulas"}</span></div>
-          <div className="flex items-baseline gap-1.5"><dt className="sr-only">Alunos</dt><dd className="font-bold tabular-nums text-foreground">{students ?? "—"}</dd><span className="text-muted-foreground">{students === 1 ? "aluno" : "alunos"}</span></div>
+        <p className="vzm-cc-product" data-missing={productName ? undefined : ""}>
+          <LinkIcon aria-hidden />
+          <span className="truncate">{productName ?? "Sem produto vinculado"}</span>
+        </p>
+
+        <dl className="vzm-cc-stats">
+          <div><dt>{stats.modules === 1 ? "Módulo" : "Módulos"}</dt><dd className="vp-num">{stats.modules}</dd></div>
+          <div><dt>{stats.lessons === 1 ? "Aula" : "Aulas"}</dt><dd className="vp-num">{stats.lessons}</dd></div>
+          <div><dt>{students === 1 ? "Aluno" : "Alunos"}</dt><dd className="vp-num">{students ?? "—"}</dd></div>
         </dl>
 
-        <div className="mt-3 flex flex-wrap items-center gap-1.5">
-          {productName ? (
-            <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-accent px-2.5 py-1 text-[12.5px] font-semibold text-accent-foreground">
-              <LinkIcon className="h-3 w-3 shrink-0" />
-              <span className="truncate">{productName}</span>
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-warning/15 px-2.5 py-1 text-[12.5px] font-semibold text-warning">Sem produto vinculado</span>
-          )}
-          {category && <span className="inline-flex rounded-full bg-muted px-2.5 py-1 text-[12.5px] font-medium text-muted-foreground">{category}</span>}
+        <div className="vzm-cc-money">
+          <span>Receita do produto vinculado</span>
+          <Money value={revenue} className="vzm-cc-money-v" centsClassName="opacity-60" />
         </div>
 
-        <div className="mt-auto pt-5">
-          <div className="border-t border-border pt-4">
-            <p className="text-[12.5px] text-muted-foreground">Receita do produto vinculado</p>
-            <Money value={revenue} className="mt-1 block text-[24px] font-extrabold leading-none tracking-[-0.04em] text-foreground" centsClassName="opacity-65" />
-          </div>
-          <div className="mt-4 flex items-center gap-1">
-            <button type="button" onClick={handlers.onOpenBuilder} className="vp-cta h-10 px-4 text-[13.5px]">
-              <Pencil className="h-4 w-4" strokeWidth={2.3} />
-              Editar conteúdo
-            </button>
-            <div className="ml-auto flex items-center">
-              {isLive && (
-                <>
-                  <button type="button" onClick={handlers.onCopyLink} className={cn(orb, copied && "text-primary")} title="Copiar link da área" aria-label={copied ? "Link copiado" : "Copiar link da área"}>
-                    {copied ? <Check className="h-[18px] w-[18px]" strokeWidth={2.6} /> : <Copy className="h-[18px] w-[18px]" strokeWidth={2} />}
-                  </button>
-                  <button type="button" onClick={handlers.onOpenPreview} className={orb} title="Ver como aluno" aria-label="Ver como aluno">
-                    <ExternalLink className="h-[18px] w-[18px]" strokeWidth={2} />
-                  </button>
-                </>
-              )}
-              <CourseActionsMenu title={course.title} isLive={isLive} held={held} handlers={handlers} />
-            </div>
+        <div className="vzm-cc-foot">
+          <button type="button" onClick={handlers.onOpenBuilder} className="vp-ghost">
+            <Pencil className="h-4 w-4" />
+            Editar conteúdo
+          </button>
+          <div className="ml-auto flex items-center gap-1">
+            {isLive && (
+              <>
+                <button type="button" onClick={handlers.onCopyLink} className={cn(orb, copied && "text-primary")} title="Copiar link da área" aria-label={copied ? "Link copiado" : "Copiar link da área"}>
+                  {copied ? <Check className="h-4 w-4" strokeWidth={2.6} /> : <Copy className="h-4 w-4" />}
+                </button>
+                <button type="button" onClick={handlers.onOpenPreview} className={orb} title="Ver como aluno" aria-label="Ver como aluno">
+                  <ExternalLink className="h-4 w-4" />
+                </button>
+              </>
+            )}
+            <CourseActionsMenu title={course.title} isLive={isLive} held={held} handlers={handlers} />
           </div>
         </div>
       </div>

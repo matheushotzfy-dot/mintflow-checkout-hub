@@ -41,13 +41,11 @@ export function CourseActionsMenu({ title, isLive, held = false, handlers, trigg
       key={row.label}
       onClick={row.action}
       className={cn(
-        "group flex h-12 cursor-pointer items-center gap-3 rounded-[16px] px-2.5 text-[14.5px] font-semibold outline-none transition-colors",
+        "group flex h-9 cursor-pointer items-center gap-2.5 rounded-[8px] px-2.5 text-[13.5px] font-medium outline-none transition-colors",
         row.destructive ? "text-destructive focus:bg-destructive/10 data-[highlighted]:bg-destructive/10" : "text-foreground/85 focus:bg-muted focus:text-foreground data-[highlighted]:bg-muted",
       )}
     >
-      <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-full transition-colors", row.destructive ? "bg-destructive/10 text-destructive" : "bg-muted text-muted-foreground group-data-[highlighted]:bg-primary group-data-[highlighted]:text-primary-foreground")}>
-        <row.icon className="h-[18px] w-[18px]" strokeWidth={2} />
-      </span>
+      <row.icon className={cn("h-4 w-4 shrink-0", row.destructive ? "text-destructive" : "text-muted-foreground group-data-[highlighted]:text-foreground")} strokeWidth={2} />
       <span className="truncate">{row.label}</span>
     </DropdownMenuItem>
   );
@@ -59,7 +57,7 @@ export function CourseActionsMenu({ title, isLive, held = false, handlers, trigg
           type="button"
           onClick={(e) => e.stopPropagation()}
           aria-label={`Mais ações de ${title}`}
-          className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary", triggerClassName)}
+          className={cn("vzm-cc-icon", triggerClassName)}
         >
           <MoreHorizontal className="h-[18px] w-[18px]" strokeWidth={2.25} />
         </button>
@@ -69,11 +67,11 @@ export function CourseActionsMenu({ title, isLive, held = false, handlers, trigg
         side="bottom"
         sideOffset={6}
         collisionPadding={16}
-        className="max-h-[var(--radix-dropdown-menu-content-available-height)] w-72 overflow-y-auto rounded-[22px] border border-border bg-popover p-2 shadow-[0_24px_48px_-24px_hsl(222_47%_11%/.35)]"
+        className="max-h-[var(--radix-dropdown-menu-content-available-height)] w-64 overflow-y-auto rounded-[12px] border border-border bg-popover p-1.5"
       >
-        <div className="px-3 pb-2 pt-2">
-          <p className="truncate font-heading text-[16px] font-extrabold tracking-[-0.02em] text-foreground">{title}</p>
-          <p className="text-[13px] text-muted-foreground">{held ? "Tirada do ar pela equipe" : isLive ? "Publicada para os alunos" : "Rascunho, só você vê"}</p>
+        <div className="px-2.5 pb-1.5 pt-1.5">
+          <p className="truncate text-[13.5px] font-semibold text-foreground">{title}</p>
+          <p className="text-[12px] text-muted-foreground">{held ? "Tirada do ar pela equipe" : isLive ? "Publicada para os alunos" : "Rascunho, só você vê"}</p>
         </div>
         <DropdownMenuSeparator className="my-1 bg-border" />
         {manage.map(renderRow)}

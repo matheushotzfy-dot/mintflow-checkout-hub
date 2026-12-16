@@ -16,7 +16,7 @@ function Avatar({ name, producer, size = 40 }: { name: string; producer: boolean
     <span
       aria-hidden
       style={{ height: size, width: size }}
-      className={cn("grid shrink-0 place-items-center rounded-full text-[14px] font-extrabold", producer ? "bg-primary text-primary-foreground" : "bg-white/[0.09] text-foreground")}
+      className={cn("grid shrink-0 place-items-center rounded-full text-[14px] font-semibold", producer ? "bg-primary text-primary-foreground" : "bg-muted text-foreground")}
     >
       {initial}
     </span>
@@ -36,7 +36,7 @@ function Composer({ value, onChange, onSubmit, busy, placeholder, submitLabel, a
         autoFocus={autoFocus}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="w-full resize-y rounded-[14px] border border-white/10 bg-background px-4 py-3 text-[15px] text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+        className="w-full resize-y rounded-[10px] border border-border bg-background px-4 py-3 text-[15px] text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
       />
       <div className="mt-2.5 flex items-center justify-end gap-2">
         {value.length > MAX - 200 && <span className="mr-auto text-[13px] tabular-nums text-muted-foreground">{value.length}/{MAX}</span>}
@@ -149,7 +149,7 @@ export function LessonComments({ lessonId, currentUserId, ownerId, ownName }: { 
 
   return (
     <section aria-label="Comentários da aula" className="max-w-[760px]">
-      <div className="rounded-[16px] bg-white/[0.05] p-4 sm:p-5">
+      <div className="rounded-[14px] bg-muted p-4 sm:p-5">
         <p className="text-[15px] font-bold text-foreground">Tem uma dúvida?</p>
         <p className="mb-3 mt-0.5 text-[13.5px] text-muted-foreground">Pergunte aqui. O produtor e os outros alunos veem e podem responder.</p>
         <Composer value={content} onChange={setContent} onSubmit={() => void submit(null, content)} busy={busy && replyTo === null} placeholder="Escreva sua dúvida ou comentário" submitLabel="Publicar" />
@@ -157,11 +157,11 @@ export function LessonComments({ lessonId, currentUserId, ownerId, ownName }: { 
 
       <div className="mt-6">
         {loading ? (
-          <div className="space-y-4" aria-busy="true">{[0, 1].map((i) => <div key={i} className="h-20 animate-pulse rounded-[14px] bg-white/[0.05] motion-reduce:animate-none" />)}</div>
+          <div className="space-y-4" aria-busy="true">{[0, 1].map((i) => <div key={i} className="h-20 animate-pulse rounded-[14px] bg-muted motion-reduce:animate-none" />)}</div>
         ) : failed ? (
-          <div role="alert" className="rounded-[16px] bg-white/[0.04] px-6 py-8 text-center">
+          <div role="alert" className="rounded-[14px] bg-muted px-6 py-8 text-center">
             <p className="text-[15px] font-semibold text-foreground">Não foi possível carregar os comentários.</p>
-            <button type="button" onClick={() => void load()} className="mt-3 inline-flex h-10 items-center rounded-full bg-white/10 px-5 text-[14px] font-semibold hover:bg-white/15">Tentar de novo</button>
+            <button type="button" onClick={() => void load()} className="mt-3 inline-flex h-10 items-center rounded-[10px] bg-muted px-4 text-[13.5px] font-medium hover:bg-muted/70">Tentar de novo</button>
           </div>
         ) : roots.length === 0 ? (
           <div className="flex items-center gap-3 px-1 text-muted-foreground">
@@ -176,7 +176,7 @@ export function LessonComments({ lessonId, currentUserId, ownerId, ownName }: { 
                 <li key={c.id}>
                   <Item c={c} />
                   {(replies.length > 0 || replyTo === c.id) && (
-                    <div className="ml-5 mt-4 space-y-5 border-l border-white/[0.08] pl-5 sm:ml-5">
+                    <div className="ml-5 mt-4 space-y-5 border-l border-border pl-5 sm:ml-5">
                       {replies.map((r) => <Item key={r.id} c={r} small />)}
                       {replyTo === c.id && (
                         <Composer value={replyContent} onChange={setReplyContent} onSubmit={() => void submit(c.id, replyContent)} busy={busy} placeholder="Escreva uma resposta" submitLabel="Responder" autoFocus onCancel={() => { setReplyTo(null); setReplyContent(""); }} />
