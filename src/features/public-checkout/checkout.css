@@ -243,7 +243,7 @@ html .ck .ck-cta.ck-cta[data-done="true"] { background: var(--ck-ok); color: #ff
 .ck-method[data-checked="true"] { background: var(--ck-soft); }
 .ck-method-row { position: relative; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 16px; cursor: pointer; }
 .ck-method-row input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
-.ck-method-row:focus-within { outline: 2px solid var(--ck-ink); outline-offset: -2px; border-radius: var(--ck-r); }
+.ck-method-row:has(input:focus-visible) { outline: 2px solid var(--ck-ink); outline-offset: -2px; border-radius: var(--ck-r); }
 .ck-radio { flex: none; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--ck-line-2); background: var(--ck-card); transition: border-color 120ms; }
 .ck-method[data-checked="true"] .ck-radio { border-color: var(--ck-accent); }
 .ck-method[data-checked="true"] .ck-radio::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ck-accent); }
@@ -265,7 +265,7 @@ html .ck .ck-cta.ck-cta[data-done="true"] { background: var(--ck-ok); color: #ff
 .ck-bump { position: relative; display: block; border: 1.5px dashed var(--ck-line-2); border-radius: var(--ck-r); background: var(--ck-card); cursor: pointer; overflow: hidden; transition: border-color 140ms, background-color 140ms; }
 .ck-bump:hover { border-color: var(--ck-muted); }
 .ck-bump[data-checked="true"] { border-style: solid; border-color: var(--ck-accent); background: color-mix(in srgb, var(--ck-accent) 5%, var(--ck-card)); }
-.ck-bump:focus-within { outline: 2px solid var(--ck-ink); outline-offset: 2px; }
+.ck-bump:has(input:focus-visible) { outline: 2px solid var(--ck-ink); outline-offset: 2px; }
 .ck-bump input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
 .ck-bump-body { display: flex; align-items: flex-start; gap: 12px; padding: 14px 14px 12px; }
 .ck-bump-thumb { flex: none; width: 48px; height: 48px; border-radius: 10px; background: var(--ck-soft); overflow: hidden; display: grid; place-items: center; color: var(--ck-muted); border: 1px solid var(--ck-line); }
