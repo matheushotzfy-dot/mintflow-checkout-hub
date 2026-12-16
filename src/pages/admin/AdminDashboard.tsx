@@ -11,7 +11,7 @@ import { useReason } from "@/components/seller-ui/confirm";
 import { useIdleLogout } from "@/hooks/useIdleLogout";
 import { useMinWidth } from "@/hooks/useMinWidth";
 import {
-  Shield, LogOut, Bell, RefreshCw, PanelLeft, Search, ChevronDown, Sun, Moon, Clock, SearchX, X, AlertTriangle,
+  LogOut, Bell, RefreshCw, PanelLeft, Search, Sun, Moon, SearchX, X, AlertTriangle, Menu,
   LayoutDashboard, Wallet, UserCog, ShieldCheck, Package, Settings, ArrowDownToLine, Users, CreditCard, type LucideIcon,
 } from "lucide-react";
 
@@ -26,6 +26,8 @@ import { startOfDay, endOfDay } from "date-fns";
 import { todayInSaoPaulo } from "@/components/period/periodMeta";
 import type { AdminFinancialOverview } from "./tabs/AdminOverviewTab";
 import AdminDateBar from "./AdminDateBar";
+import { ConsoleBrand, ConsoleCrumb, ConsoleIconButton, ConsoleLink, ConsoleMe, ConsoleQueue } from "@/components/admin/ConsoleChrome";
+import "@/styles/vz-admin.css";
 /** Atalhos da barra de baixo do celular (só administrador). O resto das telas abre pelo "Menu". */
 const ADMIN_TABBAR = [
   { id: "god-mode", label: "Início", icon: LayoutDashboard },
@@ -89,11 +91,6 @@ export default function AdminDashboard() {
   useTableCards();
   // Marca o <html> enquanto o admin está aberto: os popups ficam fora da casca e pegam o mesmo desenho por aqui.
   useEffect(() => { document.documentElement.classList.add("vp-admin"); return () => document.documentElement.classList.remove("vp-admin"); }, []);
-  // Diálogos e menus saem da casca (portal); esta marca deixa o CSS do admin valer para eles também.
-  useEffect(() => {
-    document.documentElement.classList.add("vp-admin");
-    return () => document.documentElement.classList.remove("vp-admin");
-  }, []);
   const { ask: askReason, dialog: reasonDialog } = useReason();
   const [transactions, setTransactions] = useState<Tables<"transactions">[]>([]);
   const [profiles, setProfiles] = useState<Tables<"profiles">[]>([]);
@@ -121,7 +118,9 @@ export default function AdminDashboard() {
   const activeTab: TabId = resolveActiveTab(urlTab, access);
   const [syncing, setSyncing] = useState(false);
   const [lastSync, setLastSync] = useState<Date | null>(null);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  // Lista de telas ao lado do trilho (computador): pode ser recolhida; a escolha fica neste aparelho.
+  const [sideCollapsed, setSideCollapsed] = useState(() => { try { return localStorage.getItem("vzad-side") === "0"; } catch { return false; } });
+  useEffect(() => { try { localStorage.setItem("vzad-side", sideCollapsed ? "0" : "1"); } catch { /* sem armazenamento */ } }, [sideCollapsed]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [navQuery, setNavQuery] = useState("");
   const navSearchRef = useRef<HTMLInputElement>(null);
@@ -365,8 +364,6 @@ export default function AdminDashboard() {
 
   // Volume aprovado do período: vem do agregado do servidor (não é limitado como as listas abaixo).
   const periodVolume = financialOverview?.summary?.gross_volume;
-  // O menu lateral só existe como gaveta no celular; no computador a navegação fica no topo.
-  const collapsed = false;
   const drawerClosed = !mobileMenuOpen;
   const allSections = sectionsFor(access);
   const activeSection = allSections.find(sec => sec.items.some(i => i.id === activeTab)) ?? allSections[0];
@@ -378,23 +375,20 @@ export default function AdminDashboard() {
     const target = remembered && sec.items.some(i => i.id === remembered) ? remembered : sec.items[0]?.id;
     if (target) handleTabChange(target as TabId);
   };
-  const [openSectionId, setOpenSectionId] = useState<string | null>(null);
-  const activeSectionId = activeSection?.id ?? null;
-  useEffect(() => { setOpenSectionId(activeSectionId); }, [activeSectionId]);
   const searchHits = navQuery.trim() ? filteredSections.flatMap(sec => sec.items.map(i => ({ ...i, section: sec.label }))).slice(0, 8) : [];
 
   if (roleFailed) {
     return (
-      <div className="admin-frame min-h-screen flex items-center justify-center af-bg-soft px-6">
-        <div role="alert" className="flex max-w-[360px] flex-col items-center gap-3 text-center">
-          <div className="h-12 w-12 rounded-md af-accent-bg flex items-center justify-center"><Shield className="h-6 w-6" /></div>
-          <h1 className="text-[16px] font-semibold af-text">Não deu para confirmar seu acesso</h1>
-          <p className="text-[13px] af-muted">Costuma ser a conexão. Nenhuma permissão foi alterada. Tente de novo; se continuar, saia e entre outra vez.</p>
-          <div className="mt-1 flex items-center gap-2">
-            <button onClick={() => setRoleAttempt((n) => n + 1)} className="af-accent-bg flex items-center gap-2 rounded-md px-3.5 py-2 text-[13px] font-semibold">
+      <div className="vzad-wait">
+        <div role="alert" className="vzad-wait-box">
+          <CoinPagLogo size={36} />
+          <h1>Não deu para confirmar seu acesso</h1>
+          <p>Costuma ser a conexão. Nenhuma permissão foi alterada. Tente de novo; se continuar, saia e entre outra vez.</p>
+          <div className="vzad-wait-actions">
+            <button onClick={() => setRoleAttempt((n) => n + 1)} className="vzad-btn" data-kind="primary">
               <RefreshCw className="h-3.5 w-3.5" /> Tentar de novo
             </button>
-            <button onClick={handleLogout} className="af-border border rounded-md px-3.5 py-2 text-[13px] font-semibold af-text-3 hover:af-surface-2">Sair</button>
+            <button onClick={handleLogout} className="vzad-btn">Sair</button>
           </div>
         </div>
       </div>
@@ -403,225 +397,151 @@ export default function AdminDashboard() {
 
   if (loading) {
     return (
-      <div className="admin-frame min-h-screen flex items-center justify-center af-bg-soft" role="status">
-        <div className="flex flex-col items-center gap-4">
-          <div className="h-12 w-12 rounded-md af-accent-bg flex items-center justify-center">
-            <Shield className="h-6 w-6" />
-          </div>
-          <div className="flex items-center gap-2 text-[12px] af-muted font-medium">
-            <RefreshCw className="h-3.5 w-3.5 animate-spin" />
-            Carregando painel...
-          </div>
+      <div className="vzad-wait" role="status">
+        <div className="vzad-wait-box">
+          <CoinPagLogo size={36} />
+          <span className="vzad-wait-line"><RefreshCw className="h-3.5 w-3.5 animate-spin" />Carregando painel...</span>
         </div>
       </div>
     );
   }
 
   const themeButtonLabel = theme === "dark" ? "Tema claro" : "Tema escuro";
+  const pendingLabel = pendingWdCount === 1 ? "1 saque pendente" : `${pendingWdCount} saques pendentes`;
+  const SectionIcon = (id: string) => SECTION_ICONS[id] ?? LayoutDashboard;
 
   return (
-    <div className="admin-frame adm-frame h-screen flex overflow-hidden af-text">
-      {/* Mobile overlay */}
-      {mobileMenuOpen && (
-        <div className="fixed inset-0 z-[60] bg-background/80 xl:hidden" onClick={() => setMobileMenuOpen(false)} aria-hidden="true" />
-      )}
-
-      {/* ═══ SIDEBAR ═══ */}
+    <div className="admin-frame vzad-frame" data-side={sideCollapsed ? "collapsed" : "open"}>
+      {/* ═══ Celular e tablet (abaixo de 1280px): gaveta com todas as telas ═══ */}
+      {mobileMenuOpen && <div className="vzad-scrim xl:hidden" onClick={() => setMobileMenuOpen(false)} aria-hidden="true" />}
       <aside
         aria-label="Menu do painel"
         {...(drawerClosed ? ({ inert: "" } as object) : {})}
-        className={cn(
-          "fixed left-0 top-0 z-[70] h-full w-[264px] max-w-[86vw] flex flex-col shrink-0 transition-transform duration-200 af-surface af-border border-r xl:hidden",
-          mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
-        )}
+        data-open={mobileMenuOpen ? "true" : "false"}
+        className="vzad-drawer xl:hidden"
       >
-        {/* Brand */}
-        <div className="h-[64px] flex items-center px-4 gap-3 af-border border-b shrink-0">
-          <div className="ax-brand-mark">
-            <Shield className="h-[18px] w-[18px]" strokeWidth={2.25} />
-          </div>
-          {!collapsed && (
-            <div className="min-w-0 flex-1">
-              <h1 className="ax-brand-name">CoinPag</h1>
-              <p className="ax-brand-sub">{isEmployee ? "Painel da equipe" : "Painel admin"}</p>
-            </div>
-          )}
-          <button
-            ref={closeMenuRef}
-            onClick={() => setMobileMenuOpen(false)}
-            aria-label="Fechar menu"
-            className="xl:hidden ml-auto h-8 w-8 rounded-md flex items-center justify-center af-muted hover:af-surface-2 hover:af-text"
-          >
-            <X className="h-4 w-4" />
-          </button>
+        <div className="vzad-side-head">
+          <ConsoleBrand tag={isEmployee ? "equipe" : "admin"} />
+          <ConsoleIconButton ref={closeMenuRef} onClick={() => setMobileMenuOpen(false)} aria-label="Fechar menu" className="ml-auto">
+            <X />
+          </ConsoleIconButton>
         </div>
-
-        {/* Search */}
-        {!collapsed && (
-          <div className="px-3 pt-3.5 pb-2">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 af-muted-2" />
-              <input
-                ref={navSearchRef}
-                value={navQuery}
-                onChange={(e) => setNavQuery(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") { e.preventDefault(); openFirstMatch(); }
-                  if (e.key === "Escape" && navQuery) { e.stopPropagation(); setNavQuery(""); }
-                }}
-                placeholder="Buscar aba"
-                aria-label="Buscar aba do painel"
-                className="af-input w-full h-9 pl-9 pr-12 text-[13px] rounded-md focus:outline-none"
-              />
-              <kbd className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded border af-border px-1.5 py-px text-[11px] font-semibold af-muted pointer-events-none max-lg:hidden">⌘K</kbd>
-            </div>
-          </div>
-        )}
-
-        {/* Navigation */}
-        <nav aria-label="Abas do painel" className="flex-1 overflow-y-auto py-3 px-2.5 scrollbar-thin">
-          {filteredSections.length === 0 && !collapsed && (
-            <div className="flex flex-col items-center gap-2 py-10 px-3 text-center">
-              <SearchX className="h-5 w-5 af-muted-2" />
-              <p className="text-[12px] af-muted">Nenhuma aba encontrada para "{navQuery}".</p>
-              <button onClick={() => setNavQuery("")} className="text-[11.5px] font-semibold af-text underline underline-offset-2">
-                Limpar busca
-              </button>
+        <div className="vzad-drawer-search">
+          <Search aria-hidden />
+          <input
+            ref={navSearchRef}
+            value={navQuery}
+            onChange={(e) => setNavQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") { e.preventDefault(); openFirstMatch(); }
+              if (e.key === "Escape" && navQuery) { e.stopPropagation(); setNavQuery(""); }
+            }}
+            placeholder="Buscar tela"
+            aria-label="Buscar aba do painel"
+          />
+        </div>
+        <nav aria-label="Abas do painel" className="vzad-side-nav">
+          {filteredSections.length === 0 && (
+            <div className="flex flex-col items-center gap-2 px-3 py-10 text-center">
+              <SearchX className="h-5 w-5 text-muted-foreground" />
+              <p className="text-[13px] text-muted-foreground">Nenhuma tela encontrada para "{navQuery}".</p>
+              <button onClick={() => setNavQuery("")} className="text-[12.5px] font-semibold text-primary underline-offset-2 hover:underline">Limpar busca</button>
             </div>
           )}
-          {filteredSections.map(section => (
+          {filteredSections.map((section) => (
             <div key={section.id}>
-              {!collapsed && (
-                <p className="ax-side-label">{section.label}</p>
-              )}
-              {collapsed && <div className="h-px af-border border-t mx-2 mb-1.5" />}
-              <div className="space-y-0.5">
-                {section.items.map((item) => {
-                  const isActive = activeTab === item.id;
-                  const hasBadge = item.id === "withdrawals" && pendingWdCount > 0;
-                  return (
-                    <button
-                      key={item.id}
-                      onClick={() => { handleTabChange(item.id); setMobileMenuOpen(false); }}
-                      title={collapsed ? item.label : undefined}
-                      aria-label={collapsed ? item.label : undefined}
-                      aria-current={isActive ? "page" : undefined}
-                      data-active={isActive ? "true" : "false"}
-                      data-collapsed={collapsed ? "true" : "false"}
-                      className="admin-nav-item ax-nav-item"
-                    >
-                      <item.icon strokeWidth={2} />
-                      {!collapsed && <span className="truncate">{item.label}</span>}
-                      {hasBadge && (
-                        <span
-                          aria-label={(pendingWdCount === 1 ? "1 saque pendente" : `${pendingWdCount} saques pendentes`)}
-                          className={cn(
-                            "h-4 min-w-[16px] px-1 rounded-full bg-destructive text-destructive-foreground text-[9px] font-bold flex items-center justify-center",
-                            collapsed ? "absolute -top-0.5 -right-0.5 h-3.5 min-w-[14px]" : "ml-auto"
-                          )}
-                        >
-                          {pendingWdCount}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
+              <p className="vzad-group">{section.label}</p>
+              <ul className="vzad-side-list">
+                {section.items.map((item) => (
+                  <li key={item.id}>
+                    <ConsoleLink icon={item.icon} label={item.label} active={activeTab === item.id}
+                      count={item.id === "withdrawals" ? pendingWdCount : undefined} countLabel={pendingLabel}
+                      onClick={() => { handleTabChange(item.id); setMobileMenuOpen(false); }} />
+                  </li>
+                ))}
+              </ul>
             </div>
           ))}
         </nav>
-
-        {/* Sidebar footer */}
-        <div className="af-border border-t p-2 space-y-0.5 shrink-0">
-          <button
-            onClick={toggleTheme}
-            className="ax-side-foot flex sm:hidden"
-          >
-            {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            <span>{themeButtonLabel}</span>
+        <div className="vzad-drawer-foot">
+          <button onClick={toggleTheme} className="vzad-link sm:!hidden">
+            {theme === "dark" ? <Sun strokeWidth={1.9} /> : <Moon strokeWidth={1.9} />}<span className="vzad-link-label">{themeButtonLabel}</span>
           </button>
-          <button
-            onClick={handleLogout}
-            aria-label="Sair do painel"
-            title={collapsed ? "Sair" : undefined}
-            className="ax-side-foot flex"
-          >
-            <LogOut className="h-4 w-4" />
-            {!collapsed && <span>Sair</span>}
+          <button onClick={handleLogout} aria-label="Sair do painel" className="vzad-link">
+            <LogOut strokeWidth={1.9} /><span className="vzad-link-label">Sair</span>
           </button>
         </div>
       </aside>
 
-      {/* ═══ Menu lateral do computador: o mesmo desenho do painel do seller ═══ */}
-      <div className="vp-seller-shell adm-rail hidden xl:flex">
-        <div className="flex h-[84px] shrink-0 items-center gap-3 pl-5 pr-4">
-          <CoinPagLogo size={36} />
-          <span className="font-heading text-[21px] font-extrabold tracking-[-0.04em] text-foreground">coin<span className="text-primary">pag</span></span>
-          <span className="adm-rail-tag">{isEmployee ? "equipe" : "admin"}</span>
-        </div>
-        <nav className="flex-1 overflow-y-auto px-3.5 pb-4 [scrollbar-width:none]" aria-label="Seções do painel">
-          <ul className="space-y-1">
-            {allSections.map(sec => {
+      {/* ═══ Computador: trilho de seções + lista de telas da seção ═══ */}
+      <div className="vzad-rail hidden xl:flex">
+        <div className="vzad-rail-brand"><CoinPagLogo size={30} /></div>
+        <nav aria-label="Seções do painel" className="w-full">
+          <ul className="vzad-rail-list">
+            {allSections.map((sec) => {
+              const Icon = SectionIcon(sec.id);
               const active = sec.id === activeSection?.id;
-              const expanded = openSectionId === sec.id;
-              const SecIcon = SECTION_ICONS[sec.id] ?? LayoutDashboard;
-              const badge = sec.items.some(i => i.id === "withdrawals") && pendingWdCount > 0;
+              const badge = sec.items.some((i) => i.id === "withdrawals") && pendingWdCount > 0;
               return (
                 <li key={sec.id}>
-                  <button type="button" data-active={active} aria-expanded={expanded} aria-controls={`adm-nav-${sec.id}`} className="vp-nav w-full text-left"
-                    onClick={() => { if (active) setOpenSectionId(expanded ? null : sec.id); else { setOpenSectionId(sec.id); openSection(sec.id); } }}>
-                    <span className="vp-nav-chip relative"><SecIcon className="h-[18px] w-[18px]" strokeWidth={2.1} />{badge && !expanded && <span aria-hidden className="adm-rail-dot" />}</span>
-                    <span className="flex-1 truncate">{sec.label}</span>
-                    <ChevronDown aria-hidden className={cn("h-4 w-4 -rotate-90 opacity-40 transition-transform duration-200", expanded && "rotate-0 opacity-70")} />
+                  <button type="button" data-active={active ? "true" : "false"} aria-current={active ? "true" : undefined}
+                    title={sec.label} onClick={() => { if (active) setSideCollapsed((v) => !v); else { setSideCollapsed(false); openSection(sec.id); } }}
+                    className="vzad-rail-btn">
+                    <Icon strokeWidth={1.9} />
+                    <span>{sec.label}</span>
+                    {badge && !active && <i aria-hidden className="vzad-rail-dot" />}
                   </button>
-                  {expanded && (
-                    <ul id={`adm-nav-${sec.id}`} className="mb-2 ml-[23px] mt-1 space-y-0.5 border-l-2 border-border pl-4">
-                      {sec.items.map(item => {
-                        const current = item.id === activeTab;
-                        const hasBadge = item.id === "withdrawals" && pendingWdCount > 0;
-                        return (
-                          <li key={item.id} className="relative">
-                            <span aria-hidden className={cn("absolute left-[-21px] top-1/2 h-[7px] w-[7px] -translate-y-1/2 rounded-full ring-4 ring-card transition-colors", current ? "bg-primary" : "bg-border")} />
-                            <button type="button" onClick={() => handleTabChange(item.id)} aria-current={current ? "page" : undefined}
-                              className={cn("adm-rail-link", current ? "font-bold text-foreground" : "font-medium text-muted-foreground hover:text-foreground")}>
-                              <span className="truncate">{item.label}</span>
-                              {hasBadge && <span className="adm-rail-count" aria-label={pendingWdCount === 1 ? "1 saque pendente" : `${pendingWdCount} saques pendentes`}>{pendingWdCount}</span>}
-                            </button>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
                 </li>
               );
             })}
           </ul>
         </nav>
-        {isAdmin && pendingWdCount > 0 && (
-          <div className="shrink-0 p-3.5 pt-0 [@media(max-height:820px)]:hidden">
-            <button type="button" onClick={() => handleTabChange("withdrawals")} className="vp-promo group block w-full p-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card">
-              <p className="font-heading text-[18px] font-extrabold leading-[1.15] tracking-[-0.03em]">{pendingWdCount === 1 ? "1 saque esperando." : `${pendingWdCount} saques esperando.`}</p>
-              <p className="mt-1.5 text-[13px] leading-snug text-white/80">Pedidos de saque na fila de revisão.</p>
-              <span className="mt-4 inline-flex h-9 items-center rounded-full bg-white px-4 text-[13px] font-bold text-[hsl(157_100%_21%)] transition-transform group-hover:-translate-y-0.5">Revisar saques</span>
-            </button>
-          </div>
-        )}
+        <div className="vzad-rail-foot">
+          <ConsoleIconButton onClick={() => setSideCollapsed((v) => !v)} aria-label={sideCollapsed ? "Mostrar lista de telas" : "Recolher lista de telas"} title={sideCollapsed ? "Mostrar lista de telas" : "Recolher lista de telas"}>
+            <PanelLeft />
+          </ConsoleIconButton>
+        </div>
       </div>
 
-      {/* ═══ MAIN AREA ═══ */}
-      <div className="flex-1 flex flex-col min-w-0">
-        {/* Barra do topo, no mesmo desenho do painel do seller: busca, período e botões redondos. */}
-        <header className="vp-seller-shell adm-top">
+      {activeSection && (
+        <div className="vzad-side hidden xl:flex">
+          <div className="vzad-side-head">
+            <p className="vzad-side-title">{activeSection.label}</p>
+            <span className="vzad-side-meta vzad-mono">{activeSection.items.length} telas</span>
+          </div>
+          <nav aria-label={`Telas de ${activeSection.label}`} className="vzad-side-nav">
+            <ul className="vzad-side-list">
+              {activeSection.items.map((item) => (
+                <li key={item.id}>
+                  <ConsoleLink icon={item.icon} label={item.label} active={activeTab === item.id}
+                    count={item.id === "withdrawals" ? pendingWdCount : undefined} countLabel={pendingLabel}
+                    onClick={() => handleTabChange(item.id)} />
+                </li>
+              ))}
+            </ul>
+          </nav>
+          {isAdmin && pendingWdCount > 0 && activeTab !== "withdrawals" && (
+            <div className="[@media(max-height:720px)]:hidden">
+              <ConsoleQueue label="Saques em revisão" value={String(pendingWdCount)} action="Revisar saques" onClick={() => handleTabChange("withdrawals")} />
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ═══ Coluna principal ═══ */}
+      <div className="vzad-col">
+        <header className="vzad-top">
           {/* Com a barra de baixo (administrador), o menu abre por lá; o botão do topo fica só para quem não tem a barra. */}
           {!isAdmin && (
-            <button ref={openMenuRef} onClick={() => setMobileMenuOpen(true)} aria-label="Abrir menu" aria-expanded={mobileMenuOpen} className="vp-orb !h-[42px] !w-[42px] xl:!hidden">
-              <PanelLeft className="h-[18px] w-[18px]" />
-            </button>
+            <ConsoleIconButton ref={openMenuRef} onClick={() => setMobileMenuOpen(true)} aria-label="Abrir menu" aria-expanded={mobileMenuOpen} className="xl:!hidden">
+              <PanelLeft />
+            </ConsoleIconButton>
           )}
-          <h2 className="adm-top-title xl:hidden">{activeTabLabel}</h2>
+          <span className="xl:hidden"><CoinPagLogo size={26} /></span>
+          <ConsoleCrumb as="h2" section={activeSectionLabel} page={activeTabLabel} />
 
-          <div className="adm-search hidden xl:block">
-            <Search className="adm-search-icon h-[17px] w-[17px]" />
+          <div className="vzad-search hidden xl:block">
+            <Search className="vzad-search-icon" aria-hidden />
             <input
               ref={topSearchRef}
               value={navQuery}
@@ -632,73 +552,65 @@ export default function AdminDashboard() {
                 if (e.key === "Enter") { e.preventDefault(); openFirstMatch(); }
                 if (e.key === "Escape") { e.stopPropagation(); setNavQuery(""); (e.target as HTMLInputElement).blur(); }
               }}
-              placeholder="Buscar tela do admin"
+              placeholder="Ir para uma tela"
               aria-label="Buscar tela do painel"
-              role="combobox" aria-expanded={topSearchOpen && navQuery.trim().length > 0} aria-controls="adm-search-list"
-              className="adm-search-input"
+              role="combobox" aria-expanded={topSearchOpen && navQuery.trim().length > 0} aria-controls="vzad-search-list"
+              className="vzad-search-input"
             />
-            <kbd className="adm-search-kbd">Ctrl K</kbd>
+            <kbd className="vzad-kbd">Ctrl K</kbd>
             {topSearchOpen && navQuery.trim() && (
-              <div id="adm-search-list" role="listbox" className="adm-search-list">
+              <div id="vzad-search-list" role="listbox" className="vzad-search-list">
                 {searchHits.length === 0 ? (
-                  <p className="adm-search-empty">Nenhuma tela com "{navQuery}".</p>
+                  <p className="vzad-search-empty">Nenhuma tela com "{navQuery}".</p>
                 ) : searchHits.map((hit, idx) => (
                   <button key={hit.id} type="button" role="option" aria-selected={idx === 0} data-first={idx === 0 ? "true" : undefined}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => { handleTabChange(hit.id as TabId); setNavQuery(""); setTopSearchOpen(false); topSearchRef.current?.blur(); }}
-                    className="adm-search-hit">
-                    <hit.icon className="h-4 w-4" /><span>{hit.label}</span><small>{hit.section}</small>
+                    className="vzad-hit">
+                    <hit.icon /><span>{hit.label}</span><small>{hit.section}</small>
                   </button>
                 ))}
               </div>
             )}
           </div>
 
-          <div className="ml-auto flex items-center gap-2.5">
+          <div className="vzad-top-right">
             {isEmployee && <span className="ax-tag" data-tone="warning">Equipe</span>}
             {loadError ? (
-              <span className="adm-sync hidden text-destructive 2xl:flex"><AlertTriangle className="h-3.5 w-3.5" />Falha ao atualizar</span>
+              <span className="vzad-sync" data-state="error"><i aria-hidden />Falha ao atualizar</span>
             ) : lastSync ? (
-              <span className="adm-sync hidden 2xl:flex" title="Atualiza automaticamente a cada 60s"><Clock className="h-3.5 w-3.5" />Atualizado às {lastSync.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</span>
+              <span className="vzad-sync" title="Atualiza automaticamente a cada 60s"><i aria-hidden />Atualizado às {lastSync.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</span>
             ) : null}
-            {PERIOD_TABS.has(activeTab) && <div className="adm-period"><AdminDateBar range={dateRange} onChange={setDateRange} compact={!roomyTop} /></div>}
-            <button onClick={loadData} disabled={syncing} aria-label="Atualizar dados" className="vp-orb !h-[42px] !w-[42px] xl:!h-[46px] xl:!w-[46px]"
+            {PERIOD_TABS.has(activeTab) && <div className="vzad-period"><AdminDateBar range={dateRange} onChange={setDateRange} compact={!roomyTop} /></div>}
+            <span className="vzad-divider max-sm:hidden" aria-hidden />
+            <ConsoleIconButton onClick={loadData} disabled={syncing} aria-label="Atualizar dados"
               title={lastSync ? `Atualizar agora. Última atualização às ${lastSync.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}; o painel atualiza sozinho a cada minuto.` : "Atualizar agora"}>
-              <RefreshCw className={cn("h-[18px] w-[18px]", syncing && "animate-spin")} />
-            </button>
-            <button onClick={toggleTheme} aria-label={themeButtonLabel} title={themeButtonLabel} className="vp-orb !hidden !h-[46px] !w-[46px] sm:!grid">
-              {theme === "dark" ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
-            </button>
-            <button
+              <RefreshCw className={cn(syncing && "animate-spin")} />
+            </ConsoleIconButton>
+            <ConsoleIconButton onClick={toggleTheme} aria-label={themeButtonLabel} title={themeButtonLabel} className="max-sm:!hidden">
+              {theme === "dark" ? <Sun /> : <Moon />}
+            </ConsoleIconButton>
+            <ConsoleIconButton
               onClick={() => handleTabChange(pendingWdCount > 0 && isAdmin ? "withdrawals" : isAdmin ? "notifications" : "god-mode")}
-              aria-label={pendingWdCount > 0 ? `${pendingWdCount === 1 ? "1 saque pendente" : `${pendingWdCount} saques pendentes`}. Abrir Saques` : "Abrir Notificações"}
-              title={pendingWdCount > 0 ? (pendingWdCount === 1 ? "1 saque pendente" : `${pendingWdCount} saques pendentes`) : "Notificações"}
-              className="vp-orb !h-[42px] !w-[42px] xl:!h-[46px] xl:!w-[46px]"
+              aria-label={pendingWdCount > 0 ? `${pendingLabel}. Abrir Saques` : "Abrir Notificações"}
+              title={pendingWdCount > 0 ? pendingLabel : "Notificações"}
+              badge={pendingWdCount > 0 ? (pendingWdCount > 9 ? "9+" : pendingWdCount) : undefined}
             >
-              <Bell className="h-[18px] w-[18px]" />
-              {pendingWdCount > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-primary px-1 text-[10px] font-bold leading-none text-primary-foreground ring-2 ring-background">{pendingWdCount > 9 ? "9+" : pendingWdCount}</span>
-              )}
-            </button>
-            <div className="adm-me hidden xl:flex">
-              <span className="adm-me-avatar"><Shield className="h-[18px] w-[18px]" strokeWidth={2.2} /></span>
-              <span className="leading-tight">
-                <span className="block text-[14px] font-bold text-foreground">{isEmployee ? "Equipe" : "Administrador"}</span>
-                <span className="vp-green-ink block text-[12px] font-medium">Painel admin</span>
-              </span>
-            </div>
-            <button onClick={handleLogout} aria-label="Sair do painel" title="Sair" className="vp-orb !hidden !h-[46px] !w-[46px] xl:!grid">
-              <LogOut className="h-[18px] w-[18px]" />
-            </button>
+              <Bell />
+            </ConsoleIconButton>
+            <ConsoleMe title={isEmployee ? "Equipe" : "Administrador"} subtitle="Painel admin" />
+            <ConsoleIconButton onClick={handleLogout} aria-label="Sair do painel" title="Sair" className="!hidden xl:!grid">
+              <LogOut />
+            </ConsoleIconButton>
           </div>
         </header>
 
-        {/* Main content */}
-        <main className="flex-1 overflow-y-auto af-bg-soft scrollbar-thin admin-shell" data-admin-content>
-          <div className="px-4 pb-8 pt-2 sm:px-6 xl:px-8 xl:pt-1 admin-fluid" key={activeTab}>
-            <div className="mx-auto max-w-[1480px]">
+        {/* Conteúdo */}
+        <main className="admin-shell vzad-main scrollbar-thin" data-admin-content>
+          <div className="vzad-page admin-fluid" key={activeTab}>
+            <div className="vzad-page-inner">
               {loadError && (
-                <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                <div role="alert" className="vzad-alert">
                   <span className="flex min-w-0 items-start gap-2">
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                     <span>
@@ -707,20 +619,14 @@ export default function AdminDashboard() {
                         : "Não foi possível carregar os dados do painel (vendas, sellers, produtos e saques do período). Os números abaixo ainda não foram carregados."}
                     </span>
                   </span>
-                  <button
-                    onClick={loadData}
-                    disabled={syncing}
-                    className="shrink-0 rounded-md border border-destructive/40 bg-background px-3 py-1.5 text-[12.5px] font-semibold text-foreground hover:bg-muted disabled:opacity-60"
-                  >
-                    Tentar de novo
-                  </button>
+                  <button onClick={loadData} disabled={syncing} className="shrink-0 disabled:opacity-60">Tentar de novo</button>
                 </div>
               )}
-              <Suspense fallback={<div className="min-h-[320px] animate-pulse rounded-2xl border border-border/50 bg-card/40" aria-label="Carregando área administrativa" />}>
+              <Suspense fallback={<div className="min-h-[320px] rounded-[14px] border border-border bg-card/40" aria-label="Carregando área administrativa" />}>
               {activeTab === "god-mode" && (
                 <>
                 {dataCapHit.length > 0 && (
-                  <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-warning">
+                  <div className="vzad-alert" data-tone="warning">
                     <span>
                       Mostrando os {dataCapHit.map(c => `${c.count} ${c.field} mais recentes`).join(", ")} — pode haver mais dados no período selecionado.
                     </span>
@@ -814,25 +720,23 @@ export default function AdminDashboard() {
           </div>
         </main>
 
-        {/* Barra de baixo no celular e no tablet (abaixo de 1280px), como no painel do seller: as quatro telas do dia a dia e o menu com o resto. */}
+        {/* Barra de baixo no celular e no tablet (abaixo de 1280px): as quatro telas do dia a dia e o menu com o resto. */}
         {isAdmin && (
-          <nav aria-label="Atalhos do painel" className="adm-tabbar xl:hidden">
+          <nav aria-label="Atalhos do painel" className="vzad-tabbar xl:hidden">
             {ADMIN_TABBAR.map((item) => {
               const active = activeTab === item.id;
               const badge = item.id === "withdrawals" && pendingWdCount > 0;
               return (
-                <button key={item.id} type="button" onClick={() => handleTabChange(item.id as TabId)} aria-current={active ? "page" : undefined} data-active={active ? "true" : undefined} className="adm-tabbar-item">
-                  <span className="adm-tabbar-icon">
-                    <item.icon className="h-[19px] w-[19px]" strokeWidth={active ? 2.5 : 2} />
-                    {badge && <span className="adm-tabbar-count" aria-label={pendingWdCount === 1 ? "1 saque pendente" : `${pendingWdCount} saques pendentes`}>{pendingWdCount > 99 ? "99+" : pendingWdCount}</span>}
-                  </span>
-                  <span className="adm-tabbar-label">{item.label}</span>
+                <button key={item.id} type="button" onClick={() => handleTabChange(item.id as TabId)} aria-current={active ? "page" : undefined} data-active={active ? "true" : undefined} className="vzad-tab">
+                  <item.icon strokeWidth={active ? 2.2 : 1.9} />
+                  {badge && <span className="vzad-ib-badge" aria-label={pendingLabel}>{pendingWdCount > 99 ? "99+" : pendingWdCount}</span>}
+                  <span className="vzad-tab-label">{item.label}</span>
                 </button>
               );
             })}
-            <button ref={openMenuRef} type="button" onClick={() => setMobileMenuOpen(true)} aria-label="Abrir o menu com todas as telas" aria-expanded={mobileMenuOpen} data-active={!ADMIN_TABBAR.some((i) => i.id === activeTab) ? "true" : undefined} className="adm-tabbar-item">
-              <span className="adm-tabbar-icon"><PanelLeft className="h-[19px] w-[19px]" /></span>
-              <span className="adm-tabbar-label">Menu</span>
+            <button ref={openMenuRef} type="button" onClick={() => setMobileMenuOpen(true)} aria-label="Abrir o menu com todas as telas" aria-expanded={mobileMenuOpen} data-active={!ADMIN_TABBAR.some((i) => i.id === activeTab) ? "true" : undefined} className="vzad-tab">
+              <Menu strokeWidth={1.9} />
+              <span className="vzad-tab-label">Menu</span>
             </button>
           </nav>
         )}

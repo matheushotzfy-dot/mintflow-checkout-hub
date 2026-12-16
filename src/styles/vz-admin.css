@@ -1,0 +1,510 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   CoinPag: console de operação (painel admin, painel da equipe e área do sócio).
+   Prefixo `vzad-`. Importado por AdminDashboard, StaffPanel e PartnerPanel.
+
+   Por que os seletores são longos: o `index.css` (que esta frente não edita) tem várias camadas antigas do admin
+   (`.admin-shell …`, `.adm-frame …`, `html.vp-admin …`), muitas com `!important`. Tudo aqui começa com
+   `html.vp-admin` (a classe só existe com um desses painéis aberto) e, dentro da casca, com `.vzad-frame`,
+   para vencer essas camadas sem tocar nelas e sem vazar para o painel do seller.
+
+   Forma: painéis 14px, botões e campos 10px, etiquetas 6px. Sem pílula fora de avatar e ponto de status.
+   Cor: violeta (`--primary`) = ação e item ativo; ciano (`--vz-cyan`) = Pix/API/ao vivo; verde (`--success`) = pago.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. Tokens ─────────────────────────────────────────────────────────────
+   As camadas antigas redefinem as cores dentro de `[data-admin-content]` (azul-marinho no escuro) e trocam o
+   verde de sucesso por violeta. Aqui o conteúdo volta para a identidade final (mesmos valores do bloco
+   "COINPAG: identidade final" do index.css) e o kit `--as-*` passa a ler esses tokens. */
+html.vp-admin:not(.dark) .admin-frame [data-admin-content][data-admin-content],
+html.vp-admin:not(.dark) .vzad-frame.vzad-frame {
+  --background: 240 25% 98%; --foreground: 240 30% 8%;
+  --card: 0 0% 100%; --card-foreground: 240 30% 8%;
+  --popover: 0 0% 100%; --popover-foreground: 240 30% 8%;
+  --muted: 240 18% 95.5%; --muted-foreground: 240 8% 40%;
+  --accent: 252 100% 96.5%; --accent-foreground: 252 72% 46%;
+  --secondary: 240 18% 95%; --secondary-foreground: 240 30% 8%;
+  --border: 240 16% 90.5%; --input: 240 14% 86%;
+  --primary: 252 80% 56%; --primary-foreground: 0 0% 100%; --ring: 252 80% 56%;
+  --success: 158 80% 28%; --warning: 30 100% 34%; --info: 196 90% 32%; --destructive: 0 72% 46%;
+  --vz-cyan: 191 90% 36%;
+}
+html.vp-admin.dark .admin-frame [data-admin-content][data-admin-content],
+html.vp-admin.dark .vzad-frame.vzad-frame {
+  --background: 240 26% 5.5%; --foreground: 240 20% 96%;
+  --card: 240 20% 8.5%; --card-foreground: 240 20% 96%;
+  --popover: 240 20% 9.5%; --popover-foreground: 240 20% 96%;
+  --muted: 240 15% 12.5%; --muted-foreground: 240 9% 64%;
+  --accent: 252 45% 17%; --accent-foreground: 252 100% 82%;
+  --secondary: 240 15% 13%; --secondary-foreground: 240 20% 96%;
+  --border: 240 13% 15.5%; --input: 240 13% 19%;
+  --primary: 252 100% 68%; --primary-foreground: 0 0% 100%; --ring: 252 100% 68%;
+  --success: 158 64% 52%; --warning: 38 95% 60%; --info: 191 100% 64%; --destructive: 0 84% 68%;
+  --vz-cyan: 191 100% 62%;
+}
+html.vp-admin .admin-frame.admin-frame, html.vp-admin .admin-frame .admin-shell.admin-shell,
+html.vp-admin [role="dialog"][role], html.vp-admin [role="alertdialog"][role] {
+  --as-bg: hsl(var(--background)); --as-bg-soft: hsl(var(--background));
+  --as-surface: hsl(var(--card)); --as-surface-2: hsl(var(--muted)); --as-elev: hsl(var(--popover));
+  --as-border: hsl(var(--border)); --as-border-soft: hsl(var(--border) / .7); --as-border-strong: hsl(var(--input));
+  --as-text: hsl(var(--foreground)); --as-text-2: hsl(var(--foreground) / .88); --as-text-3: hsl(var(--foreground) / .74);
+  --as-muted: hsl(var(--muted-foreground)); --as-muted-2: hsl(var(--muted-foreground) / .78);
+  --as-accent: hsl(var(--primary)); --as-accent-hover: hsl(var(--primary) / .9); --as-accent-soft: hsl(var(--primary) / .13);
+  --as-on-accent: hsl(var(--primary-foreground)); --as-rail: hsl(var(--primary));
+  --as-success: hsl(var(--success)); --as-success-bg: hsl(var(--success) / .13);
+  --as-warning: hsl(var(--warning)); --as-warning-bg: hsl(var(--warning) / .13);
+  --as-danger: hsl(var(--destructive)); --as-danger-bg: hsl(var(--destructive) / .12);
+  --as-info: hsl(var(--info)); --as-info-bg: hsl(var(--info) / .12);
+  --as-radius: 14px; --as-ring: 0 0 0 3px hsl(var(--primary) / .22);
+}
+/* Popups (portal fora da casca): verde volta a ser "pago", não violeta. */
+html.vp-admin:not(.dark) :is([role="dialog"], [role="alertdialog"])[role] { --success: 158 80% 28%; --warning: 30 100% 34%; --info: 196 90% 32%; --destructive: 0 72% 46%; }
+html.vp-admin.dark :is([role="dialog"], [role="alertdialog"])[role] { --success: 158 64% 52%; --warning: 38 95% 60%; --info: 191 100% 64%; --destructive: 0 84% 68%; }
+
+/* ── 2. Casca ─────────────────────────────────────────────────────────────── */
+html.vp-admin .vzad-frame {
+  display: flex; height: 100dvh; overflow: hidden;
+  background: hsl(var(--background)); color: hsl(var(--foreground));
+  font-family: 'Geist', system-ui, sans-serif;
+}
+html.vp-admin .vzad-frame :is(h1, h2, h3, h4, p, span, b, small) { font-family: inherit; }
+.vzad-mono, html.vp-admin .vzad-frame .vzad-mono { font-family: 'Geist Mono', ui-monospace, monospace !important; }
+
+/* Trilho de seções (só admin, a partir de 1280px). */
+.vzad-rail { flex: none; flex-direction: column; align-items: center; width: 76px; height: 100%; padding: 12px 0 12px; border-right: 1px solid hsl(var(--border)); background: hsl(var(--background)); }
+.vzad-rail-brand { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 14px; }
+.vzad-rail-list { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; margin: 0; padding: 0; list-style: none; }
+.vzad-rail-list li { width: 100%; display: flex; justify-content: center; }
+html.vp-admin .vzad-frame button.vzad-rail-btn {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  width: 66px; height: 54px; padding: 0; border: 0 !important; border-radius: 10px !important; background: transparent;
+  color: hsl(var(--muted-foreground)); font-size: 10.5px !important; font-weight: 500 !important; letter-spacing: -.005em; line-height: 1;
+  transition: background-color .14s ease, color .14s ease;
+}
+html.vp-admin .vzad-frame button.vzad-rail-btn:hover { background: hsl(var(--muted)); color: hsl(var(--foreground)); }
+html.vp-admin .vzad-frame button.vzad-rail-btn[data-active="true"] { background: hsl(var(--muted)); color: hsl(var(--foreground)); }
+html.vp-admin .vzad-frame button.vzad-rail-btn[data-active="true"]::before { content: ""; position: absolute; left: -5px; top: 15px; bottom: 15px; width: 2px; border-radius: 2px; background: hsl(var(--primary)); }
+html.vp-admin .vzad-frame button.vzad-rail-btn[data-active="true"] svg { color: hsl(var(--primary)); }
+.vzad-rail-btn svg { width: 19px; height: 19px; }
+.vzad-rail-dot { position: absolute; top: 8px; right: 12px; width: 7px; height: 7px; border-radius: 999px; background: hsl(var(--primary)); box-shadow: 0 0 0 2px hsl(var(--background)) !important; }
+.vzad-rail-foot { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: auto; }
+
+/* Lista de telas (admin: telas da seção; equipe e sócio: as seções). */
+.vzad-side { flex: none; flex-direction: column; width: 236px; height: 100%; border-right: 1px solid hsl(var(--border)); background: color-mix(in srgb, hsl(var(--card)) 45%, hsl(var(--background))); }
+.vzad-side-head { display: flex; align-items: center; gap: 10px; flex: none; height: 56px; padding: 0 12px 0 16px; border-bottom: 1px solid hsl(var(--border)); }
+.vzad-side-title { min-width: 0; flex: 1; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px !important; font-weight: 600 !important; letter-spacing: -.01em; color: hsl(var(--foreground)); }
+.vzad-side-meta { font-size: 11px; color: hsl(var(--muted-foreground)); }
+.vzad-side-nav { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 10px 16px; scrollbar-width: none; }
+.vzad-side-nav::-webkit-scrollbar { display: none; }
+.vzad-side-list { display: flex; flex-direction: column; gap: 1px; margin: 0; padding: 0; list-style: none; }
+.vzad-group { margin: 18px 0 6px; padding: 0 10px; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 10.5px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: hsl(var(--muted-foreground) / .85); }
+.vzad-group:first-child { margin-top: 4px; }
+html.vp-admin .vzad-frame button.vzad-link {
+  position: relative; display: flex; align-items: center; gap: 10px; width: 100%; height: 34px; padding: 0 10px;
+  border: 0 !important; border-radius: 8px !important; background: transparent; text-align: left;
+  color: hsl(var(--muted-foreground)); font-size: 13.5px !important; font-weight: 500 !important; letter-spacing: -.005em;
+  transition: background-color .12s ease, color .12s ease;
+}
+html.vp-admin .vzad-frame button.vzad-link:hover { background: hsl(var(--muted) / .8); color: hsl(var(--foreground)); }
+html.vp-admin .vzad-frame button.vzad-link[aria-current="page"] { background: hsl(var(--muted)); color: hsl(var(--foreground)); font-weight: 600 !important; }
+html.vp-admin .vzad-frame button.vzad-link[aria-current="page"] svg { color: hsl(var(--primary)); }
+.vzad-link svg { flex: none; width: 16px; height: 16px; opacity: .9; }
+.vzad-link-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vzad-count { flex: none; display: inline-grid; place-items: center; min-width: 20px; height: 18px; padding: 0 5px; border-radius: 6px; background: hsl(var(--primary) / .16); color: hsl(var(--primary)); font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.vzad-side-note { margin: 18px 10px 0; font-size: 12.5px; line-height: 1.5; color: hsl(var(--muted-foreground)); }
+
+/* Bloco de fila no pé da lista (saques, verificações): sem cartão colorido, só um quadro com fio. */
+.vzad-queue { flex: none; padding: 0 10px 12px; }
+html.vp-admin .vzad-frame button.vzad-queue-btn {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 2px 10px; width: 100%; padding: 12px 12px 11px;
+  border: 1px solid hsl(var(--border)) !important; border-radius: 12px !important; background: hsl(var(--card)); text-align: left;
+  transition: border-color .14s ease;
+}
+html.vp-admin .vzad-frame button.vzad-queue-btn:hover { border-color: hsl(var(--primary) / .5) !important; }
+.vzad-queue-label { grid-column: 1 / -1; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: hsl(var(--muted-foreground)); }
+.vzad-queue-value { font-size: 22px; font-weight: 600; letter-spacing: -.03em; line-height: 1.15; font-variant-numeric: tabular-nums; color: hsl(var(--foreground)); }
+.vzad-queue-go { display: inline-flex; align-items: center; gap: 4px; padding-bottom: 3px; font-size: 12.5px; font-weight: 600; color: hsl(var(--primary)); }
+
+/* Marca */
+.vzad-brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.vzad-brand-name { font-size: 15px; font-weight: 600; letter-spacing: -.03em; color: hsl(var(--foreground)); }
+.vzad-tag { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 6px; border: 1px solid hsl(var(--border)); font-family: 'Geist Mono', ui-monospace, monospace; font-size: 10.5px; font-weight: 500; letter-spacing: .04em; text-transform: lowercase; color: hsl(var(--muted-foreground)); }
+
+/* Coluna principal */
+.vzad-col { display: flex; flex: 1; min-width: 0; flex-direction: column; }
+.vzad-top { position: relative; z-index: 30; display: flex; align-items: center; gap: 8px; flex: none; height: 56px; padding: 0 12px 0 14px; border-bottom: 1px solid hsl(var(--border)); background: hsl(var(--background)); }
+@media (min-width: 1280px) { .vzad-top { padding: 0 20px 0 20px; } }
+.vzad-crumb { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; font-size: 14px; }
+.vzad-crumb-section { flex: none; color: hsl(var(--muted-foreground)); font-weight: 500; }
+.vzad-crumb-sep { flex: none; color: hsl(var(--muted-foreground) / .5); }
+.vzad-crumb-page { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: hsl(var(--foreground)); }
+.vzad-top-right { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+
+html.vp-admin .vzad-frame button.vzad-ib {
+  position: relative; display: grid; place-items: center; flex: none; width: 34px; height: 34px; min-height: 0; min-width: 0; padding: 0;
+  border: 1px solid transparent !important; border-radius: 10px !important; background: transparent; color: hsl(var(--muted-foreground));
+  transition: background-color .12s ease, color .12s ease, border-color .12s ease;
+}
+html.vp-admin .vzad-frame button.vzad-ib:hover { background: hsl(var(--muted)); color: hsl(var(--foreground)); }
+html.vp-admin .vzad-frame button.vzad-ib[data-framed="true"] { border-color: hsl(var(--border)) !important; }
+html.vp-admin .vzad-frame button.vzad-ib:disabled { opacity: .6 !important; }
+.vzad-ib svg { width: 17px; height: 17px; }
+.vzad-ib-badge { position: absolute; top: 3px; right: 2px; display: grid; place-items: center; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); font-family: 'Geist Mono', ui-monospace, monospace; font-size: 10px; font-weight: 600; line-height: 1; box-shadow: 0 0 0 2px hsl(var(--background)) !important; }
+.vzad-divider { flex: none; width: 1px; height: 20px; margin: 0 4px; background: hsl(var(--border)); }
+
+/* Busca de telas */
+.vzad-search { position: relative; width: min(320px, 28vw); margin-left: 16px; }
+.vzad-search-icon { position: absolute; left: 11px; top: 50%; width: 15px; height: 15px; transform: translateY(-50%); color: hsl(var(--muted-foreground)); pointer-events: none; }
+html.vp-admin .vzad-frame input.vzad-search-input {
+  width: 100%; height: 34px; min-height: 0; padding: 0 64px 0 33px;
+  border: 1px solid hsl(var(--border)) !important; border-radius: 10px !important; background: hsl(var(--muted) / .55) !important;
+  color: hsl(var(--foreground)); font-size: 13px; outline: none; box-shadow: none !important;
+  transition: border-color .12s ease, background-color .12s ease;
+}
+html.vp-admin .vzad-frame input.vzad-search-input:focus { border-color: hsl(var(--primary) / .7) !important; background: hsl(var(--background)) !important; }
+.vzad-kbd { position: absolute; right: 7px; top: 50%; transform: translateY(-50%); height: 20px; padding: 0 6px; border-radius: 5px; border: 1px solid hsl(var(--border)); font-family: 'Geist Mono', ui-monospace, monospace; font-size: 10.5px; line-height: 18px; color: hsl(var(--muted-foreground)); pointer-events: none; }
+.vzad-search-list { position: absolute; left: 0; top: calc(100% + 6px); z-index: 60; width: 100%; min-width: 320px; padding: 6px; border: 1px solid hsl(var(--border)); border-radius: 12px; background: hsl(var(--popover)); filter: drop-shadow(0 16px 32px rgb(0 0 0 / .28)); }
+html.vp-admin .vzad-frame button.vzad-hit { display: flex; align-items: center; gap: 10px; width: 100%; height: 36px; padding: 0 10px; border: 0 !important; border-radius: 8px !important; background: transparent; color: hsl(var(--foreground)); font-size: 13px !important; font-weight: 500 !important; text-align: left; }
+.vzad-hit svg { flex: none; width: 15px; height: 15px; color: hsl(var(--muted-foreground)); }
+.vzad-hit span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vzad-hit small { flex: none; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: hsl(var(--muted-foreground)); }
+html.vp-admin .vzad-frame button.vzad-hit:hover, html.vp-admin .vzad-frame button.vzad-hit[data-first="true"] { background: hsl(var(--muted)); }
+.vzad-search-empty { margin: 0; padding: 10px; font-size: 13px; color: hsl(var(--muted-foreground)); }
+
+/* Sincronização: ponto ciano = dado ao vivo */
+.vzad-sync { display: none; align-items: center; gap: 7px; margin-right: 6px; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11.5px; color: hsl(var(--muted-foreground)); white-space: nowrap; }
+@media (min-width: 1536px) { .vzad-sync { display: inline-flex; } }
+.vzad-sync i { width: 6px; height: 6px; border-radius: 999px; background: hsl(var(--vz-cyan)); }
+.vzad-sync[data-state="error"] { color: hsl(var(--destructive)); }
+.vzad-sync[data-state="error"] i { background: hsl(var(--destructive)); }
+
+/* Quem está logado */
+.vzad-me { display: none; align-items: center; gap: 9px; margin-left: 4px; padding-left: 10px; border-left: 1px solid hsl(var(--border)); }
+@media (min-width: 1280px) { .vzad-me { display: flex; } }
+.vzad-avatar { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 999px; background: hsl(var(--primary) / .16); color: hsl(var(--primary)); font-size: 11.5px; font-weight: 600; }
+.vzad-me-text { display: flex; flex-direction: column; line-height: 1.2; }
+.vzad-me-text b { font-size: 13px; font-weight: 600; color: hsl(var(--foreground)); }
+.vzad-me-text small { font-size: 11.5px; color: hsl(var(--muted-foreground)); }
+
+/* Período no topo: controle compacto */
+html.vp-admin .vzad-frame .vzad-period .ax-period-solo { height: 34px; padding: 0 10px; gap: 7px; border: 1px solid hsl(var(--border)) !important; border-radius: 10px !important; background: transparent; color: hsl(var(--foreground)); font-size: 13px !important; font-weight: 500 !important; }
+html.vp-admin .vzad-frame .vzad-period .ax-period-solo:hover { background: hsl(var(--muted)); }
+html.vp-admin .vzad-frame .vzad-period .ax-period { height: 34px; padding: 2px; gap: 0; border: 1px solid hsl(var(--border)); border-radius: 10px; background: transparent; }
+html.vp-admin .vzad-frame .vzad-period .ax-period button { height: 28px; min-height: 0; padding: 0 9px; border-radius: 7px !important; font-size: 12.5px !important; font-weight: 500 !important; color: hsl(var(--muted-foreground)); box-shadow: none !important; }
+html.vp-admin .vzad-frame .vzad-period .ax-period button:hover { color: hsl(var(--foreground)); }
+html.vp-admin .vzad-frame .vzad-period .ax-period button:is([aria-pressed="true"], [data-on="true"]) { background: hsl(var(--muted)); color: hsl(var(--foreground)); }
+
+/* Conteúdo: o único lugar que rola. Um brilho violeta bem leve no topo, nada além disso. */
+html.vp-admin .vzad-frame main.vzad-main {
+  position: relative; flex: 1; min-height: 0; overflow-y: auto;
+  background-color: hsl(var(--background)) !important;
+  background-image: radial-gradient(ellipse 70% 260px at 50% -120px, hsl(var(--primary) / .09), transparent 70%) !important;
+  background-repeat: no-repeat !important; background-attachment: local;
+}
+html.vp-admin:not(.dark) .vzad-frame main.vzad-main { background-image: radial-gradient(ellipse 70% 220px at 50% -120px, hsl(var(--primary) / .06), transparent 70%) !important; }
+.vzad-page { padding: 20px 16px 40px; }
+@media (min-width: 640px) { .vzad-page { padding: 24px 24px 48px; } }
+@media (min-width: 1280px) { .vzad-page { padding: 28px 32px 56px; } }
+.vzad-page-inner { max-width: 1440px; margin: 0 auto; }
+
+/* Aviso fixo de falha de carga */
+.vzad-alert { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 18px; padding: 11px 12px 11px 14px; border: 1px solid hsl(var(--destructive) / .35); border-radius: 12px; background: hsl(var(--destructive) / .08); color: hsl(var(--destructive)); font-size: 13.5px; }
+.vzad-alert[data-tone="warning"] { border-color: hsl(var(--warning) / .35); background: hsl(var(--warning) / .08); color: hsl(var(--warning)); }
+html.vp-admin .vzad-frame .vzad-alert button { height: 32px; padding: 0 12px; border: 1px solid hsl(var(--border)) !important; border-radius: 8px !important; background: hsl(var(--background)); color: hsl(var(--foreground)); font-size: 12.5px !important; font-weight: 600 !important; }
+
+/* Celular: barra de baixo (só admin) */
+.vzad-tabbar { flex: none; display: flex; align-items: stretch; padding: 0 4px max(env(safe-area-inset-bottom, 0px), 6px); border-top: 1px solid hsl(var(--border)); background: hsl(var(--background)); }
+html.vp-admin .vzad-frame button.vzad-tab {
+  position: relative; display: flex; flex: 1 1 0; min-width: 0; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  height: 58px; padding: 0 2px; border: 0 !important; border-radius: 0 !important; background: transparent; color: hsl(var(--muted-foreground));
+  font-size: 11px !important; font-weight: 500 !important;
+}
+html.vp-admin .vzad-frame button.vzad-tab[data-active="true"] { color: hsl(var(--foreground)); }
+html.vp-admin .vzad-frame button.vzad-tab[data-active="true"]::before { content: ""; position: absolute; top: -1px; left: 26%; right: 26%; height: 2px; border-radius: 0 0 2px 2px; background: hsl(var(--primary)); }
+html.vp-admin .vzad-frame button.vzad-tab[data-active="true"] svg { color: hsl(var(--primary)); }
+.vzad-tab svg { width: 19px; height: 19px; }
+.vzad-tab-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vzad-tab .vzad-ib-badge { top: 6px; right: auto; left: calc(50% + 4px); }
+
+/* Celular: gaveta com todas as telas */
+.vzad-scrim { position: fixed; inset: 0; z-index: 60; background: hsl(240 30% 3% / .6); }
+.vzad-drawer { position: fixed; left: 0; top: 0; z-index: 70; display: flex; flex-direction: column; width: 300px; max-width: 88vw; height: 100%; border-right: 1px solid hsl(var(--border)); background: hsl(var(--background)); transition: transform .2s cubic-bezier(.2, .8, .2, 1); }
+.vzad-drawer[data-open="false"] { transform: translateX(-100%); }
+.vzad-drawer-search { position: relative; padding: 12px 12px 2px; }
+.vzad-drawer-search svg { position: absolute; left: 23px; top: calc(50% + 5px); width: 15px; height: 15px; transform: translateY(-50%); color: hsl(var(--muted-foreground)); pointer-events: none; }
+html.vp-admin .vzad-frame .vzad-drawer-search input { width: 100%; height: 38px; min-height: 0; padding: 0 12px 0 34px; border: 1px solid hsl(var(--border)) !important; border-radius: 10px !important; background: hsl(var(--muted) / .55) !important; color: hsl(var(--foreground)); font-size: 14px; outline: none; }
+.vzad-drawer-foot { flex: none; display: flex; flex-direction: column; gap: 1px; padding: 8px 10px max(env(safe-area-inset-bottom, 0px), 10px); border-top: 1px solid hsl(var(--border)); }
+@media (prefers-reduced-motion: reduce) { .vzad-drawer { transition: none; } }
+
+/* Quando a lista de telas está recolhida, o trilho continua e o conteúdo ganha a largura. */
+.vzad-frame[data-side="collapsed"] .vzad-side { display: none; }
+
+/* ── 3. Kit das telas (vale para as ~40 abas) ─────────────────────────────── */
+html.vp-admin .vzad-frame .admin-shell { font-size: 14px; color: hsl(var(--foreground)); }
+
+/* Cabeçalho da tela */
+html.vp-admin .vzad-frame .ax-head { align-items: flex-end; gap: 14px 28px; padding: 0 0 2px; }
+html.vp-admin .vzad-frame .admin-shell .ax-head h1,
+html.vp-admin .vzad-frame .admin-shell h1 { font-size: 26px !important; font-weight: 600 !important; letter-spacing: -.025em !important; line-height: 1.15 !important; }
+html.vp-admin .vzad-frame .ax-head p { margin-top: 6px; max-width: 72ch; font-size: 14px; line-height: 1.55; color: hsl(var(--muted-foreground)); }
+@media (max-width: 639px) { html.vp-admin .vzad-frame .admin-shell .ax-head h1, html.vp-admin .vzad-frame .admin-shell h1 { font-size: 22px !important; } }
+
+/* Painel */
+html.vp-admin .vzad-frame .ax-panel { border: 1px solid hsl(var(--border)); border-radius: 14px; background: hsl(var(--card)); }
+html.vp-admin .vzad-frame .ax-panel-head { gap: 10px 16px; min-height: 52px; padding: 12px 18px; border-bottom: 1px solid hsl(var(--border)); }
+html.vp-admin .vzad-frame .admin-shell .ax-panel-head h2 { font-size: 14.5px !important; font-weight: 600 !important; letter-spacing: -.012em !important; line-height: 1.35 !important; }
+html.vp-admin .vzad-frame .ax-panel-head p { margin-top: 2px; font-size: 13px; color: hsl(var(--muted-foreground)); }
+html.vp-admin .vzad-frame .ax-panel-body { padding: 18px; }
+html.vp-admin .vzad-frame .ax-panel > .ax-panel-body:first-child { padding-top: 18px; }
+html.vp-admin .vzad-frame .ax-panel-body:has(> .ax-table-wrap:only-child) { padding: 0; }
+html.vp-admin .vzad-frame .ax-panel-body > .ax-table-wrap:only-child { border: 0; border-radius: 0 0 14px 14px; }
+html.vp-admin .vzad-frame .ax-panel .ax-table-wrap { border-radius: 10px; }
+@media (max-width: 639px) { html.vp-admin .vzad-frame .ax-panel-head { padding: 12px 14px; } html.vp-admin .vzad-frame .ax-panel-body { padding: 14px; } }
+
+/* Faixa de indicadores: rótulo técnico em mono, número grande, sem cor no primeiro */
+html.vp-admin .vzad-frame .ax-kpis { border: 1px solid hsl(var(--border)); border-radius: 14px; background: hsl(var(--card)); }
+html.vp-admin .vzad-frame .ax-kpis-grid > .ax-metric { border-color: hsl(var(--border)); }
+html.vp-admin .vzad-frame .ax-metric { padding: 16px 18px 18px; background: hsl(var(--card)); border-color: hsl(var(--border)); border-radius: 14px; }
+html.vp-admin .vzad-frame .ax-metric-label { gap: 7px; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: hsl(var(--muted-foreground)); }
+html.vp-admin .vzad-frame .ax-metric-value { margin-top: 10px; font-size: 24px; font-weight: 600; letter-spacing: -.03em; color: hsl(var(--foreground)); }
+html.vp-admin .vzad-frame .ax-kpis-grid > .ax-metric:first-child .ax-metric-value { color: hsl(var(--foreground)); }
+html.vp-admin .vzad-frame .ax-metric[data-tone="destructive"] .ax-metric-value { color: hsl(var(--destructive)); }
+html.vp-admin .vzad-frame .ax-metric[data-tone="warning"] .ax-metric-value { color: hsl(var(--warning)); }
+html.vp-admin .vzad-frame .ax-metric-sub { margin-top: 6px; font-size: 12.5px; color: hsl(var(--muted-foreground)); }
+html.vp-admin .vzad-frame .ax-metric-btn:hover { background: hsl(var(--muted) / .6); }
+html.vp-admin .vzad-frame .ax-metric-btn:hover .ax-metric-label { color: hsl(var(--foreground)); }
+@media (min-width: 1280px) { html.vp-admin .vzad-frame .ax-kpis-grid[data-cols="6"] .ax-metric-value { font-size: 20px; } }
+@media (max-width: 639px) {
+  html.vp-admin .vzad-frame .ax-metric { padding: 14px 14px 16px; }
+  html.vp-admin .vzad-frame .ax-metric-value { font-size: 20px; letter-spacing: -.035em; }
+  html.vp-admin .vzad-frame .ax-metric-sub { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.35; }
+}
+
+/* Tabelas: cabeçalho técnico em mono, linhas de 44px, números alinhados */
+html.vp-admin .vzad-frame .ax-table-wrap { border: 1px solid hsl(var(--border)); border-radius: 14px; background: hsl(var(--card)); }
+html.vp-admin .vzad-frame .admin-shell thead, html.vp-admin .vzad-frame .admin-shell thead tr { background: transparent !important; }
+html.vp-admin .vzad-frame .admin-shell thead th {
+  height: 38px; padding: 0 16px !important; border-bottom: 1px solid hsl(var(--border));
+  font-family: 'Geist Mono', ui-monospace, monospace !important; font-size: 11px !important; font-weight: 500 !important;
+  letter-spacing: .06em; text-transform: uppercase; color: hsl(var(--muted-foreground)) !important; white-space: nowrap;
+}
+html.vp-admin .vzad-frame .admin-shell tbody td { padding: 11px 16px !important; font-size: 13.5px !important; color: hsl(var(--foreground) / .9); vertical-align: middle; }
+html.vp-admin .vzad-frame .admin-shell tbody tr + tr td { border-top: 1px solid hsl(var(--border) / .75); }
+html.vp-admin .vzad-frame .admin-shell tbody tr { transition: background-color .1s ease; }
+html.vp-admin .vzad-frame .admin-shell tbody tr:hover { background-color: hsl(var(--muted) / .45) !important; }
+html.vp-admin .vzad-frame .admin-shell td :is(.tabular-nums, [class*="tabular-nums"]) { font-variant-numeric: tabular-nums; }
+
+/* Etiquetas de estado: retângulo de 6px com ponto, nunca pílula */
+html.vp-admin :is(.vzad-frame, [role="dialog"], [role="alertdialog"]) :is(.ax-tag, .ax-status) {
+  height: 22px; padding: 0 8px; gap: 6px; border-radius: 6px; font-size: 12px; font-weight: 500;
+  background: hsl(var(--muted)); color: hsl(var(--muted-foreground));
+}
+html.vp-admin :is(.vzad-frame, [role="dialog"], [role="alertdialog"]) :is(.ax-tag, .ax-status)[data-tone="success"] { background: hsl(var(--success) / .12); color: hsl(var(--success)); }
+html.vp-admin :is(.vzad-frame, [role="dialog"], [role="alertdialog"]) :is(.ax-tag, .ax-status)[data-tone="warning"] { background: hsl(var(--warning) / .13); color: hsl(var(--warning)); }
+html.vp-admin :is(.vzad-frame, [role="dialog"], [role="alertdialog"]) :is(.ax-tag, .ax-status)[data-tone="destructive"] { background: hsl(var(--destructive) / .12); color: hsl(var(--destructive)); }
+html.vp-admin :is(.vzad-frame, [role="dialog"], [role="alertdialog"]) :is(.ax-tag, .ax-status)[data-tone="info"] { background: hsl(var(--vz-cyan) / .12); color: hsl(var(--info)); }
+html.vp-admin :is(.vzad-frame, [role="dialog"], [role="alertdialog"]) .ax-status::before { width: 6px; height: 6px; }
+
+/* Etiquetas antigas em pílula (`rounded-full` com borda) dentro das telas: 6px */
+html.vp-admin .vzad-frame .admin-shell span.rounded-full[class*="border"],
+html.vp-admin .vzad-frame .admin-shell span.rounded-full[class*="bg-"]:not([class*="h-1"]):not([class*="h-2"]):not([class*="w-1"]):not([class*="w-2"]):not([class*="h-6"]):not([class*="h-7"]):not([class*="h-8"]):not([class*="h-9"]):not([class*="h-10"]),
+html.vp-admin [role="dialog"] span.rounded-full[class*="border"] { border-radius: 6px !important; }
+
+/* Segmentado (uma escolha só): trilho com fio, ativa em fundo neutro */
+html.vp-admin .vzad-frame .admin-shell .ax-seg {
+  display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px !important;
+  border: 1px solid hsl(var(--border)) !important; border-radius: 10px !important; background: transparent !important;
+}
+html.vp-admin .vzad-frame .admin-shell .ax-seg button {
+  min-height: 30px; height: 30px; padding: 0 11px !important; border-radius: 8px !important; border: 0 !important;
+  background: transparent !important; color: hsl(var(--muted-foreground)) !important; font-size: 13px !important; font-weight: 500 !important; box-shadow: none !important;
+}
+html.vp-admin .vzad-frame .admin-shell .ax-seg button:hover { color: hsl(var(--foreground)) !important; }
+html.vp-admin .vzad-frame .admin-shell .ax-seg button[aria-pressed="true"] { background: hsl(var(--muted)) !important; color: hsl(var(--foreground)) !important; }
+
+/* Abas (Radix): sublinhado violeta, sem trilho */
+html.vp-admin :is(.vzad-frame .admin-shell, [role="dialog"]) [role="tablist"]:not(.sd-nav):not(.sd-pills) {
+  display: flex; height: auto; gap: 2px; padding: 0 !important;
+  border: 0 !important; border-bottom: 1px solid hsl(var(--border)) !important; border-radius: 0 !important; background: transparent !important;
+  overflow-x: auto; scrollbar-width: none;
+}
+html.vp-admin :is(.vzad-frame .admin-shell, [role="dialog"]) [role="tablist"]:not(.sd-nav):not(.sd-pills)::-webkit-scrollbar { display: none; }
+html.vp-admin :is(.vzad-frame .admin-shell, [role="dialog"]) [role="tablist"]:not(.sd-nav):not(.sd-pills) [role="tab"] {
+  position: relative; flex: none; min-height: 38px; height: 38px; padding: 0 12px !important; margin-bottom: -1px;
+  border: 0 !important; border-radius: 8px 8px 0 0 !important; background: transparent !important; box-shadow: none !important;
+  color: hsl(var(--muted-foreground)) !important; font-size: 13.5px !important; font-weight: 500 !important; white-space: nowrap;
+}
+html.vp-admin :is(.vzad-frame .admin-shell, [role="dialog"]) [role="tablist"]:not(.sd-nav):not(.sd-pills) [role="tab"]:hover { color: hsl(var(--foreground)) !important; }
+html.vp-admin :is(.vzad-frame .admin-shell, [role="dialog"]) [role="tablist"]:not(.sd-nav):not(.sd-pills) [role="tab"][data-state="active"] { color: hsl(var(--foreground)) !important; font-weight: 600 !important; }
+html.vp-admin :is(.vzad-frame .admin-shell, [role="dialog"]) [role="tablist"]:not(.sd-nav):not(.sd-pills) [role="tab"][data-state="active"]::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 0; height: 2px; border-radius: 2px 2px 0 0; background: hsl(var(--primary)); }
+
+/* Contagem em filtro e título: número em mono, quadrado de 6px */
+html.vp-admin :is(.vzad-frame, [role="dialog"]) .ax-count.ax-count { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-left: 6px; padding: 0 5px; border-radius: 6px; background: hsl(var(--foreground) / .07) !important; color: hsl(var(--muted-foreground)) !important; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; font-weight: 500; }
+html.vp-admin :is(.vzad-frame, [role="dialog"]) :is([aria-pressed="true"], [data-state="active"]) > .ax-count.ax-count { background: hsl(var(--primary) / .16) !important; color: hsl(var(--primary)) !important; }
+html.vp-admin .vzad-frame .ax-count-title { height: 20px; min-width: 22px; margin-left: 8px; vertical-align: 1px; color: hsl(var(--muted-foreground)); }
+
+/* Chips de filtro (Chip.tsx usa `.vp-pill`): retângulo de 8px com fio */
+html.vp-admin :is(.vzad-frame, [role="dialog"]) .vp-pill.vp-pill {
+  height: 32px !important; padding: 0 11px !important; border-radius: 8px !important; font-size: 13px !important; font-weight: 500 !important;
+  background: transparent; color: hsl(var(--muted-foreground)); box-shadow: inset 0 0 0 1px hsl(var(--border)) !important;
+}
+html.vp-admin :is(.vzad-frame, [role="dialog"]) .vp-pill.vp-pill:hover { color: hsl(var(--foreground)); background: hsl(var(--muted) / .6); }
+html.vp-admin :is(.vzad-frame, [role="dialog"]) .vp-pill.vp-pill[aria-pressed="true"] { background: hsl(var(--primary) / .12); color: hsl(var(--foreground)); box-shadow: inset 0 0 0 1px hsl(var(--primary) / .55) !important; }
+
+/* Botões: 10px. O kit antigo deixava todo botão de texto em pílula; aqui não há pílula. */
+html.vp-admin .vzad-frame .admin-shell button:not([role="switch"]):not([role="checkbox"]):not([role="radio"]):not([role="tab"]):not(.ax-metric-btn):not(.ov-queue-item):not([class*="rounded-full"]):not(.rounded-none) { border-radius: 10px !important; }
+html.vp-admin :is([role="dialog"], [role="alertdialog"], .admin-shell) button[class*="group/btn"][class*="group/btn"][class*="group/btn"][class*="group/btn"][class*="group/btn"][class]:not(.rounded-none):not([class*="underline-offset"]):not([class*="p-0"]):not([class*="w-7"]):not([class*="w-8"]):not([class*="w-9"]):not([class*="w-10"]):not([class*="w-11"]) { border-radius: 10px !important; padding-left: 14px; padding-right: 14px; }
+html.vp-admin .vzad-frame .admin-shell button.bg-primary, html.vp-admin .vzad-frame .admin-shell button.bg-slate-900,
+html.vp-admin :is([role="dialog"], [role="alertdialog"]) button.bg-primary.bg-primary {
+  border-radius: 10px !important; background-color: hsl(var(--primary)) !important; border-color: hsl(var(--primary)) !important; color: hsl(var(--primary-foreground)) !important; font-weight: 600 !important;
+}
+html.vp-admin .vzad-frame .admin-shell button.bg-primary:hover, html.vp-admin :is([role="dialog"], [role="alertdialog"]) button.bg-primary.bg-primary:hover { filter: brightness(1.08) !important; }
+html.vp-admin :is([role="dialog"], [role="alertdialog"]) button.bg-destructive.bg-destructive { border-radius: 10px !important; font-weight: 600; }
+html.vp-admin .vzad-frame .admin-shell button.border.bg-background,
+html.vp-admin .vzad-frame .admin-shell button.border:not(.bg-primary):not(.bg-destructive):not([role]) { background-color: hsl(var(--muted) / .5) !important; border-color: hsl(var(--border)) !important; }
+html.vp-admin .vzad-frame .admin-shell button.border.bg-background:hover,
+html.vp-admin .vzad-frame .admin-shell button.border:not(.bg-primary):not(.bg-destructive):not([role]):hover { background-color: hsl(var(--muted)) !important; }
+/* Botões do kit do seller (`vp-cta`, `vp-ghost`) usados dentro do admin: mesma forma. */
+html.vp-admin :is(.vzad-frame, [role="dialog"], [role="alertdialog"]) :is(.vp-cta, .vp-ghost).vp-ds { border-radius: 10px !important; }
+html.vp-admin :is(.vzad-frame, [role="dialog"], [role="alertdialog"]) :is(.vp-cta, .vp-ghost):not(.vzad-keep) { border-radius: 10px !important; }
+
+/* Campos: 38px, 10px, fundo do painel, foco violeta suave */
+html.vp-admin .vzad-frame .admin-shell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not(.vzad-search-input),
+html.vp-admin .vzad-frame .admin-shell select, html.vp-admin .vzad-frame .admin-shell [role="combobox"] {
+  min-height: 38px; border-radius: 10px !important; border-color: hsl(var(--input)) !important; background-color: hsl(var(--background)) !important; font-size: 13.5px;
+}
+html.vp-admin .vzad-frame .admin-shell textarea { border-radius: 10px !important; border-color: hsl(var(--input)) !important; background-color: hsl(var(--background)) !important; }
+html.vp-admin .vzad-frame .admin-shell :is(input, textarea, [role="combobox"], select):focus-visible { border-color: hsl(var(--primary)) !important; outline: 3px solid hsl(var(--primary) / .2) !important; outline-offset: 0 !important; box-shadow: none !important; }
+
+/* Estado vazio */
+html.vp-admin .vzad-frame .ax-empty { padding: 48px 24px; }
+html.vp-admin .vzad-frame .ax-empty-icon { width: 40px; height: 40px; border-radius: 10px; border: 1px solid hsl(var(--border)); background: hsl(var(--muted) / .6); color: hsl(var(--muted-foreground)); }
+html.vp-admin .vzad-frame .ax-empty-title { font-size: 14px; font-weight: 600; }
+
+/* Caixas antigas com `rounded-xl/2xl` dentro das telas: canto 14px e fio do tema */
+html.vp-admin .vzad-frame .admin-shell :is(.rounded-xl, .rounded-2xl, .rounded-3xl):not(button):not(input) { border-radius: 14px !important; }
+html.vp-admin .vzad-frame .admin-shell .rounded-lg:not(button):not(input) { border-radius: 10px !important; }
+html.vp-admin .vzad-frame .admin-shell .rounded-md:not(button):not(input) { border-radius: 8px !important; }
+
+/* Contraste do texto de status dentro do conteúdo */
+html.vp-admin .vzad-frame .admin-shell .text-success { color: hsl(var(--success)) !important; }
+
+/* ── 4. Visão geral do admin (fila, formas de pagamento) ─────────────────── */
+html.vp-admin .vzad-frame .admin-shell .ov-queue { gap: 0; border: 1px solid hsl(var(--border)); border-radius: 14px; background: hsl(var(--card)); grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+html.vp-admin .vzad-frame .admin-shell button.ov-queue-item { position: relative; min-height: 76px; padding: 14px 18px; gap: 12px; background: hsl(var(--card)) !important; border-radius: 0 !important; box-shadow: inset -1px 0 0 hsl(var(--border)) !important; }
+html.vp-admin .vzad-frame .admin-shell button.ov-queue-item:hover { background: hsl(var(--muted) / .5) !important; }
+html.vp-admin .vzad-frame .admin-shell .ov-queue-icon { width: 30px; height: 30px; border-radius: 8px; border: 1px solid hsl(var(--border)); background: transparent; color: hsl(var(--muted-foreground)); }
+html.vp-admin .vzad-frame .admin-shell .ov-queue-item[data-hot="true"] .ov-queue-icon { border-color: hsl(var(--primary) / .45); background: hsl(var(--primary) / .1); color: hsl(var(--primary)); }
+html.vp-admin .vzad-frame .admin-shell .ov-queue-text b { font-size: 13.5px; font-weight: 600; }
+html.vp-admin .vzad-frame .admin-shell .ov-queue-text small { font-size: 12.5px; }
+html.vp-admin .vzad-frame .admin-shell .ov-queue-count { font-size: 24px; font-weight: 600; letter-spacing: -.03em; color: hsl(var(--muted-foreground) / .6); }
+html.vp-admin .vzad-frame .admin-shell .ov-queue-item[data-hot="true"] .ov-queue-count { color: hsl(var(--foreground)); }
+html.vp-admin .vzad-frame .admin-shell button.ov-link { color: hsl(var(--primary)); font-weight: 500 !important; }
+html.vp-admin .vzad-frame .admin-shell .ov-method-bar { height: 6px; border-radius: 3px; background: hsl(var(--muted)); }
+html.vp-admin .vzad-frame .admin-shell .ov-method-bar i { border-radius: 3px; background: hsl(var(--primary)); }
+html.vp-admin .vzad-frame .admin-shell .ov-method-name { font-weight: 500; }
+html.vp-admin .vzad-frame .admin-shell .ov-method-rate { font-weight: 600; }
+
+/* ── 5. Popups do admin (portais) ─────────────────────────────────────────── */
+html.vp-admin [role="dialog"][class*="left-[50%]"][class], html.vp-admin [role="alertdialog"][class*="left-[50%]"][class] { border-radius: 14px !important; border: 1px solid hsl(var(--border)) !important; background: hsl(var(--card)); }
+@media (min-width: 640px) { html.vp-admin [role="dialog"][class*="inset-y-0"][class*="right-0"][class] { top: 8px; bottom: 8px; right: 8px; border-radius: 14px !important; } }
+html.vp-admin :is([role="dialog"], [role="alertdialog"])[role] h2 { font-size: 17px; font-weight: 600; letter-spacing: -.02em; }
+html.vp-admin [role="dialog"][role] button[class*="absolute"][class*="right-4"][class*="top-4"] { width: 30px; height: 30px; border-radius: 8px !important; }
+html.vp-admin :is([role="dialog"], [role="alertdialog"])[role] button:not(.vp-pill):not([role="tab"]):not([role="switch"]):not([role="checkbox"]):not([role="radio"]):not([class*="rounded-full"]):not(.sd-nav-item):not(.sd-copy) { border-radius: 10px !important; }
+html.vp-admin :is([role="dialog"], [role="alertdialog"])[role] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not(.vp-field),
+html.vp-admin :is([role="dialog"], [role="alertdialog"])[role] [role="combobox"]:not(.vp-r16),
+html.vp-admin :is([role="dialog"], [role="alertdialog"])[role] textarea:not(.vp-field) { min-height: 40px; border-radius: 10px !important; border-color: hsl(var(--input)) !important; background-color: hsl(var(--background)) !important; }
+html.vp-admin :is([role="dialog"], [role="alertdialog"])[role] textarea:not(.vp-field) { min-height: 0; }
+html.vp-admin :is([role="dialog"], [role="alertdialog"])[role] :is(input, textarea, [role="combobox"]):focus-visible { border-color: hsl(var(--primary)) !important; outline: 3px solid hsl(var(--primary) / .2) !important; outline-offset: 0 !important; }
+html.vp-admin [role="dialog"][role] thead th { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: hsl(var(--muted-foreground)); }
+html.vp-admin [role="dialog"][role] :is(.ax-panel, .ax-kpis, .ax-table-wrap) { border-radius: 12px; }
+html.vp-admin [role="dialog"][role] :is(.rounded-xl, .rounded-lg).border { border-radius: 12px !important; }
+html.vp-admin [role="menu"][role] { border-radius: 12px !important; padding: 5px !important; border: 1px solid hsl(var(--border)) !important; background: hsl(var(--popover)) !important; }
+html.vp-admin [role="menu"][role] [role="menuitem"] { border-radius: 7px !important; min-height: 34px; font-size: 13.5px; }
+html.vp-admin [role="listbox"][role] { border-radius: 12px !important; padding: 5px; }
+html.vp-admin [role="listbox"][role] [role="option"] { border-radius: 7px !important; min-height: 34px; }
+@media (max-width: 639px) {
+  html.vp-admin [role="dialog"].vp-dlg.vp-dlg, html.vp-admin [role="alertdialog"].vp-dlg.vp-dlg { border-radius: 16px 16px 0 0 !important; }
+}
+
+/* ── 6. Celular ─────────────────────────────────────────────────────────────
+   Filtros em linha que deslizam, como já era; ações do cabeçalho do painel quebram para a linha de baixo. */
+@media (max-width: 639px) {
+  html.vp-admin .vzad-frame .admin-shell .ax-seg { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  html.vp-admin .vzad-frame .admin-shell .ax-seg::-webkit-scrollbar { display: none; }
+  html.vp-admin .vzad-frame .admin-shell .ax-seg > button { flex: none; white-space: nowrap; }
+  .vzad-top { gap: 4px; }
+}
+@media (max-width: 767px) {
+  html.vp-admin .vzad-frame table[data-cards] > tbody > tr { padding: 14px 16px; }
+  html.vp-admin .vzad-frame table[data-cards] > tbody > tr > td::before { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; }
+}
+
+/* ── 7. Telas de espera (carregando, sem acesso) ─────────────────────────── */
+.vzad-wait { display: flex; min-height: 100dvh; align-items: center; justify-content: center; padding: 24px; background: hsl(var(--background)); color: hsl(var(--foreground)); }
+.vzad-wait-box { display: flex; max-width: 380px; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.vzad-wait-box h1 { margin: 6px 0 0; font-size: 17px; font-weight: 600; letter-spacing: -.02em; }
+.vzad-wait-box p { margin: 0; font-size: 13.5px; line-height: 1.55; color: hsl(var(--muted-foreground)); }
+.vzad-wait-line { display: flex; align-items: center; gap: 8px; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11.5px; letter-spacing: .04em; color: hsl(var(--muted-foreground)); }
+.vzad-wait-actions { display: flex; gap: 8px; margin-top: 6px; }
+.vzad-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 0 14px; border: 1px solid hsl(var(--border)) !important; border-radius: 10px !important; background: hsl(var(--muted) / .5); color: hsl(var(--foreground)); font-size: 13.5px; font-weight: 600; }
+.vzad-btn:hover { background: hsl(var(--muted)); }
+.vzad-btn[data-kind="primary"] { border-color: hsl(var(--primary)) !important; background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+.vzad-btn[data-kind="primary"]:hover { filter: brightness(1.08); }
+
+/* Painel da equipe e área do sócio: a lista de seções vira gaveta abaixo de 1280px. */
+@media (max-width: 1279px) {
+  .vzad-side.vzad-staff-side { background: hsl(var(--background)); transition: transform .2s cubic-bezier(.2, .8, .2, 1); }
+  .vzad-side.vzad-staff-side[data-open="false"] { transform: translateX(-100%); }
+}
+@media (max-width: 1279px) and (prefers-reduced-motion: reduce) { .vzad-side.vzad-staff-side { transition: none; } }
+
+/* Área do sócio: seções numa linha abaixo do topo no celular. */
+.vzad-subnav { flex: none; display: flex; gap: 2px; padding: 0 10px; border-bottom: 1px solid hsl(var(--border)); background: hsl(var(--background)); }
+html.vp-admin .vzad-frame .vzad-subnav button { position: relative; display: inline-flex; align-items: center; gap: 7px; height: 42px; padding: 0 10px; border: 0 !important; border-radius: 0 !important; background: transparent; color: hsl(var(--muted-foreground)); font-size: 13.5px !important; font-weight: 500 !important; }
+.vzad-subnav svg { width: 15px; height: 15px; }
+html.vp-admin .vzad-frame .vzad-subnav button[aria-current="page"] { color: hsl(var(--foreground)); font-weight: 600 !important; }
+html.vp-admin .vzad-frame .vzad-subnav button[aria-current="page"]::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 2px; border-radius: 2px 2px 0 0; background: hsl(var(--primary)); }
+
+/* Entrada do sócio */
+.vzad-auth { display: flex; min-height: 100dvh; flex-direction: column; background: hsl(var(--background)); background-image: radial-gradient(ellipse 60% 300px at 50% -140px, hsl(var(--primary) / .12), transparent 70%); color: hsl(var(--foreground)); }
+.vzad-auth-top { display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 20px; }
+@media (min-width: 640px) { .vzad-auth-top { padding: 0 32px; } }
+.vzad-auth-card { padding: 24px; border: 1px solid hsl(var(--border)); border-radius: 14px; background: hsl(var(--card)); }
+html.vp-admin .vzad-auth input.vzad-input { border: 1px solid hsl(var(--input)) !important; border-radius: 10px !important; background: hsl(var(--background)) !important; color: hsl(var(--foreground)); outline: none; }
+html.vp-admin .vzad-auth input.vzad-input:focus-visible { border-color: hsl(var(--primary)) !important; outline: 3px solid hsl(var(--primary) / .2); }
+html.vp-admin .vzad-auth input.vzad-input[aria-invalid="true"] { border-color: hsl(var(--destructive)) !important; }
+html.vp-admin .vzad-auth button[type="submit"] { border-radius: 10px !important; }
+
+/* Peças que só existem abaixo de 1280px (a classe define `display`, então o `xl:hidden` do Tailwind não basta). */
+@media (min-width: 1280px) { .vzad-tabbar, .vzad-drawer, .vzad-subnav, .vzad-scrim, .vzad-drawer-foot { display: none !important; } }
+
+/* Gatilhos de lista (Select do Radix) e selects nativos: texto normal, não negrito de botão. */
+html.vp-admin :is(.vzad-frame .admin-shell, [role="dialog"]) button[role="combobox"] { font-weight: 500 !important; }
+
+/* ── 8. Encaixe: cartões da mesma linha com a mesma altura ─────────────────
+   Pedido do dono: nada de "um mais alto, outro mais baixo". Painel é coluna flex (o corpo cresce e o rodapé
+   desce); em grade, filho direto estica até a altura da linha, inclusive quando a tela pôs `items-start`. */
+html.vp-admin .vzad-frame .admin-shell .ax-panel { display: flex; flex-direction: column; min-width: 0; }
+html.vp-admin .vzad-frame .admin-shell .ax-panel > .ax-panel-body { flex: 1 1 auto; min-width: 0; }
+html.vp-admin .vzad-frame .admin-shell .grid:not(.vzad-free) { align-items: stretch; }
+html.vp-admin .vzad-frame .admin-shell .grid:not(.vzad-free) > :is(.ax-panel, .ax-kpis, section, article, [class*="rounded"][class*="border"]):not(button):not(input) { height: 100%; align-self: stretch; }
+html.vp-admin .vzad-frame .admin-shell .grid:not(.vzad-free) > div:has(> .ax-panel:only-child) { display: flex; flex-direction: column; }
+html.vp-admin .vzad-frame .admin-shell .grid:not(.vzad-free) > div:has(> .ax-panel:only-child) > .ax-panel { flex: 1 1 auto; }
+html.vp-admin .vzad-frame .ax-kpis-grid { align-items: stretch; }
+html.vp-admin .vzad-frame .ax-kpis-grid > .ax-metric { display: flex; flex-direction: column; height: 100%; }
+html.vp-admin .vzad-frame .ax-kpis-grid > .ax-metric > .ax-metric-sub { margin-top: auto; padding-top: 6px; }
+/* Faixa com número ímpar de indicadores: a última linha não deixa buraco (o último ocupa o resto). */
+@media (min-width: 1280px) {
+  html.vp-admin .vzad-frame .ax-kpis-grid[data-cols="4"] > .ax-metric:last-child:nth-child(4n + 1) { grid-column: span 4; }
+  html.vp-admin .vzad-frame .ax-kpis-grid[data-cols="4"] > .ax-metric:last-child:nth-child(4n + 2) { grid-column: span 3; }
+  html.vp-admin .vzad-frame .ax-kpis-grid[data-cols="4"] > .ax-metric:last-child:nth-child(4n + 3) { grid-column: span 2; }
+  html.vp-admin .vzad-frame .ax-kpis-grid[data-cols="3"] > .ax-metric:last-child:nth-child(3n + 1) { grid-column: span 3; }
+  html.vp-admin .vzad-frame .ax-kpis-grid[data-cols="3"] > .ax-metric:last-child:nth-child(3n + 2) { grid-column: span 2; }
+}
+@media (max-width: 1279px) {
+  html.vp-admin .vzad-frame .ax-kpis-grid:not([data-cols="3"]) > .ax-metric:last-child:nth-child(odd) { grid-column: span 2; }
+}
+
+html.vp-admin .vzad-frame .admin-shell button[class*="group/btn"][class*="group/btn"][class*="group/btn"][class*="group/btn"][class*="group/btn"].rounded-none.rounded-none.rounded-none.rounded-none.rounded-none.rounded-none.rounded-none,
+html.vp-admin .vzad-frame .admin-shell button.rounded-none { border-radius: 0 !important; }
+.vzad-top > .vzad-crumb { margin-left: 4px; }
