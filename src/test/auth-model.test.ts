@@ -168,29 +168,31 @@ describe("senha", () => {
 
 describe("passos", () => {
   it("cada passo valida só os campos dele", () => {
-    expect(fieldsOfStep(1, "cpf")).toEqual(["fullName", "nickname"]);
-    expect(fieldsOfStep(3, "cpf")).toEqual(["document"]);
-    expect(fieldsOfStep(3, "cnpj")).toEqual(["document", "companyName"]);
-    expect(fieldsOfStep(6, "cpf")).toEqual(["acceptTerms"]);
+    expect(fieldsOfStep(1, "cpf")).toEqual(["fullName", "nickname", "email", "phone"]);
+    expect(fieldsOfStep(2, "cpf")).toEqual(["document"]);
+    expect(fieldsOfStep(2, "cnpj")).toEqual(["companyName", "document"]);
+    expect(fieldsOfStep(3, "cpf")).toEqual(["segment", "monthlyRevenue", "referralSource"]);
+    expect(fieldsOfStep(4, "cpf")).toEqual(["password", "confirmPassword", "acceptTerms"]);
   });
 
   it("formulário vazio acusa o primeiro passo; preenchido passa em todos", () => {
     expect(firstInvalidStep(EMPTY_SIGNUP)).toBe(1);
     expect(firstInvalidStep(filled())).toBeNull();
-    expect(Object.keys(stepErrors(1, EMPTY_SIGNUP))).toEqual(["fullName", "nickname"]);
+    expect(Object.keys(stepErrors(1, EMPTY_SIGNUP))).toEqual(["fullName", "nickname", "email", "phone"]);
   });
 
   it("razão social só é cobrada em conta PJ", () => {
     expect(validateField("companyName", filled())).toBe("");
-    expect(firstInvalidStep(filled({ accountType: "cnpj", document: VALID_CNPJ }))).toBe(3);
+    expect(firstInvalidStep(filled({ accountType: "cnpj", document: VALID_CNPJ }))).toBe(2);
     expect(firstInvalidStep(filled({ accountType: "cnpj", document: VALID_CNPJ, companyName: "Acme Ltda" }))).toBeNull();
   });
 
   it("aponta o passo certo quando o dado errado é de um passo anterior", () => {
-    expect(firstInvalidStep(filled({ phone: "(11) 12" }))).toBe(2);
-    expect(firstInvalidStep(filled({ segment: "" }))).toBe(4);
-    expect(firstInvalidStep(filled({ confirmPassword: "outra" }))).toBe(5);
-    expect(firstInvalidStep(filled({ acceptTerms: false }))).toBe(6);
+    expect(firstInvalidStep(filled({ phone: "(11) 12" }))).toBe(1);
+    expect(firstInvalidStep(filled({ document: "123" }))).toBe(2);
+    expect(firstInvalidStep(filled({ segment: "" }))).toBe(3);
+    expect(firstInvalidStep(filled({ confirmPassword: "outra" }))).toBe(4);
+    expect(firstInvalidStep(filled({ acceptTerms: false }))).toBe(4);
   });
 });
 
@@ -221,7 +223,7 @@ describe("envio", () => {
 
   it("resumo mostra os rótulos, não os códigos, agrupado pelo passo de cada dado", () => {
     const sections = summarySections(filled());
-    expect(sections.map((s) => [s.title, s.step])).toEqual([["Você", 1], ["Contato", 2], ["Documento", 3], ["Negócio", 4]]);
+    expect(sections.map((s) => [s.title, s.step])).toEqual([["Você", 1], ["Recebimento", 2], ["Operação", 3]]);
     const rows = Object.fromEntries(sections.flatMap((s) => s.rows).map((r) => [r.label, r.value]));
     expect(rows["O que vende"]).toBe("Curso / Infoproduto");
     expect(rows["Faturamento"]).toBe("Até R$ 10 mil por mês");
@@ -230,8 +232,8 @@ describe("envio", () => {
     expect(rows["WhatsApp"]).toBe("(11) 91234-5678");
     expect(rows["Razão social"]).toBeUndefined();
     const company = summarySections(filled({ accountType: "cnpj", document: VALID_CNPJ, companyName: "Acme" }));
-    expect(company[2].rows.map((r) => r.label)).toEqual(["Razão social", "CNPJ"]);
-    expect(company[0].rows[1].label).toBe("Responsável");
+    expect(company[1].rows.map((r) => r.label)).toEqual(["Tipo de conta", "Razão social", "CNPJ"]);
+    expect(company[0].rows[0].label).toBe("Responsável");
   });
 
   it("segundos restantes nunca ficam negativos", () => {

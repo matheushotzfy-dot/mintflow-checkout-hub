@@ -1,14 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { ArrowRight, Briefcase, Building2, Check, Mail, PenLine, Shield, User } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { ArrowLeft, ArrowRight, Building2, Check, Mail, Shield, User } from "lucide-react";
 import { toast } from "sonner";
-import { cn } from "@/lib/utils";
-import { AccountStrip, AfterSignupList } from "@/components/auth/AuthAside";
-import { Button } from "@/components/ui/button";
 import {
   requestSignup, resendSignupEmail, signInSeller, type SignupFailureKind,
 } from "./authApi";
 import {
-  EMPTY_SIGNUP, PASSWORD_MAX, REFERRAL_OPTIONS, REVENUE_OPTIONS, SEGMENT_OPTIONS, SIGNUP_STEPS, TOTAL_STEPS, ACCOUNT_TYPE_OPTIONS,
+  AFTER_SIGNUP, EMPTY_SIGNUP, PASSWORD_MAX, REFERRAL_OPTIONS, REVENUE_OPTIONS, SEGMENT_OPTIONS, SIGNUP_STEPS, TOTAL_STEPS, ACCOUNT_TYPE_OPTIONS,
   buildAccountPreview, buildSignupRequest, fieldsOfStep, firstInvalidStep, formatDocument, formatPhone, normalizeEmail, stepErrors, suggestEmail,
   summarySections, type AccountPreview, type SignupField, type SignupForm,
 } from "./authModel";
@@ -34,16 +31,8 @@ interface SignupFlowProps {
 
 const ACCOUNT_CHOICES: Choice[] = ACCOUNT_TYPE_OPTIONS.map((o) => ({
   ...o,
-  icon: o.value === "cnpj" ? <Building2 className="h-[18px] w-[18px]" aria-hidden="true" /> : <User className="h-[18px] w-[18px]" aria-hidden="true" />,
+  icon: o.value === "cnpj" ? <Building2 aria-hidden="true" /> : <User aria-hidden="true" />,
 }));
-
-/** Ícone de cada bloco da revisão (pelo passo em que o dado foi preenchido). */
-const SECTION_ICONS: Record<number, ReactNode> = {
-  1: <User aria-hidden="true" />,
-  2: <Mail aria-hidden="true" />,
-  3: <Shield aria-hidden="true" />,
-  4: <Briefcase aria-hidden="true" />,
-};
 
 export function SignupFlow({ onStepChange, onPreviewChange, onSuccess, onLogin, onRecover }: SignupFlowProps) {
   const [form, setForm] = useState<SignupForm>(EMPTY_SIGNUP);
@@ -177,30 +166,30 @@ export function SignupFlow({ onStepChange, onPreviewChange, onSuccess, onLogin, 
   if (phase === "verify") {
     const email = normalizeEmail(form.email);
     return (
-      <div>
-        <AuthHeading title="Confirme seu e-mail" sub="Falta um passo para ativar a conta." />
-        <div className="mt-6 space-y-4">
-          <div className="flex items-start gap-3 rounded-[10px] bg-muted/60 px-4 py-4 ring-1 ring-border">
-            <Mail className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-            <p className="text-[13px] leading-relaxed text-muted-foreground">
-              Enviamos um link de confirmação para <span className="font-medium text-foreground [overflow-wrap:anywhere]">{email}</span>. Abra o e-mail e clique no link para ativar a conta. Se não encontrar, olhe o spam.
-            </p>
-          </div>
-          <ol className="grid gap-2.5 text-[13.5px] leading-relaxed text-muted-foreground" aria-label="O que vem agora">
-            <li className="flex gap-3"><span className="auth-step-n" aria-hidden>1</span><span>Abra o e-mail e clique no link de confirmação.</span></li>
-            <li className="flex gap-3"><span className="auth-step-n" aria-hidden>2</span><span>Entre com o e-mail e a senha que você acabou de criar.</span></li>
-            <li className="flex gap-3"><span className="auth-step-n" aria-hidden>3</span><span>No painel, envie os documentos e monte o primeiro produto.</span></li>
-          </ol>
-          {resend && <FormNotice tone={resend.tone}>{resend.text}</FormNotice>}
-          <Button type="button" variant="outline" disabled={resending || cooldown.seconds > 0} onClick={() => void handleResend()} className={`w-full ${secondaryButtonClass}`}>
-            {resending ? "Enviando…" : cooldown.seconds > 0 ? `Reenviar e-mail em ${cooldown.seconds} s` : "Reenviar e-mail"}
-          </Button>
-          <Button type="button" onClick={() => onLogin(email)} className={primaryButtonClass}>Já confirmei, entrar</Button>
-          <p className="text-center text-[13px] text-muted-foreground">
-            E-mail errado?{" "}
-            <button type="button" onClick={() => { setPhase("form"); setStep(2); }} className={linkButtonClass}>Corrigir e-mail</button>
+      <div className="vza-flow">
+        <AuthHeading title="Confirme seu e-mail" sub="A conta foi criada. Falta ativar pelo link que enviamos." />
+        <div className="vza-mailbox">
+          <Mail aria-hidden="true" />
+          <p>
+            Enviamos o link para <strong className="[overflow-wrap:anywhere]">{email}</strong>. Se não encontrar, olhe o spam.
           </p>
         </div>
+        <ol className="vza-seq" aria-label="O que vem agora">
+          <li><span aria-hidden="true">1</span><p>Abra o e-mail e clique no link de confirmação.</p></li>
+          <li><span aria-hidden="true">2</span><p>Entre com o e-mail e a senha que você acabou de criar.</p></li>
+          <li><span aria-hidden="true">3</span><p>No painel, envie os documentos e monte o primeiro produto.</p></li>
+        </ol>
+        <div className="vza-stack">
+          {resend && <FormNotice tone={resend.tone}>{resend.text}</FormNotice>}
+          <button type="button" onClick={() => onLogin(email)} className={primaryButtonClass}>Já confirmei, entrar</button>
+          <button type="button" disabled={resending || cooldown.seconds > 0} onClick={() => void handleResend()} className={secondaryButtonClass}>
+            {resending ? "Enviando…" : cooldown.seconds > 0 ? `Reenviar e-mail em ${cooldown.seconds} s` : "Reenviar e-mail"}
+          </button>
+        </div>
+        <p className="vza-alt">
+          E-mail errado?{" "}
+          <button type="button" onClick={() => { setPhase("form"); setStep(1); }} className={linkButtonClass}>Corrigir e-mail</button>
+        </p>
       </div>
     );
   }
@@ -209,13 +198,12 @@ export function SignupFlow({ onStepChange, onPreviewChange, onSuccess, onLogin, 
   const working = phase !== "form";
   const emailSuggestion = touched.email ? suggestEmail(form.email) : null;
   const isCompany = form.accountType === "cnpj";
+  const last = step === TOTAL_STEPS;
 
   return (
-    <div>
-      <AuthHeading title={heading.title} sub={heading.sub} />
-
-      {/* O trilho do cadastro: passo feito vira um botão para voltar a ele; o atual fica aceso. */}
-      <nav className="auth-rail mt-6" aria-label="Etapas do cadastro">
+    <div className="vza-flow">
+      {/* Etapas: quatro trechos de uma linha só. Etapa feita vira botão para voltar a ela; a atual fica acesa. */}
+      <nav className="vza-steps" aria-label="Etapas do cadastro">
         <ol>
           {SIGNUP_STEPS.map((s, index) => {
             const n = index + 1;
@@ -223,47 +211,33 @@ export function SignupFlow({ onStepChange, onPreviewChange, onSuccess, onLogin, 
             return (
               <li key={s.tag} data-state={state} aria-current={state === "current" ? "step" : undefined}>
                 {state === "done" ? (
-                  <button type="button" className="auth-rail-node rounded-full" disabled={working} aria-label={`Voltar para ${s.tag}`} title={s.tag}
-                    onClick={() => { setReturnToReview(false); setStep(n); }}>
-                    <Check aria-hidden="true" />
+                  <button type="button" disabled={working} aria-label={`Voltar para ${s.tag}`} onClick={() => { setReturnToReview(false); setStep(n); }}>
+                    <span className="vza-step-line" aria-hidden="true" />
+                    <span className="vza-step-name"><Check aria-hidden="true" />{s.tag}</span>
                   </button>
                 ) : (
-                  <span className="auth-rail-node"><span aria-hidden="true">{n}</span><span className="sr-only">{`Passo ${n}: ${s.tag}`}</span></span>
+                  <span className="vza-step-static">
+                    <span className="vza-step-line" aria-hidden="true" />
+                    <span className="vza-step-name">{s.tag}</span>
+                  </span>
                 )}
               </li>
             );
           })}
         </ol>
-        <p className="auth-rail-now">
-          <span className="font-semibold text-foreground">{heading.tag}</span>
-          <span className="tabular-nums text-muted-foreground">Passo {step} de {TOTAL_STEPS}</span>
-        </p>
+        <p className="sr-only">Passo {step} de {TOTAL_STEPS}: {heading.tag}</p>
       </nav>
 
-      {/* Sem o painel ao lado (celular e tablet), a conta montada e o motivo do passo ficam nesta faixa. */}
-      {step < TOTAL_STEPS && (
-        <div className="mt-4 lg:hidden">
-          <AccountStrip preview={preview} step={step} />
-        </div>
-      )}
+      <AuthHeading title={heading.title} sub={heading.sub} />
 
-      <form ref={formRef} onSubmit={handleSubmit} noValidate className="mt-5" aria-label={`Cadastro, passo ${step} de ${TOTAL_STEPS}`}>
-        <div key={step} className="vp-fade space-y-4">
+      <form ref={formRef} onSubmit={handleSubmit} noValidate aria-label={`Cadastro, passo ${step} de ${TOTAL_STEPS}`}>
+        <div key={step} className="vza-stack vza-swap">
           {step === 1 && (
             <>
-              <ChoiceGroup
-                id="su-accountType"
-                name="accountType"
-                legend="Como você vai receber?"
-                value={form.accountType}
-                onChange={chooseAccountType}
-                options={ACCOUNT_CHOICES}
-                variant="card"
-              />
               <TextField
                 id="su-fullName"
                 data-autofocus=""
-                label={isCompany ? "Nome completo do responsável" : "Nome completo"}
+                label="Nome completo"
                 value={form.fullName}
                 onChange={(e) => set("fullName", e.target.value)}
                 onBlur={() => touch(["fullName"])}
@@ -273,24 +247,7 @@ export function SignupFlow({ onStepChange, onPreviewChange, onSuccess, onLogin, 
                 maxLength={120}
               />
               <TextField
-                id="su-nickname"
-                label="Como quer ser chamado?"
-                value={form.nickname}
-                onChange={(e) => set("nickname", e.target.value)}
-                onBlur={() => touch(["nickname"])}
-                error={shown("nickname")}
-                placeholder="Ex.: João, Mari…"
-                autoComplete="nickname"
-                maxLength={30}
-              />
-            </>
-          )}
-
-          {step === 2 && (
-            <>
-              <TextField
                 id="su-email"
-                data-autofocus=""
                 label="E-mail"
                 type="email"
                 value={form.email}
@@ -301,30 +258,51 @@ export function SignupFlow({ onStepChange, onPreviewChange, onSuccess, onLogin, 
                   <>Você quis dizer{" "}
                     <button type="button" onClick={() => set("email", emailSuggestion)} className={linkButtonClass}>{emailSuggestion}</button>?
                   </>
-                ) : "É com ele que você entra na conta e recupera a senha."}
-                placeholder="seu@email.com"
+                ) : "É o seu login e é por ele que a senha se recupera."}
+                placeholder="voce@empresa.com"
                 autoComplete="email"
                 inputMode="email"
                 autoCapitalize="none"
                 spellCheck={false}
               />
-              <TextField
-                id="su-phone"
-                label="WhatsApp"
-                value={form.phone}
-                onChange={(e) => set("phone", formatPhone(e.target.value))}
-                onBlur={() => touch(["phone"])}
-                error={shown("phone")}
-                hint="Com DDD. É o número de contato da conta."
-                placeholder="(11) 91234-5678"
-                autoComplete="tel-national"
-                inputMode="tel"
-              />
+              <div className="vza-pair">
+                <TextField
+                  id="su-nickname"
+                  label="Como quer ser chamado"
+                  value={form.nickname}
+                  onChange={(e) => set("nickname", e.target.value)}
+                  onBlur={() => touch(["nickname"])}
+                  error={shown("nickname")}
+                  placeholder="Ex.: Mari"
+                  autoComplete="nickname"
+                  maxLength={30}
+                />
+                <TextField
+                  id="su-phone"
+                  label="WhatsApp"
+                  value={form.phone}
+                  onChange={(e) => set("phone", formatPhone(e.target.value))}
+                  onBlur={() => touch(["phone"])}
+                  error={shown("phone")}
+                  placeholder="(11) 91234-5678"
+                  autoComplete="tel-national"
+                  inputMode="tel"
+                />
+              </div>
             </>
           )}
 
-          {step === 3 && (
+          {step === 2 && (
             <>
+              <ChoiceGroup
+                id="su-accountType"
+                name="accountType"
+                legend="Tipo de conta"
+                value={form.accountType}
+                onChange={chooseAccountType}
+                options={ACCOUNT_CHOICES}
+                variant="segment"
+              />
               {isCompany && (
                 <TextField
                   id="su-companyName"
@@ -350,22 +328,21 @@ export function SignupFlow({ onStepChange, onPreviewChange, onSuccess, onLogin, 
                 placeholder={isCompany ? "00.000.000/0000-00" : "000.000.000-00"}
                 inputMode="numeric"
                 autoComplete="off"
+                className="vza-mono"
               />
-              <div className="flex items-start gap-3 rounded-[10px] bg-muted/50 px-4 py-3 ring-1 ring-border">
-                <Shield className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                <p className="text-[12.5px] leading-relaxed text-muted-foreground">
-                  O documento é usado apenas para validar seu recebimento e não pode ser alterado depois. Ele fica criptografado e nunca aparece para seus clientes.
-                </p>
-              </div>
+              <p className="vza-aside-note">
+                <Shield aria-hidden="true" />
+                <span>O documento fica criptografado, nunca aparece para os seus clientes e não pode ser alterado depois{isCompany ? ". O nome do passo anterior é o do responsável pela empresa." : "."}</span>
+              </p>
             </>
           )}
 
-          {step === 4 && (
+          {step === 3 && (
             <>
               <ChoiceGroup
                 id="su-segment"
                 name="segment"
-                legend="O que você vende?"
+                legend="O que você vende"
                 value={form.segment}
                 onChange={(v) => { set("segment", v); touch(["segment"]); }}
                 options={SEGMENT_OPTIONS}
@@ -374,7 +351,7 @@ export function SignupFlow({ onStepChange, onPreviewChange, onSuccess, onLogin, 
               <ChoiceGroup
                 id="su-monthlyRevenue"
                 name="monthlyRevenue"
-                legend="Faturamento mensal estimado"
+                legend="Faturamento por mês, estimado"
                 value={form.monthlyRevenue}
                 onChange={(v) => { set("monthlyRevenue", v); touch(["monthlyRevenue"]); }}
                 options={REVENUE_OPTIONS}
@@ -383,7 +360,7 @@ export function SignupFlow({ onStepChange, onPreviewChange, onSuccess, onLogin, 
               <ChoiceGroup
                 id="su-referralSource"
                 name="referralSource"
-                legend="Onde conheceu a VetzPay?"
+                legend="Onde conheceu a CoinPag"
                 value={form.referralSource}
                 onChange={(v) => { set("referralSource", v); touch(["referralSource"]); }}
                 options={REFERRAL_OPTIONS}
@@ -393,7 +370,7 @@ export function SignupFlow({ onStepChange, onPreviewChange, onSuccess, onLogin, 
             </>
           )}
 
-          {step === 5 && (
+          {last && (
             <>
               <div>
                 <PasswordField
@@ -425,32 +402,29 @@ export function SignupFlow({ onStepChange, onPreviewChange, onSuccess, onLogin, 
                 visible={showPassword}
                 onToggleVisible={() => setShowPassword((v) => !v)}
               />
-            </>
-          )}
 
-          {step === 6 && (
-            <>
-              <div className="auth-review">
+              {/* Conferência: cada grupo com o que foi preenchido e um "Editar" que volta à etapa e retorna aqui. */}
+              <div className="vza-review">
+                <p className="vza-review-title">Confira antes de criar</p>
                 {summarySections(form).map((section) => (
-                  <section key={section.title} aria-labelledby={`su-review-${section.step}`} className="auth-review-block">
-                    <div className="flex items-center gap-2.5">
-                      <span className="auth-review-icon">{SECTION_ICONS[section.step]}</span>
-                      <h2 id={`su-review-${section.step}`} className="flex-1 text-[13.5px] font-bold text-foreground">{section.title}</h2>
+                  <section key={section.title} aria-labelledby={`su-review-${section.step}`} className="vza-review-block">
+                    <div className="vza-review-head">
+                      <h2 id={`su-review-${section.step}`}>{section.title}</h2>
                       <button
                         type="button"
                         onClick={() => { setReturnToReview(true); setStep(section.step); }}
                         disabled={working}
                         aria-label={`Editar ${section.title.toLowerCase()}`}
-                        className="auth-review-edit rounded-full"
+                        className="vza-link"
                       >
-                        <PenLine aria-hidden="true" />Editar
+                        Editar
                       </button>
                     </div>
-                    <dl className="mt-2 grid gap-1 sm:pl-[2.6rem]">
+                    <dl>
                       {section.rows.map((row) => (
-                        <div key={row.label} className="grid grid-cols-[minmax(0,6rem)_minmax(0,1fr)] items-baseline gap-3 sm:grid-cols-[minmax(0,7.25rem)_minmax(0,1fr)]">
-                          <dt className="text-[13px] text-muted-foreground">{row.label}</dt>
-                          <dd className="text-[13.5px] font-semibold text-foreground [overflow-wrap:anywhere]">{row.value || "—"}</dd>
+                        <div key={row.label}>
+                          <dt>{row.label}</dt>
+                          <dd>{row.value || "—"}</dd>
                         </div>
                       ))}
                     </dl>
@@ -458,13 +432,18 @@ export function SignupFlow({ onStepChange, onPreviewChange, onSuccess, onLogin, 
                 ))}
               </div>
 
-              {/* No computador o "depois" aparece no painel ao lado. */}
+              {/* No computador o "depois" fica no painel ao lado. */}
               <div className="lg:hidden">
-                <p className="text-[13px] font-bold text-foreground">Depois de criar a conta</p>
-                <AfterSignupList className="mt-2.5" />
+                <p className="vza-review-title">Depois de criar a conta</p>
+                <ol className="vza-seq vza-seq-sm">
+                  {AFTER_SIGNUP.map((item, i) => (
+                    <li key={item.title}><span aria-hidden="true">{i + 1}</span><p><strong>{item.title}</strong> {item.text}</p></li>
+                  ))}
+                </ol>
               </div>
+
               <div>
-                <label className="flex cursor-pointer items-start gap-3 rounded-[12px] px-4 py-3.5 ring-1 ring-border transition-colors hover:bg-muted/30">
+                <label className="vza-check">
                   <input
                     id="su-acceptTerms"
                     type="checkbox"
@@ -472,9 +451,8 @@ export function SignupFlow({ onStepChange, onPreviewChange, onSuccess, onLogin, 
                     onChange={(e) => { set("acceptTerms", e.target.checked); touch(["acceptTerms"]); }}
                     aria-invalid={shown("acceptTerms") ? true : undefined}
                     aria-describedby={shown("acceptTerms") ? "su-acceptTerms-error" : undefined}
-                    className="mt-0.5 h-[18px] w-[18px] shrink-0 accent-primary"
                   />
-                  <span className="text-[13px] leading-relaxed text-muted-foreground">
+                  <span>
                     Li e concordo com os{" "}
                     <a href="/termos-de-uso" target="_blank" rel="noopener noreferrer" className={linkButtonClass}>Termos de Uso</a>{" "}
                     e com a{" "}
@@ -482,10 +460,9 @@ export function SignupFlow({ onStepChange, onPreviewChange, onSuccess, onLogin, 
                   </span>
                 </label>
                 {shown("acceptTerms") && (
-                  <p id="su-acceptTerms-error" role="alert" className="mt-1.5 text-[12.5px] leading-snug text-destructive">{shown("acceptTerms")}</p>
+                  <p id="su-acceptTerms-error" role="alert" className="vza-error">{shown("acceptTerms")}</p>
                 )}
               </div>
-
             </>
           )}
 
@@ -495,8 +472,8 @@ export function SignupFlow({ onStepChange, onPreviewChange, onSuccess, onLogin, 
                 tone="error"
                 actions={failure.kind === "rejected" ? (
                   <>
-                    <button type="button" onClick={() => onLogin(normalizeEmail(form.email))} className={`text-[13px] ${linkButtonClass}`}>Entrar na conta</button>
-                    <button type="button" onClick={() => onRecover(normalizeEmail(form.email))} className={`text-[13px] ${linkButtonClass}`}>Recuperar senha</button>
+                    <button type="button" onClick={() => onLogin(normalizeEmail(form.email))} className={linkButtonClass}>Entrar na conta</button>
+                    <button type="button" onClick={() => onRecover(normalizeEmail(form.email))} className={linkButtonClass}>Recuperar senha</button>
                   </>
                 ) : undefined}
               >
@@ -505,25 +482,25 @@ export function SignupFlow({ onStepChange, onPreviewChange, onSuccess, onLogin, 
             </div>
           )}
 
-          <div className="flex gap-3 pt-1">
+          <div className="vza-actions">
             {step > 1 && (
-              <Button type="button" variant="outline" disabled={working} onClick={() => { setReturnToReview(false); setStep(step - 1); }} className={cn(secondaryButtonClass, "flex-1")}>
-                Voltar
-              </Button>
+              <button type="button" disabled={working} onClick={() => { setReturnToReview(false); setStep(step - 1); }} className={secondaryButtonClass} aria-label="Voltar">
+                <ArrowLeft aria-hidden="true" /><span className="vza-hide-xs">Voltar</span>
+              </button>
             )}
-            <Button type="submit" disabled={working} className={cn(primaryButtonClass, step > 1 && "w-auto flex-[1.6]")}>
-              {phase === "creating" ? <><Spinner className="mr-2" />Criando conta…</>
-                : phase === "signing-in" ? <><Spinner className="mr-2" />Entrando…</>
-                : step < TOTAL_STEPS && returnToReview ? "Voltar à revisão"
-                : step < TOTAL_STEPS ? <>Continuar <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" /></>
+            <button type="submit" disabled={working} className={`${primaryButtonClass} vza-grow`}>
+              {phase === "creating" ? <><Spinner />Criando conta…</>
+                : phase === "signing-in" ? <><Spinner />Entrando…</>
+                : !last && returnToReview ? "Voltar à revisão"
+                : !last ? <>Continuar <ArrowRight aria-hidden="true" /></>
                 : "Criar conta"}
-            </Button>
+            </button>
           </div>
         </div>
       </form>
 
-      <p className="mt-5 text-center text-[13px] text-muted-foreground">
-        Já possui uma conta?{" "}
+      <p className="vza-alt">
+        Já tem conta?{" "}
         <button type="button" onClick={() => onLogin()} disabled={working} className={linkButtonClass}>Entrar</button>
       </p>
     </div>

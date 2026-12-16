@@ -5,23 +5,16 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { AlertTriangle, Eye, EyeOff, Info } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Seo } from "@/components/Seo";
-import { VetzPayLogo } from "@/components/VetzPayLogo";
+import { AuthFrame } from "@/components/auth/AuthFrame";
 import { useMemberSkin } from "@/hooks/useMemberSkin";
 import { friendlyError } from "@/lib/friendlyError";
 
 type Mode = "login" | "register" | "recover-email" | "recover-code";
 
 const HOME = "/membros-area";
-const input =
-  "h-12 w-full rounded-[14px] border border-white/10 bg-white/[0.04] px-4 text-[16px] text-foreground placeholder:text-muted-foreground/60 transition-colors focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:opacity-60";
-const label = "mb-1.5 block text-[14px] font-semibold text-foreground";
-const primaryBtn =
-  "inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary text-[15.5px] font-bold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-60";
-const linkBtn = "font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded";
-
 /** Mesma regra de senha do painel: 8+ caracteres com maiúscula, minúscula e número. */
 const PASSWORD_RE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
 const PASSWORD_HINT = "Use 8 ou mais caracteres, com letra maiúscula, minúscula e número.";
@@ -32,19 +25,18 @@ function PasswordField({ id, value, onChange, autoComplete, disabled, describedB
 }) {
   const [show, setShow] = useState(false);
   return (
-    <div>
-      <label htmlFor={id} className={label}>{labelText}</label>
-      <div className="relative">
+    <div className="vza-field">
+      <div className="vza-label-row"><label htmlFor={id} className="vza-label">{labelText}</label></div>
+      <div className="vza-control">
         <input
           id={id} type={show ? "text" : "password"} value={value} onChange={(e) => onChange(e.target.value)}
-          autoComplete={autoComplete} disabled={disabled} aria-describedby={describedBy} className={`${input} pr-12`}
+          autoComplete={autoComplete} disabled={disabled} aria-describedby={describedBy} className="vza-input vza-input-trail"
         />
-        <button
-          type="button" onClick={() => setShow((s) => !s)} aria-label={show ? "Ocultar senha" : "Mostrar senha"} aria-pressed={show}
-          className="absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        >
-          {show ? <EyeOff className="h-[18px] w-[18px]" aria-hidden /> : <Eye className="h-[18px] w-[18px]" aria-hidden />}
-        </button>
+        <span className="vza-trailing">
+          <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? "Ocultar senha" : "Mostrar senha"} aria-pressed={show} className="vza-eye">
+            {show ? <EyeOff aria-hidden /> : <Eye aria-hidden />}
+          </button>
+        </span>
       </div>
     </div>
   );
@@ -150,7 +142,13 @@ export default function MemberAuth() {
   };
 
   if (checking) {
-    return <div className="grid min-h-dvh place-items-center bg-background" role="status" aria-label="Carregando"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground motion-reduce:animate-none" aria-hidden /></div>;
+    return (
+      <AuthFrame tag="área de membros">
+        <div className="vza-status" role="status" aria-label="Carregando">
+          <span className="vza-status-mark"><span className="vza-spinner" aria-hidden /></span>
+        </div>
+      </AuthFrame>
+    );
   }
 
   const copy: Record<Mode, { title: string; sub: string; cta: string }> = {
@@ -162,37 +160,37 @@ export default function MemberAuth() {
   const c = copy[mode];
 
   return (
-    <div className="min-h-dvh bg-background text-foreground antialiased">
+    <AuthFrame
+      tag="área de membros"
+      footer={<><span>Seus cursos, aulas e certificados.</span><span className="vza-foot-links"><Link to="/">Voltar ao site</Link></span></>}
+    >
       <Seo title="Área de membros — Entrar" description="Entre para assistir às aulas, baixar materiais e acompanhar seu progresso." path="/membros-area/login" noindex />
-      <div className="mx-auto flex min-h-dvh w-full max-w-[440px] flex-col justify-center px-5 py-10">
-        <div className="mb-8 flex items-center gap-2.5">
-          <VetzPayLogo size={32} />
-          <span className="text-[17px] font-extrabold tracking-[-0.02em]">Área de membros</span>
+      <div className="vza-flow">
+        <div className="vza-heading">
+          <h1 ref={headingRef} tabIndex={-1} className="vza-title">{c.title}</h1>
+          <p className="vza-sub">{c.sub}</p>
         </div>
 
-        <h1 ref={headingRef} tabIndex={-1} className="text-[32px] font-extrabold leading-tight tracking-[-0.03em] outline-none">{c.title}</h1>
-        <p className="mt-2 text-[16px] leading-relaxed text-muted-foreground">{c.sub}</p>
-
-        <form onSubmit={onSubmit} noValidate className="mt-8 space-y-4" aria-busy={busy}>
+        <form onSubmit={onSubmit} noValidate className="vza-stack" aria-busy={busy}>
           {mode === "register" && (
-            <div>
-              <label htmlFor="ma-name" className={label}>Nome</label>
-              <input id="ma-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" disabled={busy} className={input} />
+            <div className="vza-field">
+              <div className="vza-label-row"><label htmlFor="ma-name" className="vza-label">Nome</label></div>
+              <input id="ma-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" disabled={busy} className="vza-input" />
             </div>
           )}
 
-          <div>
-            <label htmlFor="ma-email" className={label}>E-mail</label>
+          <div className="vza-field">
+            <div className="vza-label-row"><label htmlFor="ma-email" className="vza-label">E-mail</label></div>
             <input
               id="ma-email" type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email" autoCapitalize="none" spellCheck={false} disabled={busy || mode === "recover-code"} className={input}
+              autoComplete="email" autoCapitalize="none" spellCheck={false} disabled={busy || mode === "recover-code"} className="vza-input"
             />
           </div>
 
           {mode === "recover-code" && (
-            <div>
-              <label htmlFor="ma-code" className={label}>Código</label>
-              <input id="ma-code" inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} disabled={busy} className={`${input} tracking-[0.3em]`} />
+            <div className="vza-field">
+              <div className="vza-label-row"><label htmlFor="ma-code" className="vza-label">Código</label></div>
+              <input id="ma-code" inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} disabled={busy} className="vza-input vza-code" />
             </div>
           )}
 
@@ -204,37 +202,41 @@ export default function MemberAuth() {
               labelText={mode === "recover-code" ? "Nova senha" : "Senha"}
             />
           )}
-          {mode !== "login" && mode !== "recover-email" && <p id="ma-pass-hint" className="-mt-2 text-[13.5px] text-muted-foreground">{PASSWORD_HINT}</p>}
+          {mode !== "login" && mode !== "recover-email" && <p id="ma-pass-hint" className="vza-hint" style={{ marginTop: -8 }}>{PASSWORD_HINT}</p>}
           {mode === "recover-code" && <PasswordField id="ma-confirm" value={confirm} onChange={setConfirm} disabled={busy} autoComplete="new-password" labelText="Repita a nova senha" />}
 
           {mode === "login" && (
-            <div className="text-right text-[14px]">
-              <button type="button" onClick={() => go("recover-email")} className={linkBtn}>Esqueci minha senha</button>
-            </div>
+            <p className="vza-alt" style={{ textAlign: "right", marginTop: -6 }}>
+              <button type="button" onClick={() => go("recover-email")} className="vza-link">Esqueci minha senha</button>
+            </p>
           )}
 
           <div aria-live="polite" className="empty:hidden">
-            {error && <p role="alert" className="rounded-[14px] bg-destructive/15 px-4 py-3 text-[14.5px] font-medium text-destructive-foreground">{error}</p>}
-            {!error && notice && <p className="rounded-[14px] bg-primary/15 px-4 py-3 text-[14.5px] font-medium text-foreground">{notice}</p>}
+            {error && (
+              <div role="alert" data-tone="error" className="vza-notice">
+                <AlertTriangle className="vza-notice-icon" aria-hidden /><div className="min-w-0 flex-1"><p>{error}</p></div>
+              </div>
+            )}
+            {!error && notice && (
+              <div data-tone="info" className="vza-notice">
+                <Info className="vza-notice-icon" aria-hidden /><div className="min-w-0 flex-1"><p>{notice}</p></div>
+              </div>
+            )}
           </div>
 
-          <button type="submit" disabled={busy} className={primaryBtn}>
-            {busy && <Loader2 className="h-[18px] w-[18px] animate-spin motion-reduce:animate-none" aria-hidden />}
+          <button type="submit" disabled={busy} className="vza-btn vza-btn-primary">
+            {busy && <span className="vza-spinner" aria-hidden />}
             {c.cta}
           </button>
         </form>
 
-        <div className="mt-6 space-y-2 text-center text-[14.5px] text-muted-foreground">
-          {mode === "login" && <p>Primeiro acesso? <button type="button" onClick={() => go("register")} className={linkBtn}>Crie sua conta</button></p>}
-          {mode === "register" && <p>Já tem conta? <button type="button" onClick={() => go("login")} className={linkBtn}>Entrar</button></p>}
-          {(mode === "recover-email" || mode === "recover-code") && <p><button type="button" onClick={() => go("login")} className={linkBtn}>Voltar para entrar</button></p>}
-          {mode === "recover-code" && <p><button type="button" onClick={() => go("recover-email")} className={linkBtn}>Pedir um novo código</button></p>}
+        <div className="vza-stack" style={{ gap: 8 }}>
+          {mode === "login" && <p className="vza-alt">Primeiro acesso? <button type="button" onClick={() => go("register")} className="vza-link">Crie sua conta</button></p>}
+          {mode === "register" && <p className="vza-alt">Já tem conta? <button type="button" onClick={() => go("login")} className="vza-link">Entrar</button></p>}
+          {(mode === "recover-email" || mode === "recover-code") && <p className="vza-alt"><button type="button" onClick={() => go("login")} className="vza-link">Voltar para entrar</button></p>}
+          {mode === "recover-code" && <p className="vza-alt"><button type="button" onClick={() => go("recover-email")} className="vza-link">Pedir um novo código</button></p>}
         </div>
-
-        <p className="mt-10 text-center text-[13px] text-muted-foreground/80">
-          <Link to="/" className="hover:text-foreground">Voltar ao site</Link>
-        </p>
       </div>
-    </div>
+    </AuthFrame>
   );
 }

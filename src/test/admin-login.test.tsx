@@ -109,7 +109,7 @@ describe("Tela de login do admin", () => {
     renderPage();
     const text = document.body.textContent ?? "";
     expect(text).not.toMatch(/2FA|uptime|99[.,]98|tempo real|imutável/i);
-    expect(text).toContain("As tentativas de entrada ficam registradas.");
+    expect(text).toContain("As tentativas de entrada ficam registradas e erros seguidos pausam o acesso por 15 minutos.");
   });
 
   it("campos vazios: mostra o que falta e não chama o servidor", async () => {

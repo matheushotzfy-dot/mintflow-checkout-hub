@@ -5,7 +5,6 @@ import {
   AuthHeading, FormNotice, PasswordField, Spinner, TextField, linkButtonClass, primaryButtonClass, useCountdown,
   type NoticeTone,
 } from "./fields";
-import { Button } from "@/components/ui/button";
 
 /** Depois de tantas senhas erradas seguidas a tela faz uma pausa curta (o servidor tem o limite de verdade). */
 export const LOGIN_PAUSE_AFTER = 5;
@@ -74,10 +73,10 @@ export function LoginForm({ initialEmail = "", notice, onSuccess, onCreateAccoun
   const paused = pause.seconds > 0;
 
   return (
-    <div>
-      <AuthHeading title="Bem-vindo de volta" sub="Entre para acompanhar sua operação." />
+    <div className="vza-flow">
+      <AuthHeading title="Entrar na CoinPag" sub="Acesse o painel da sua conta." />
 
-      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4" aria-label="Entrar na conta">
+      <form onSubmit={handleSubmit} noValidate className="vza-stack" aria-label="Entrar na conta">
         {notice && <FormNotice tone={notice.tone}>{notice.message}</FormNotice>}
 
         <TextField
@@ -88,7 +87,7 @@ export function LoginForm({ initialEmail = "", notice, onSuccess, onCreateAccoun
           value={email}
           onChange={(e) => { setEmail(e.target.value); if (errors.email) setErrors((p) => ({ ...p, email: undefined })); }}
           error={errors.email}
-          placeholder="seu@email.com"
+          placeholder="voce@empresa.com"
           autoComplete="username"
           inputMode="email"
           autoCapitalize="none"
@@ -99,26 +98,25 @@ export function LoginForm({ initialEmail = "", notice, onSuccess, onCreateAccoun
           ref={passwordRef}
           id="login-password"
           label="Senha"
+          labelAside={(
+            <button type="button" onClick={() => onRecover(normalizeEmail(email))} className={linkButtonClass}>
+              Esqueceu a senha?
+            </button>
+          )}
           value={password}
           onChange={(e) => { setPassword(e.target.value); if (errors.password) setErrors((p) => ({ ...p, password: undefined })); }}
           error={errors.password}
-          placeholder="Digite sua senha"
+          placeholder="Sua senha"
           autoComplete="current-password"
           visible={showPassword}
           onToggleVisible={() => setShowPassword((v) => !v)}
         />
 
-        <div className="flex justify-end">
-          <button type="button" onClick={() => onRecover(normalizeEmail(email))} className={`text-[13px] ${linkButtonClass}`}>
-            Esqueceu a senha?
-          </button>
-        </div>
-
         {failure && (
           <FormNotice
             tone="error"
             actions={failure.kind === "invalid" ? (
-              <button type="button" onClick={() => onRecover(normalizeEmail(email))} className={`text-[13px] ${linkButtonClass}`}>
+              <button type="button" onClick={() => onRecover(normalizeEmail(email))} className={linkButtonClass}>
                 Recuperar senha
               </button>
             ) : undefined}
@@ -127,15 +125,15 @@ export function LoginForm({ initialEmail = "", notice, onSuccess, onCreateAccoun
           </FormNotice>
         )}
 
-        <Button type="submit" disabled={loading || paused} className={primaryButtonClass}>
-          {loading ? <><Spinner className="mr-2" />Entrando…</> : paused ? `Tente de novo em ${pause.seconds} s` : "Entrar"}
-        </Button>
-
-        <p className="text-center text-[13px] text-muted-foreground">
-          Ainda não tem conta?{" "}
-          <button type="button" onClick={onCreateAccount} className={linkButtonClass}>Criar conta</button>
-        </p>
+        <button type="submit" disabled={loading || paused} className={primaryButtonClass}>
+          {loading ? <><Spinner />Entrando…</> : paused ? `Tente de novo em ${pause.seconds} s` : "Entrar"}
+        </button>
       </form>
+
+      <p className="vza-alt">
+        Ainda não tem conta?{" "}
+        <button type="button" onClick={onCreateAccount} className={linkButtonClass}>Criar conta</button>
+      </p>
     </div>
   );
 }

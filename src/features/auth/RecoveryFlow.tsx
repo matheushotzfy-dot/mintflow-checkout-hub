@@ -1,28 +1,31 @@
-import { useRef, useState, type FormEvent } from "react";
-import { CheckCircle2, KeyRound } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ArrowLeft, CheckCircle2, KeyRound } from "lucide-react";
 import { completePasswordReset, requestRecoveryCode } from "./authApi";
 import {
   normalizeEmail, validateEmail, validatePassword, validatePasswordConfirmation,
 } from "./authModel";
 import {
   AuthHeading, FormNotice, PasswordField, PasswordHelp, Spinner, TextField, linkButtonClass, primaryButtonClass,
-  secondaryButtonClass, useCountdown,
+  useCountdown,
 } from "./fields";
 
 export const RESEND_SECONDS = 30;
 export const CODE_LENGTH = 6;
 
-type Stage = "email" | "code" | "done";
+export type RecoveryStage = "email" | "code" | "done";
+type Stage = RecoveryStage;
 
 interface RecoveryFlowProps {
   initialEmail?: string;
   /** Volta ao login; `email` leva o e-mail digitado para o campo do login e `changed` diz que a senha acabou de ser trocada. */
   onBack: (email?: string, changed?: boolean) => void;
+  /** Avisa a etapa atual (o painel ao lado acende a etapa certa). */
+  onStageChange?: (stage: RecoveryStage) => void;
 }
 
-export function RecoveryFlow({ initialEmail = "", onBack }: RecoveryFlowProps) {
+export function RecoveryFlow({ initialEmail = "", onBack, onStageChange }: RecoveryFlowProps) {
   const [stage, setStage] = useState<Stage>("email");
+  useEffect(() => { onStageChange?.(stage); }, [stage, onStageChange]);
   const [email, setEmail] = useState(initialEmail);
   const [emailError, setEmailError] = useState("");
   const [sending, setSending] = useState(false);
@@ -113,16 +116,14 @@ export function RecoveryFlow({ initialEmail = "", onBack }: RecoveryFlowProps) {
   /* ───────── 3. pronto ───────── */
   if (stage === "done") {
     return (
-      <div>
-        <AuthHeading title="Senha alterada" sub="Sua conta está protegida com a nova senha." />
-        <div className="mt-6 space-y-5">
-          <div className="flex items-center gap-3 rounded-[10px] bg-success/10 px-4 py-4 ring-1 ring-success/30" role="status">
-            <CheckCircle2 className="h-6 w-6 shrink-0 text-success" aria-hidden="true" />
-            <p className="text-[13px] leading-relaxed text-foreground">
-              Por segurança, todos os aparelhos foram desconectados. Entre de novo com a nova senha.
-            </p>
+      <div className="vza-flow">
+        <AuthHeading title="Senha alterada" sub="A conta já está protegida pela nova senha." />
+        <div className="vza-stack">
+          <div className="vza-mailbox" data-tone="success" role="status">
+            <CheckCircle2 aria-hidden="true" />
+            <p>Por segurança, todos os aparelhos foram desconectados. Entre de novo com a nova senha.</p>
           </div>
-          <Button type="button" onClick={() => onBack(email, true)} className={primaryButtonClass}>Entrar</Button>
+          <button type="button" onClick={() => onBack(email, true)} className={primaryButtonClass}>Entrar</button>
         </div>
       </div>
     );
@@ -131,13 +132,13 @@ export function RecoveryFlow({ initialEmail = "", onBack }: RecoveryFlowProps) {
   /* ───────── 2. código + nova senha ───────── */
   if (stage === "code") {
     return (
-      <div>
+      <div className="vza-flow">
         <AuthHeading title="Criar nova senha" sub="Digite o código que enviamos e escolha a nova senha." />
-        <form onSubmit={handleResetSubmit} noValidate className="mt-6 space-y-4" aria-label="Criar nova senha">
-          <div className="flex items-start gap-3 rounded-[10px] bg-muted/60 px-4 py-3 ring-1 ring-border">
-            <KeyRound className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-            <p className="text-[13px] leading-relaxed text-muted-foreground">
-              Se <span className="font-medium text-foreground [overflow-wrap:anywhere]">{email}</span> tiver conta, o código chega nesse e-mail. Confira também o spam.
+        <form onSubmit={handleResetSubmit} noValidate className="vza-stack" aria-label="Criar nova senha">
+          <div className="vza-mailbox">
+            <KeyRound aria-hidden="true" />
+            <p>
+              Se <strong className="[overflow-wrap:anywhere]">{email}</strong> tiver conta, o código chega nesse e-mail. Confira também o spam.
             </p>
           </div>
 
@@ -152,7 +153,7 @@ export function RecoveryFlow({ initialEmail = "", onBack }: RecoveryFlowProps) {
             inputMode="numeric"
             autoComplete="one-time-code"
             maxLength={CODE_LENGTH}
-            className="text-center text-[20px] tracking-[0.5em]"
+            className="vza-code"
           />
 
           <div>
@@ -190,11 +191,11 @@ export function RecoveryFlow({ initialEmail = "", onBack }: RecoveryFlowProps) {
           {sendError && <FormNotice tone="error">{sendError}</FormNotice>}
           {resentAt && !sendError && cooldown.seconds > 0 && <FormNotice tone="info">Pedimos um novo código. Use o mais recente.</FormNotice>}
 
-          <Button type="submit" disabled={saving} className={primaryButtonClass}>
-            {saving ? <><Spinner className="mr-2" />Alterando…</> : "Alterar senha"}
-          </Button>
+          <button type="submit" disabled={saving} className={primaryButtonClass}>
+            {saving ? <><Spinner />Alterando…</> : "Alterar senha"}
+          </button>
 
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-[13px]">
+          <div className="vza-split-links">
             <button type="button" disabled={sending || cooldown.seconds > 0} onClick={() => void sendCode(true)} className={linkButtonClass}>
               {sending ? "Enviando…" : cooldown.seconds > 0 ? `Reenviar código em ${cooldown.seconds} s` : "Reenviar código"}
             </button>
@@ -209,9 +210,9 @@ export function RecoveryFlow({ initialEmail = "", onBack }: RecoveryFlowProps) {
 
   /* ───────── 1. e-mail ───────── */
   return (
-    <div>
-      <AuthHeading title="Recuperar acesso" sub="Vamos enviar um código para o e-mail da sua conta." />
-      <form onSubmit={handleEmailSubmit} noValidate className="mt-6 space-y-4" aria-label="Recuperar acesso">
+    <div className="vza-flow">
+      <AuthHeading title="Recuperar acesso" sub="Enviamos um código de 6 números para o e-mail da conta." />
+      <form onSubmit={handleEmailSubmit} noValidate className="vza-stack" aria-label="Recuperar acesso">
         <TextField
           ref={emailRef}
           id="recovery-email"
@@ -220,7 +221,7 @@ export function RecoveryFlow({ initialEmail = "", onBack }: RecoveryFlowProps) {
           value={email}
           onChange={(e) => { setEmail(e.target.value); if (emailError) setEmailError(""); }}
           error={emailError}
-          placeholder="seu@email.com"
+          placeholder="voce@empresa.com"
           autoComplete="username"
           inputMode="email"
           autoCapitalize="none"
@@ -231,21 +232,22 @@ export function RecoveryFlow({ initialEmail = "", onBack }: RecoveryFlowProps) {
           <FormNotice
             tone="error"
             actions={!validateEmail(email) ? (
-              <button type="button" onClick={goToCode} className={`text-[13px] ${linkButtonClass}`}>Já tenho o código</button>
+              <button type="button" onClick={goToCode} className={linkButtonClass}>Já tenho o código</button>
             ) : undefined}
           >
             {sendError}
           </FormNotice>
         )}
 
-        <Button type="submit" disabled={sending} className={primaryButtonClass}>
-          {sending ? <><Spinner className="mr-2" />Enviando…</> : "Enviar código"}
-        </Button>
-
-        <Button type="button" variant="outline" onClick={() => onBack(normalizeEmail(email))} className={`w-full ${secondaryButtonClass}`}>
-          Voltar para o login
-        </Button>
+        <button type="submit" disabled={sending} className={primaryButtonClass}>
+          {sending ? <><Spinner />Enviando…</> : "Enviar código"}
+        </button>
       </form>
+      <p className="vza-alt">
+        <button type="button" onClick={() => onBack(normalizeEmail(email))} className={`${linkButtonClass} vza-back`}>
+          <ArrowLeft aria-hidden="true" />Voltar para o login
+        </button>
+      </p>
     </div>
   );
 }

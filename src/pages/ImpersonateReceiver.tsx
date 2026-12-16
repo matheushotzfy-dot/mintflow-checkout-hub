@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { XCircle } from "lucide-react";
+import { AuthFrame } from "@/components/auth/AuthFrame";
 
 /**
  * Impersonation receiver — postMessage pure-channel handshake.
@@ -92,28 +94,25 @@ export default function ImpersonateReceiver() {
   }, []);
 
   return (
-    <div className="h-dvh flex items-center justify-center bg-background">
-      <div className="flex flex-col items-center gap-4 text-center px-6">
-        {status !== "error" ? (
-          <>
-            <div className="h-10 w-10 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-            <p className="text-sm text-muted-foreground">
-              {status === "waiting" ? "Aguardando autorização do painel…" : "Aplicando sessão…"}
-            </p>
-          </>
-        ) : (
-          <>
-            <p className="text-base font-semibold text-foreground">Não foi possível continuar</p>
-            <p className="text-sm text-muted-foreground max-w-sm">{errorMsg}</p>
-            <button
-              onClick={() => window.close()}
-              className="mt-2 text-xs text-primary underline"
-            >
-              Fechar aba
-            </button>
-          </>
-        )}
-      </div>
-    </div>
+    <AuthFrame tag="entrar como seller">
+      {status !== "error" ? (
+        <div className="vza-status" role="status" aria-live="polite">
+          <span className="vza-status-mark"><span className="vza-spinner" aria-hidden /></span>
+          <div className="vza-heading">
+            <h1 className="vza-title">{status === "waiting" ? "Aguardando o painel" : "Abrindo a conta"}</h1>
+            <p className="vza-sub">{status === "waiting" ? "Aguardando autorização do painel…" : "Aplicando sessão…"}</p>
+          </div>
+        </div>
+      ) : (
+        <div className="vza-status" role="alert">
+          <span className="vza-status-mark" data-tone="error"><XCircle aria-hidden /></span>
+          <div className="vza-heading">
+            <h1 className="vza-title">Não foi possível continuar</h1>
+            <p className="vza-sub">{errorMsg}</p>
+          </div>
+          <button type="button" onClick={() => window.close()} className="vza-btn vza-btn-quiet">Fechar aba</button>
+        </div>
+      )}
+    </AuthFrame>
   );
 }
