@@ -2,135 +2,223 @@ import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
-import { ACCOUNT_STEPS, AWARD_MARKS, CHAPTERS, FAQ, HERO_FACTS, NAV_LINKS, PROOFS, SALE, SECURITY_POINTS, hasCompany } from "@/components/landing-vp/landingData";
-import { LANDING_VERIFY } from "@/components/landing-vp/CodePanel";
+import {
+  AVAILABILITY, CHECKOUT_FACTS, DELIVERY_FACTS, EVENT_COUNT, FAQ, FLOW_LOG, KEY_FACTS, NAV_LINKS, PANEL_FACTS, PIX_FLOW,
+  SECURITY_POINTS, SPEC_STRIP, hasCompany,
+} from "@/components/landing-vp/landingData";
+import { LANDING_VERIFY } from "@/components/landing-vp/Sections";
+import { highlightLine } from "@/components/landing-vp/Code";
 import { VERIFY_SNIPPET } from "@/components/integrations/SignatureGuide";
-import { ALL_EVENTS } from "@/components/integrations/webhookMeta";
+import { ALL_EVENTS, MAX_ENDPOINTS } from "@/components/integrations/webhookMeta";
+import { CHARGE_REQUEST, PAYMENT_EVENT_EXAMPLE } from "@/components/integrations/docs/docsData";
 import { SiteNav } from "@/components/landing-vp/SiteNav";
 import LandingPage from "@/pages/LandingPage";
 
-const brl = (n: number) => n.toLocaleString("pt-BR", { minimumFractionDigits: 2 });
+const ALL_TEXT = JSON.stringify([FAQ, PIX_FLOW, FLOW_LOG, SPEC_STRIP, DELIVERY_FACTS, CHECKOUT_FACTS, PANEL_FACTS, SECURITY_POINTS, KEY_FACTS]).toLowerCase();
 
 describe("dados da landing", () => {
-  it("todas as perguntas têm resposta e nenhum texto promete número que o painel não prova", () => {
+  it("todas as perguntas têm resposta e nenhum texto promete o que o produto não prova", () => {
     expect(FAQ.length).toBeGreaterThanOrEqual(8);
     for (const f of FAQ) {
       expect(f.q.trim().endsWith("?")).toBe(true);
       expect(f.a.trim().length).toBeGreaterThan(30);
     }
-    const all = JSON.stringify([FAQ, CHAPTERS, SECURITY_POINTS, ACCOUNT_STEPS, PROOFS, HERO_FACTS]);
-    for (const banned of ["75%", "24/7", "24h", "instantâneo", "exclusiv", "antifraude", "na hora em que paga", "imediat"]) {
-      expect(all.toLowerCase()).not.toContain(banned.toLowerCase());
+    for (const banned of ["75%", "24/7", "24h", "instantâneo", "instantânea", "exclusiv", "antifraude", "imediat", "mesmo instante", "uptime", "99,9%"]) {
+      expect(ALL_TEXT).not.toContain(banned.toLowerCase());
     }
+  });
+
+  it("a API de cobranças aparece como em breve, nunca como disponível", () => {
+    const api = AVAILABILITY.find((a) => a.k.includes("API de cobranças"));
+    expect(api?.state).toBe("soon");
+    expect(api?.v).toBe("Em breve");
+    expect(AVAILABILITY.find((a) => a.k === "Webhooks assinados")?.state).toBe("live");
+    expect(FAQ[0].a).toMatch(/^Ainda não/);
+  });
+
+  it("os números escritos são os do produto", () => {
+    expect(EVENT_COUNT).toBe(ALL_EVENTS.length);
+    const spec = (k: string) => SPEC_STRIP.find((s) => s.k === k);
+    expect(spec("Eventos")?.v).toBe(`${ALL_EVENTS.length} eventos`);
+    expect(spec("Endpoints")?.v).toContain(String(MAX_ENDPOINTS));
+    expect(spec("Reentrega")?.d).toBe("10 s, 30 s, 2 min e 10 min");
+    expect(DELIVERY_FACTS.find(([k]) => k === "Tentativas")?.[1]).toBe("Até 5 por entrega, esperando 10 s, 30 s, 2 min e 10 min.");
+    expect(DELIVERY_FACTS.find(([k]) => k === "Assinatura")?.[1]).toContain("5 minutos");
+  });
+
+  it("o registro de exemplo usa os mesmos dados do payload da documentação", () => {
+    const payload = JSON.parse(PAYMENT_EVENT_EXAMPLE);
+    expect(payload.data.amount_cents).toBe(19700);
+    expect(FLOW_LOG[0].note).toContain("R$ 197,00");
+    expect(FLOW_LOG[1].note).toContain("R$ 186,20");
+    expect(payload.data.net_amount_cents).toBe(18620);
+    for (const step of PIX_FLOW.filter((s) => s.tag.includes("."))) expect(ALL_EVENTS).toContain(step.tag);
   });
 
   it("não repete âncoras no menu", () => {
     const hrefs = NAV_LINKS.map((l) => l.href);
     expect(new Set(hrefs).size).toBe(hrefs.length);
   });
+});
 
-  it("o exemplo de venda fecha a conta", () => {
-    expect(Math.round((SALE.price - SALE.fee) * 100) / 100).toBe(SALE.net);
-    expect(Math.round(SALE.net * SALE.partnerPct) / 100).toBe(SALE.partner);
-    expect(Math.round((SALE.net - SALE.partner) * 100) / 100).toBe(SALE.seller);
+describe("realce de código", () => {
+  it("pinta chave de JSON, string e número sem perder texto", () => {
+    const { container } = render(<pre>{highlightLine('  "amount_cents": 4990, "pix": "x"', "json")}</pre>);
+    expect(container.textContent).toBe('  "amount_cents": 4990, "pix": "x"');
+    expect(container.querySelector(".vzl-t-k")?.textContent).toBe('"amount_cents"');
+    expect(container.querySelector(".vzl-t-n")?.textContent).toBe("4990");
+    expect(container.querySelector(".vzl-t-s")?.textContent).toBe('"x"');
   });
 
-  it("os limites escritos são os do produto", () => {
-    const fact = (c: keyof typeof CHAPTERS, k: string) => (CHAPTERS[c].facts as readonly (readonly [string, string])[]).find(([name]) => name === k)?.[1] ?? "";
-    expect(fact("hooks", "Tentativas")).toBe("Até 5 por entrega, esperando 10 s, 30 s, 2 min e 10 min.");
-    expect(fact("hooks", "Assinatura")).toContain("HMAC-SHA256");
-    expect(fact("hooks", "Endereços")).toContain("Até 10");
-    expect(fact("checkout", "Order bumps")).toContain("Até 5");
-    expect(fact("split", "Coprodutor")).toContain("De 1% a 99%");
-    expect(fact("split", "Afiliado")).toContain("1% a 90%");
-    expect(fact("members", "Aulas")).toContain("500 MB");
-    expect(AWARD_MARKS).toHaveLength(7);
+  it("pinta variável de PHP e flag de curl", () => {
+    const php = render(<pre>{highlightLine("$t = $parts['t'] ?? '';", "php")}</pre>);
+    expect(php.container.querySelector(".vzl-t-v")?.textContent).toBe("$t");
+    const sh = render(<pre>{highlightLine('  -H "Content-Type: application/json" \\', "bash")}</pre>);
+    expect(sh.container.querySelector(".vzl-t-f")?.textContent).toBe("-H");
   });
 });
 
 function renderPage() {
-  const onLogin = vi.fn();
-  const onSignup = vi.fn();
-  return { onLogin, onSignup, ...render(<HelmetProvider><MemoryRouter><LandingPage /></MemoryRouter></HelmetProvider>) };
+  return render(<HelmetProvider><MemoryRouter><LandingPage /></MemoryRouter></HelmetProvider>);
 }
 
 describe("página", () => {
   it("cada link do menu aponta para uma seção que existe", () => {
     const { container } = renderPage();
-    for (const l of NAV_LINKS) {
-      expect(container.querySelector(l.href), `seção ${l.href}`).not.toBeNull();
-    }
+    for (const l of NAV_LINKS) expect(container.querySelector(l.href), `seção ${l.href}`).not.toBeNull();
   });
 
-  it("libera o scroll do documento enquanto a landing está montada", () => {
+  it("é sempre escura e libera o scroll enquanto está montada", () => {
+    const root = document.documentElement;
+    root.classList.remove("vp-noir");
     const { unmount } = renderPage();
-    expect(document.documentElement.classList.contains("vx-scroll")).toBe(true);
+    expect(root.classList.contains("vp-noir")).toBe(true);
+    expect(root.classList.contains("vx-scroll")).toBe(true);
     unmount();
-    expect(document.documentElement.classList.contains("vx-scroll")).toBe(false);
+    expect(root.classList.contains("vp-noir")).toBe(false);
+    expect(root.classList.contains("vx-scroll")).toBe(false);
   });
 
-  it("não tem mais a calculadora de divisão de venda", () => {
-    const { container } = renderPage();
-    expect(container.querySelector(".lp-split")).toBeNull();
-    expect(screen.queryByLabelText("Valor líquido da venda")).toBeNull();
-    expect(container.textContent).not.toContain("Para onde vai cada real");
-  });
-
-  it("tem um único h1 e não promete taxa de aprovação", () => {
+  it("tem um único h1, títulos sem ponto final e nada de número inventado", () => {
     const { container } = renderPage();
     expect(container.querySelectorAll("h1")).toHaveLength(1);
-    expect(container.textContent).not.toContain("75%");
-  });
-
-  it("os títulos dizem o assunto, sem slogan: nenhum termina em ponto e a lista é esta", () => {
-    const { container } = renderPage();
-    const titles = [...container.querySelectorAll("h1, h2")].map((h) => (h.textContent ?? "").replace(/^\d/, "").trim());
+    const titles = [...container.querySelectorAll("h1, h2")].map((h) => (h.textContent ?? "").trim());
     expect(titles).toEqual([
-      "Gateway de pagamentos para produtos digitais",
-      "Checkout", "Área de membros", "Divisão da venda", "Saldo e saque", "Integrações",
-      "Abertura da conta", "Segurança", "Premiações por faturamento", "Perguntas frequentes", "Conta grátis, sem mensalidade",
+      "Pix por API, do QR Code ao saque",
+      "Uma chamada, um Pix",
+      "Do QR Code ao saque",
+      "Eventos assinados no seu servidor",
+      "Checkout e painel na mesma conta",
+      "Controles que você confere no painel",
+      "Perguntas frequentes",
+      "Abra a conta e ligue o primeiro webhook",
     ]);
     for (const t of titles) expect(/[.!]$/.test(t), t).toBe(false);
+    expect(container.textContent).not.toMatch(/75%|99,9%|clientes satisfeitos|depoimento/i);
   });
 
-  it("lista as perguntas em detalhes nativos, sem script", () => {
+  it("o topo traz o emblema animado, sem imagem para baixar e sem promessa de prazo", () => {
     const { container } = renderPage();
-    expect(container.querySelectorAll(".lp-faq details")).toHaveLength(FAQ.length);
+    const hero = container.querySelector(".vzl-hero") as HTMLElement;
+    const emblem = within(hero).getByRole("img", { name: /Emblema da CoinPag/ });
+    expect(emblem.querySelectorAll(".vze-piece")).toHaveLength(4);
+    expect(hero.querySelectorAll("img")).toHaveLength(0);
+    expect(hero.textContent).not.toMatch(/segundo|na hora|instant/i);
   });
 
-  it("o rodapé aponta para as páginas legais e a documentação", () => {
+  it("a seção da API mostra a prévia da cobrança Pix marcada como em breve", () => {
+    const { container } = renderPage();
+    const hero = container.querySelector(".vzl-hero") as HTMLElement;
+    const api = container.querySelector("#api") as HTMLElement;
+    expect(api.textContent).toContain("Em breve");
+    expect(api.textContent).toContain("A API ainda não está aberta");
+    const preview = within(api).getByRole("group", { name: /Prévia da API de cobranças Pix \(em breve\)/ });
+    expect(preview.textContent).toContain("/v1/pix/charges");
+    expect(preview.textContent).toContain("Prévia, em breve");
+    expect(preview.querySelector("svg")).not.toBeNull(); // QR Code
+    const tabs = within(preview).getAllByRole("tab");
+    expect(tabs.map((t) => t.textContent)).toEqual(["Requisição", "Resposta"]);
+    expect(preview.querySelector('[role="tabpanel"]:not([hidden])')?.textContent).toBe(CHARGE_REQUEST + "\n");
+    fireEvent.click(tabs[1]);
+    expect(preview.querySelector('[role="tabpanel"]:not([hidden])')?.textContent).toContain('"copy_paste"');
+    const avail = within(hero).getByLabelText("O que já está disponível");
+    expect(avail.textContent).toContain("API de cobranças PixEm breve");
+    expect(within(hero).getByRole("link", { name: "Ler a documentação" }).getAttribute("href")).toBe("/documentacao");
+  });
+
+  it("o fluxo segue a ordem do dinheiro, com o evento de cada passo", () => {
+    const { container } = renderPage();
+    const steps = [...container.querySelectorAll("#fluxo .vzl-flow li")];
+    expect(steps.map((li) => li.querySelector("h3")?.textContent)).toEqual(["Cobrança", "Pago", "Webhook assinado", "Saldo", "Saque"]);
+    expect(container.querySelector("#fluxo")!.textContent).toContain("Exemplo");
+  });
+
+  it("webhooks mostram payload, conferência em três linguagens e todos os eventos do produto", () => {
+    const { container } = renderPage();
+    const hooks = container.querySelector("#webhooks") as HTMLElement;
+    const tabs = within(hooks).getAllByRole("tab");
+    expect(tabs.map((t) => t.textContent)).toEqual(["Payload", "Node.js", "Python", "PHP"]);
+    const shown = () => [...hooks.querySelectorAll('[role="tabpanel"]')].filter((p) => !(p as HTMLElement).hidden);
+    expect(shown()[0].textContent).toContain('"payment.approved"');
+    fireEvent.click(tabs[1]);
+    expect(shown()).toHaveLength(1);
+    expect(shown()[0].textContent).toContain("timingSafeEqual");
+    fireEvent.keyDown(tabs[1], { key: "ArrowRight" });
+    expect(tabs[2].getAttribute("aria-selected")).toBe("true");
+    expect(shown()[0].textContent).toContain("compare_digest");
+    expect(LANDING_VERIFY).toBe(VERIFY_SNIPPET);
+    for (const key of ALL_EVENTS) expect(hooks.textContent).toContain(key);
+    for (const h of ["X-VetzPay-Signature", "X-VetzPay-Event", "X-VetzPay-Delivery", "X-VetzPay-Timestamp"]) expect(hooks.textContent).toContain(h);
+    expect(hooks.textContent).not.toMatch(/mesmo instante|na hora/);
+  });
+
+  it("cada controle de segurança diz onde se confere, e as chaves avisam que ainda não autenticam", () => {
+    renderPage();
+    const list = screen.getByRole("list", { name: "Controles de segurança" });
+    expect(within(list).getAllByRole("listitem")).toHaveLength(SECURITY_POINTS.length);
+    for (const p of SECURITY_POINTS) expect(list.textContent).toContain(p.where);
+    expect(document.querySelector(".vzl-keys")!.textContent).toContain("passam a autenticar quando a API de cobranças abrir");
+  });
+
+  it("toda peça com valores avisa que é exemplo", () => {
+    const { container } = renderPage();
+    for (const layer of container.querySelectorAll(".vzl-layer")) expect(layer.textContent).toContain("Exemplo");
+  });
+
+  it("lista as perguntas em detalhes nativos", () => {
+    const { container } = renderPage();
+    expect(container.querySelectorAll(".vzl-faq details")).toHaveLength(FAQ.length);
+  });
+
+  it("o rodapé aponta para as páginas legais, a documentação e o status", () => {
     const { container } = renderPage();
     const foot = container.querySelector("footer")!;
     const hrefs = [...foot.querySelectorAll("a")].map((a) => a.getAttribute("href"));
     expect(hrefs).toEqual(expect.arrayContaining(["/termos-de-uso", "/politica-de-privacidade", "/documentacao", "/status", "#duvidas"]));
-  });
-
-  it("as sete peças de premiação têm texto alternativo e o marco de faturamento escrito", () => {
-    const { container } = renderPage();
-    const shelf = container.querySelector("#premiacoes")!;
-    const imgs = [...shelf.querySelectorAll("img")];
-    expect(imgs.length).toBe(7);
-    for (const i of imgs) expect(i.alt.length).toBeGreaterThan(8);
-    expect([...shelf.querySelectorAll("figcaption b")].map((b) => b.textContent)).toEqual([...AWARD_MARKS]);
+    expect(within(foot).getByRole("button", { name: "Preferências de cookies" })).toBeTruthy();
   });
 });
 
 describe("menu no celular", () => {
+  const nav = (onLogin = () => {}, onSignup = () => {}) => render(<MemoryRouter><SiteNav onLogin={onLogin} onSignup={onSignup} /></MemoryRouter>);
+
   it("abre, fecha com Escape e informa o estado para leitores de tela", () => {
-    render(<SiteNav onLogin={() => {}} onSignup={() => {}} />);
+    nav();
     const btn = screen.getByRole("button", { name: "Abrir menu" });
     expect(btn.getAttribute("aria-expanded")).toBe("false");
     fireEvent.click(btn);
     expect(screen.getByRole("button", { name: "Fechar menu" }).getAttribute("aria-expanded")).toBe("true");
-    expect(document.getElementById("lp-menu")).not.toBeNull();
+    expect(document.getElementById("vzl-menu")).not.toBeNull();
+    expect(document.documentElement.classList.contains("vzl-menu-open")).toBe(true);
     fireEvent.keyDown(window, { key: "Escape" });
-    expect(document.getElementById("lp-menu")).toBeNull();
+    expect(document.getElementById("vzl-menu")).toBeNull();
+    expect(document.documentElement.classList.contains("vzl-menu-open")).toBe(false);
   });
 
   it("os botões chamam entrar e abrir conta", () => {
     const onLogin = vi.fn();
     const onSignup = vi.fn();
-    render(<SiteNav onLogin={onLogin} onSignup={onSignup} />);
+    nav(onLogin, onSignup);
     fireEvent.click(screen.getByRole("button", { name: "Entrar" }));
     fireEvent.click(screen.getByRole("button", { name: "Abrir conta" }));
     expect(onLogin).toHaveBeenCalledTimes(1);
@@ -138,131 +226,11 @@ describe("menu no celular", () => {
   });
 });
 
-describe("topo", () => {
-  it("a peça do topo é a logo: sem imagem para baixar, sem número e sem promessa de prazo", () => {
-    const { container } = renderPage();
-    const hero = container.querySelector(".lp-hero")!;
-    expect(hero.querySelectorAll("img")).toHaveLength(0);
-    const mark = screen.getByRole("img", { name: "Símbolo da VetzPay" });
-    expect(hero.contains(mark)).toBe(true);
-    // Sem WebGL (é o caso do teste) fica o símbolo desenhado, e o 3D nem é baixado.
-    expect(mark.querySelector("svg.lp-mark-flat")).not.toBeNull();
-    expect(mark.hasAttribute("data-live")).toBe(false);
-    expect(mark.textContent).toBe("");
-    expect(hero.textContent).not.toMatch(/R\$|segundo|minuto|na hora|instant/i);
-  });
-
-  it("as condições ficam numa faixa só", () => {
-    renderPage();
-    const facts = screen.getByLabelText("Condições da conta");
-    expect([...facts.querySelectorAll("dt")].map((d) => d.textContent)).toEqual(HERO_FACTS.map(([k]) => k));
-    expect([...facts.querySelectorAll("dd")].map((d) => d.textContent)).toEqual(HERO_FACTS.map(([, v]) => v));
-  });
-
-  it("os dois botões do topo existem: abrir conta e entrar", () => {
-    const { container } = renderPage();
-    const hero = container.querySelector(".lp-hero")!;
-    expect(within(hero as HTMLElement).getByRole("button", { name: "Abrir conta" })).toBeTruthy();
-    expect(within(hero as HTMLElement).getByRole("button", { name: "Entrar" })).toBeTruthy();
-  });
-});
-
-describe("capítulos", () => {
-  it("seguem a ordem de uma venda e cada regra escrita aparece na página", () => {
-    const { container } = renderPage();
-    const ids = ["checkout", "membros", "divisao", "saque", "integracoes"];
-    const sections = [...container.querySelectorAll("section.lp-chapter")].map((s) => s.id).filter((id) => ids.includes(id));
-    expect(sections).toEqual(ids);
-    ids.forEach((id, i) => expect(container.querySelector(`#${id} .lp-n`)?.textContent).toBe(String(i + 1)));
-    for (const chapter of Object.values(CHAPTERS)) {
-      for (const [k, v] of chapter.facts) {
-        expect(container.textContent, k).toContain(k);
-        expect(container.textContent, v).toContain(v);
-      }
-    }
-    // Toda peça desenhada avisa que é exemplo.
-    for (const piece of container.querySelectorAll(".lp-piece-card, .lp-code")) expect(piece.textContent).toContain("Exemplo");
-  });
-
-  it("a peça do checkout responde: forma de pagamento troca o botão e a oferta muda o total", () => {
-    const { container } = renderPage();
-    const ck = within(container.querySelector("#checkout") as HTMLElement);
-    const piece = container.querySelector("#checkout .lp-ck")!;
-    expect(piece.textContent).toContain("Pagar com Pix");
-    expect(piece.textContent).toContain(`R$ ${brl(SALE.price + SALE.bump.price)}`);
-    fireEvent.click(ck.getByRole("radio", { name: "Boleto" }));
-    expect(ck.getByRole("radio", { name: "Boleto" }).getAttribute("aria-checked")).toBe("true");
-    expect(piece.textContent).toContain("Gerar boleto");
-    expect(piece.textContent).not.toContain("Pagar com Pix");
-    const bump = ck.getByRole("checkbox", { name: new RegExp(SALE.bump.name) });
-    fireEvent.click(bump);
-    expect(bump.getAttribute("aria-checked")).toBe("false");
-    expect(piece.querySelector(".lp-ck-total b")?.textContent).toBe(`R$ ${brl(SALE.price)}`);
-    // Nada de valor de parcela (a regra de juros não está fechada).
-    fireEvent.click(ck.getByRole("radio", { name: "Cartão" }));
-    expect(piece.textContent).not.toMatch(/12x de/);
-  });
-
-  it("a divisão e o extrato usam o mesmo exemplo do topo", () => {
-    const { container } = renderPage();
-    for (const id of ["divisao", "saque"]) {
-      const text = container.querySelector(`#${id}`)!.textContent ?? "";
-      for (const v of [SALE.price, SALE.fee, SALE.partner]) expect(text, `${id} ${v}`).toContain(`R$ ${brl(v)}`);
-    }
-    expect(container.querySelector("#divisao")!.textContent).toContain(`R$ ${brl(SALE.seller)}`);
-  });
-
-  it("integrações mostram o que chega, como conferir e os eventos do produto", () => {
-    const { container } = renderPage();
-    const hooks = container.querySelector("#integracoes") as HTMLElement;
-    const tabs = within(hooks).getAllByRole("tab");
-    expect(tabs.map((t) => t.textContent)).toEqual(["O que chega", "Como conferir"]);
-    const shown = () => [...hooks.querySelectorAll('[role="tabpanel"]')].filter((p) => !(p as HTMLElement).hidden);
-    expect(shown()[0].textContent).toContain("X-VetzPay-Signature");
-    fireEvent.click(tabs[1]);
-    expect(shown()).toHaveLength(1);
-    expect(shown()[0].textContent).toContain("timingSafeEqual");
-    expect(LANDING_VERIFY).toBe(VERIFY_SNIPPET);
-    for (const key of ALL_EVENTS) expect(hooks.textContent).toContain(key);
-    expect(within(hooks).getByRole("heading", { level: 3 }).textContent).toBe(`${ALL_EVENTS.length} eventos`);
-    expect(hooks.textContent).not.toMatch(/mesmo instante|na hora/);
-    expect(within(hooks).getByRole("link", { name: "Ler a documentação" }).getAttribute("href")).toBe("/documentacao");
-  });
-});
-
-describe("conta e segurança", () => {
-  it("a abertura da conta tem as quatro etapas na ordem real", () => {
-    const { container } = renderPage();
-    const steps = [...container.querySelectorAll("#conta .lp-steps li")];
-    expect(steps.map((li) => li.querySelector("h3")?.textContent)).toEqual(["Cadastro", "Documentos", "Aprovação", "Produto revisado"]);
-    expect(steps.map((li) => li.querySelector(".lp-n")?.textContent)).toEqual(["1", "2", "3", "4"]);
-  });
-
-  it("cada controle de segurança diz onde se confere", () => {
-    renderPage();
-    const table = screen.getByRole("table", { name: "Controles de segurança" });
-    expect(within(table).getAllByRole("row")).toHaveLength(SECURITY_POINTS.length + 1);
-    for (const p of SECURITY_POINTS) {
-      expect(table.textContent).toContain(p.t);
-      expect(table.textContent).toContain(`${p.where}, ${p.tab}`);
-    }
-  });
-
-  it("as provas levam a páginas públicas que existem", () => {
-    const { container } = renderPage();
-    const strip = container.querySelector(".lp-proofs") as HTMLElement;
-    for (const p of PROOFS) {
-      expect(within(strip).getByRole("link", { name: p.cta }).getAttribute("href")).toBe(p.to);
-    }
-  });
-});
-
 describe("empresa", () => {
-  it("sem razão social e CNPJ preenchidos, nada de empresa aparece na página", () => {
+  it("sem razão social e CNPJ preenchidos, nada de empresa aparece", () => {
     expect(hasCompany()).toBe(false);
     const { container } = renderPage();
-    expect(container.querySelector("#empresa")).toBeNull();
-    expect(container.textContent).not.toContain("Quem está por trás");
+    expect(container.querySelector("footer")!.textContent).not.toContain("CNPJ");
   });
 
   it("só considera a empresa preenchida com razão social e CNPJ", () => {

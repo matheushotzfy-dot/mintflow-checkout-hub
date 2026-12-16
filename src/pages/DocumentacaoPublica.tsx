@@ -1,45 +1,54 @@
 import { Link } from "react-router-dom";
-import { ArrowLeft, Webhook } from "lucide-react";
 import { Seo } from "@/components/Seo";
-import { VetzPayLogo } from "@/components/VetzPayLogo";
-import { useSellerSkin } from "@/hooks/useSellerSkin";
+import { SiteFooter, usePublicDark } from "@/components/landing-vp/Footer";
+import { Wordmark } from "@/components/landing-vp/SiteNav";
+import "@/styles/vz-landing.css";
 import Documentacao from "./vendas/Documentacao";
 
 /**
- * Documentação pública da API (/documentacao). Fica fora do painel, sem login, para poder ser
- * enviada a quem vai integrar. Usa a mesma página da aba Integrações, na identidade do seller.
+ * Documentação pública da API (/documentacao). Fica fora do painel, sem login, para poder ser enviada a quem vai
+ * integrar. Casca escura da landing (barra e rodapé `.vzl`); o miolo é a mesma página da aba Integrações, que
+ * usa o kit do seller: por isso o <html> ganha `vp-seller` além do `vp-noir` enquanto a página está montada,
+ * e o miolo fica FORA do `.vzl` (os resets da landing não podem tocar nele).
  */
 export default function DocumentacaoPublica() {
-  useSellerSkin();
+  usePublicDark(["vp-seller"]);
   return (
-    <div className="vp-seller-shell vp-stage min-h-screen text-foreground">
+    <div className="vzl-docs min-h-screen bg-background text-foreground">
       <Seo
-        title="Documentação da API | VetzPay"
-        description="Como receber vendas e saques por webhook assinado com HMAC-SHA256 na VetzPay, e a prévia da API de cobranças PIX."
+        title="Documentação da API | CoinPag"
+        description="Como receber vendas e saques por webhook assinado com HMAC-SHA256 na CoinPag, e a prévia da API de cobranças Pix."
         path="/documentacao"
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "TechArticle",
-          headline: "Documentação da API VetzPay",
-          description: "Webhooks assinados, chaves de API e a prévia da API de cobranças PIX.",
+          headline: "Documentação da API CoinPag",
+          description: "Webhooks assinados, chaves de API e a prévia da API de cobranças Pix.",
           inLanguage: "pt-BR",
-          publisher: { "@type": "Organization", name: "VetzPay" },
+          publisher: { "@type": "Organization", name: "CoinPag" },
         }}
       />
 
-      <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-4 px-4 sm:px-6">
-          <Link to="/" className="flex items-center gap-2.5 rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="Voltar para o início">
-            <ArrowLeft className="h-4 w-4" />
-            <VetzPayLogo className="h-6 w-auto" />
-          </Link>
-          <Link to="/integracoes?tab=webhooks" className="vp-cta !h-10 !px-5"><Webhook className="h-4 w-4" />Configurar webhooks</Link>
-        </div>
-      </header>
+      <div className="vzl vzl-contents">
+        <header className="vzl-nav" data-scrolled="">
+          <a href="#conteudo" className="vzl-skip">Pular para o conteúdo</a>
+          <div className="vzl-wrap vzl-nav-row">
+            <Link to="/" className="vzl-nav-home" aria-label="CoinPag, página inicial"><Wordmark /></Link>
+            <span className="vzl-docs-crumb" aria-hidden="true">/</span>
+            <span className="vzl-docs-name">Documentação</span>
+            <div className="vzl-nav-end">
+              <Link to="/status" className="vzl-btn vzl-btn-text vzl-hide-sm">Status</Link>
+              <Link to="/integracoes?tab=webhooks" className="vzl-btn vzl-btn-sm">Configurar webhooks</Link>
+            </div>
+          </div>
+        </header>
+      </div>
 
-      <main className="mx-auto max-w-[1240px] px-4 pb-20 pt-8 sm:px-6">
+      <main id="conteudo" tabIndex={-1} className="vp-seller-shell vp-stage vzl-docs-main">
         <Documentacao standalone />
       </main>
+
+      <div className="vzl"><SiteFooter /></div>
     </div>
   );
 }
